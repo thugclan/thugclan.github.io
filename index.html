@@ -1976,6 +1976,38 @@ span.md-wrap > canvas.md {
   .nw-btns .btn { flex: 1 1 auto; }
 }
 
+/* 캐릭터 온몸 그림(chars.js, 전역 CH, 2026-12-04). 무대 크기는 chars.js가 manifest(배율 1 = 182x200 CSS px)로 정함.
+   등급은 발밑 받침 줄의 색(--gc, style.css .g0~.g6), 작은 표시(메달·왕관·불꽃·별·자리 비움)는 그림 밖 이름 줄 */
+.ch-stage { position: relative; display: block; overflow: hidden; line-height: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ch-stage:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.ch-img { position: absolute; display: block; max-width: none; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.ch-img[hidden] { display: none; }
+.ch-base { position: absolute; left: 8px; right: 8px; bottom: calc(6px * var(--z, 1)); height: max(2px, calc(4px * var(--z, 1))); background: var(--gc, var(--sub)); }
+.ch-stage.away .ch-img { filter: grayscale(0.6) brightness(0.8); }
+.ch-bdg { display: inline-flex; align-items: center; gap: 4px; flex: none; line-height: 0; }
+.ch-bdg canvas { display: block; flex: none; image-rendering: pixelated; image-rendering: crisp-edges; }
+.ch-bdg canvas.ch-md { width: 16px; height: 16px; }
+.comm-cap .gtag { flex: none; }
+.ch-cap-n { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.ch-cap-n > span:first-child, .ch-cap-n > a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ch-cap-r { display: flex; align-items: center; gap: 4px; flex: none; }
+/* 꾸미기: 작은 얼굴(목록·서열에 보이는 초상) 미리 보기 */
+.ch-face { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--sub); font: var(--f-s); }
+.ch-face canvas.pt-icon { width: 48px; height: 48px; }
+/* 운영진 화면 '클랜원' 구역: 사람 줄 아래 캐릭터 고르기(고르면 바로 저장) */
+.adm-m-c { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.adm-m-c .lbl-c { flex: none; font: var(--f-s); color: var(--sub); }
+.adm-m-c.on .lbl-c { color: #fff; }
+.adm-m-c select.field { flex: 0 1 300px; width: 300px; min-width: 0; }
+/* 캐릭터 무대: 옛 초상 틀의 가로 줄무늬는 빼고 가장자리 그림자만(12/4, 밝은 옷에 줄이 비침) */
+.comm.ch-on .comm-in::after { background: none; }
+/* 경기 줄 끝 작은 대결(최근 5판)·소식지 큰 제목 그림(12/4 chars.js duel·solo). 글자·효과 없이 캐릭터만 끊어 넘김 */
+.ch-vs { display: inline-block; position: relative; width: 64px; height: 32px; overflow: hidden; vertical-align: -7px; margin-left: 6px; line-height: 0; pointer-events: none; }
+.ch-solo { display: block; position: relative; width: 64px; height: 64px; overflow: hidden; line-height: 0; }
+.ch-vf { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+.ch-vf img { position: absolute; display: block; max-width: none; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.ch-vf img[hidden] { display: none; }
+
 </style>
 <div class="sky" aria-hidden="true"></div>
 <div id="gate" class="gate" hidden>
@@ -2996,7 +3028,8 @@ const DB = (() => {
     if (typeof x.n === 'string' && x.n) return nameToP.get(x.n.toLowerCase()) || byId.get(x.n) || null;
     return typeof x.id === 'string' ? byId.get(x.id) || null : null;
   };
-  const overRows = (ov) => (Array.isArray(ov) ? ov : ov && typeof ov === 'object' ? Object.entries(ov).map(([id, v]) => ({ id, ...v })) : []).filter((r) => r && typeof r.id === 'string' && r.id);
+  // 캐릭터 지정 줄('chr-', chars.js)은 같은 club_titles에 있지만 칭호가 아니라 뺌(k가 없어 옛 화면도 건너뜀)
+  const overRows = (ov) => (Array.isArray(ov) ? ov : ov && typeof ov === 'object' ? Object.entries(ov).map(([id, v]) => ({ id, ...v })) : []).filter((r) => r && typeof r.id === 'string' && r.id && !r.id.startsWith('chr-'));
   const TITLES = []; // 모든 칭호(아무도 없는 것, 꺼진 것 포함): { id, k, d, rule, group, w, late, special, off, holders:[{ p, v, why, hand }] }
   let lastOver = null;
   function fillTitles(over) {
@@ -3668,6 +3701,382 @@ const IC = (() => {
   return { draw };
 })();
 
+const THUG_CHARS = {"px":2,"stage":{"w":182,"h":200,"base":10},"chars":{"terran":{"name":"테란","s":0.95,"kb":100.1,"q":90,"f":[{"src":"terran_0.webp?v=019f1a06","w":113.5,"h":145.0,"x":35.3,"lift":0.0},{"src":"terran_1.webp?v=05daeb83","w":127.0,"h":139.0,"x":31.4,"lift":0.0},{"src":"terran_2.webp?v=0f6cac8b","w":142.5,"h":129.5,"x":14.1,"lift":0.0},{"src":"terran_3.webp?v=dc9f9b0a","w":166.0,"h":134.0,"x":10.0,"lift":0.0},{"src":"terran_4.webp?v=d8e0aa14","w":122.0,"h":112.5,"x":29.1,"lift":0.0},{"src":"terran_5.webp?v=c1b4ffa6","w":112.5,"h":149.5,"x":35.1,"lift":0.0}]},"zerg":{"name":"저그","s":1.05,"kb":90.0,"q":90,"f":[{"src":"zerg_0.webp?v=52c655f0","w":150.5,"h":101.5,"x":7.9,"lift":0.0},{"src":"zerg_1.webp?v=5b68d5f1","w":147.5,"h":88.5,"x":9.6,"lift":0.0},{"src":"zerg_2.webp?v=04d35305","w":167.5,"h":96.5,"x":6,"lift":0.0},{"src":"zerg_3.webp?v=0222f3b1","w":158.0,"h":139.5,"x":6,"lift":17.3},{"src":"zerg_4.webp?v=fcb44683","w":151.5,"h":149.5,"x":13.3,"lift":0.0},{"src":"zerg_5.webp?v=97cb455a","w":122.0,"h":93.0,"x":30.4,"lift":0.0}]},"protoss":{"name":"프로토스","s":1.04,"kb":113.4,"q":90,"f":[{"src":"protoss_0.webp?v=57bb2d52","w":127.5,"h":149.5,"x":26.3,"lift":0.0},{"src":"protoss_1.webp?v=d299c2c0","w":111.0,"h":146.0,"x":36.0,"lift":0.0},{"src":"protoss_2.webp?v=bb0e9351","w":113.5,"h":138.5,"x":33.7,"lift":0.0},{"src":"protoss_3.webp?v=48b9c8c9","w":112.0,"h":145.0,"x":34.1,"lift":13.7},{"src":"protoss_4.webp?v=debbdb0a","w":98.5,"h":165.5,"x":46.3,"lift":0.0},{"src":"protoss_5.webp?v=3442c78c","w":137.5,"h":138.5,"x":22.6,"lift":0.0}]},"bb10":{"name":"강백호 10번","s":1.0,"kb":108.5,"q":90,"f":[{"src":"bb10_0.webp?v=dbfe08ea","w":96.0,"h":160.5,"x":39.9,"lift":0.0},{"src":"bb10_1.webp?v=4b79f46f","w":169.5,"h":128.0,"x":6.5,"lift":0.0},{"src":"bb10_2.webp?v=ef736357","w":142.5,"h":133.5,"x":22.4,"lift":0.0},{"src":"bb10_3.webp?v=bff33513","w":73.0,"h":164.5,"x":51.5,"lift":13.2},{"src":"bb10_4.webp?v=9a17c72b","w":137.5,"h":167.5,"x":24.7,"lift":9.9},{"src":"bb10_5.webp?v=b17ab175","w":120.0,"h":161.5,"x":27.5,"lift":11.9}]},"bb11":{"name":"서태웅 11번","s":1.0,"kb":82.2,"q":90,"f":[{"src":"bb11_0.webp?v=2a472dde","w":60.5,"h":157.5,"x":60.5,"lift":0.0},{"src":"bb11_1.webp?v=b9e98d13","w":131.5,"h":124.5,"x":18.8,"lift":0.0},{"src":"bb11_2.webp?v=63602f21","w":122.0,"h":139.5,"x":25.6,"lift":0.0},{"src":"bb11_3.webp?v=889c6ba7","w":149.0,"h":147.0,"x":21.2,"lift":0.0},{"src":"bb11_4.webp?v=15ed5dd0","w":109.5,"h":170.5,"x":36.1,"lift":13.2},{"src":"bb11_5.webp?v=bd2eedbe","w":62.0,"h":166.5,"x":59.3,"lift":0.0}]},"bb14":{"name":"정대만 14번","s":0.99,"kb":73.4,"q":90,"f":[{"src":"bb14_0.webp?v=8ad5aa61","w":69.5,"h":154.5,"x":57.1,"lift":0.0},{"src":"bb14_1.webp?v=6b9e60d1","w":80.5,"h":136.5,"x":50.0,"lift":0.0},{"src":"bb14_2.webp?v=e1bddc0b","w":105.0,"h":133.5,"x":41.3,"lift":0.0},{"src":"bb14_3.webp?v=67d70954","w":35.0,"h":166.5,"x":73.7,"lift":14.4},{"src":"bb14_4.webp?v=06a28780","w":77.5,"h":154.5,"x":52.2,"lift":0.0},{"src":"bb14_5.webp?v=e12bb73c","w":88.0,"h":131.5,"x":47.3,"lift":0.0}]},"coach":{"name":"안선생님","s":0.84,"kb":83.0,"q":90,"f":[{"src":"coach_0.webp?v=0013ad45","w":89.0,"h":133.0,"x":44.9,"lift":0.0},{"src":"coach_1.webp?v=a552c11b","w":105.0,"h":132.0,"x":41.2,"lift":0.0},{"src":"coach_2.webp?v=c5cebfe7","w":92.0,"h":133.0,"x":44.8,"lift":0.0},{"src":"coach_3.webp?v=fe80f686","w":96.5,"h":132.0,"x":47.1,"lift":0.0},{"src":"coach_4.webp?v=da76f5d0","w":88.0,"h":133.0,"x":47.4,"lift":0.0},{"src":"coach_5.webp?v=15922b85","w":88.0,"h":132.0,"x":49.0,"lift":0.0}]},"girl":{"name":"채소연","s":0.83,"kb":53.4,"q":90,"f":[{"src":"girl_0.webp?v=91f736f1","w":43.0,"h":131.5,"x":70.5,"lift":0.0},{"src":"girl_1.webp?v=a860aecf","w":65.0,"h":133.0,"x":60.1,"lift":0.0},{"src":"girl_2.webp?v=bb79cace","w":82.5,"h":130.0,"x":46.0,"lift":0.0},{"src":"girl_3.webp?v=991b3bfa","w":108.0,"h":128.0,"x":43.8,"lift":0.0},{"src":"girl_4.webp?v=c70206b1","w":72.5,"h":130.5,"x":55.1,"lift":0.0},{"src":"girl_5.webp?v=900052b9","w":58.5,"h":135.0,"x":58.1,"lift":0.0}]}},"v":"03e338b1"};
+/* THUG 클랜 — 캐릭터 온몸 그림(2026-12-04, 전역 CH). 클랜 마스터 결정(12/4):
+   - 프로필·꾸미기(와 맞대결)의 큰 그림은 캐릭터 온몸 그림. 누르면 동작 1~5가 차례로 움직였다가 서기(0)로 돌아옴.
+     목록의 작은 얼굴과 등급 테두리는 초상(portraits.*.js) 그대로.
+   - 누가 어떤 캐릭터인지는 운영진이 사람마다 정함(운영진 화면 '클랜원' 구역). 정하지 않았으면 주 종족대로:
+     저그 zerg · 프로토스 protoss · 테란 terran · 랜덤은 최근 1:1 경기에서 가장 많이 한 종족(없으면 terran). 본인은 못 바꿈.
+   저장(SQL 새로 없음): 운영진 함수 thug_title_put(0003)으로 club_titles에 줄 하나씩.
+     id = 'chr-' + 이름(소문자)의 해시 16자리(CH.idOf), data = { chr: 캐릭터 id, name: 이름 소문자 }. k 칸이 없어
+     옛 화면의 model.js fillTitles·titleadmin.js는 이 줄을 칭호로 읽지 않고 건너뜀. 새 화면은 isRow로 명시적으로 뺌.
+     읽을 때는 id가 아니라 data.name(그 사람의 대표 이름·다른 아이디 어느 것이든)으로 찾음. '기본'으로 되돌리면 줄을 지움(null).
+   그림: art/chars_20261204/web_sprites.py가 assets/chars/에 만든 webp와 manifest(build_site.py가 THUG_CHARS로 넣음).
+   크기·발 자리·캐릭터별 배율은 그 스크립트 한곳. 서기 그림만 먼저 받고 나머지는 처음 누를 때 받음. */
+const CH = (() => {
+  'use strict';
+  const M = typeof THUG_CHARS !== 'undefined' && THUG_CHARS && THUG_CHARS.chars ? THUG_CHARS : null;
+  // 운영진 고르기 순서(종족 셋 다음 농구부)
+  const IDS = ['terran', 'zerg', 'protoss', 'bb10', 'bb11', 'bb14', 'coach', 'girl'].filter((k) => M && M.chars[k]);
+  const RACE_CHR = { T: 'terran', Z: 'zerg', P: 'protoss' };
+  const PREFIX = 'chr-';
+  const RECENT = 30; // 랜덤: 최근 1:1 경기 몇 판으로 종족을 셀지
+  const STEP = 520; // 동작 한 장 ms
+  const ok = () => !!M && IDS.length > 0;
+  const nameOf = (id) => (M && M.chars[id] ? M.chars[id].name : '');
+
+  /* ---------- 줄 id: 이름 소문자의 FNV-1a 32비트를 시작값 둘로 → 8+8자리 ---------- */
+  function fnv(bytes, seed) {
+    let x = seed >>> 0;
+    for (const b of bytes) { x ^= b; x = Math.imul(x, 16777619) >>> 0; }
+    return x.toString(16).padStart(8, '0');
+  }
+  function hash(s) {
+    const b = new TextEncoder().encode(String(s).toLowerCase());
+    return fnv(b, 0x811c9dc5) + fnv(b, 0x9e3779b9);
+  }
+  const idOf = (name) => PREFIX + hash(name);
+  const isRow = (r) => !!r && typeof r.id === 'string' && r.id.startsWith(PREFIX);
+
+  /* ---------- 지정 읽기: LIVE.club.titles의 chr- 줄 → { 이름 소문자: 캐릭터 } ---------- */
+  let memoSrc, memo = new Map();
+  const rows = () => (LIVE && LIVE.club && Array.isArray(LIVE.club.titles) ? LIVE.club.titles.filter(isRow) : []);
+  function setMap() {
+    const src = LIVE && LIVE.club ? LIVE.club.titles : null;
+    if (src === memoSrc) return memo;
+    memoSrc = src;
+    memo = new Map();
+    for (const r of rows()) if (typeof r.chr === 'string' && IDS.includes(r.chr) && typeof r.name === 'string' && r.name) memo.set(r.name.toLowerCase(), r.chr);
+    return memo;
+  }
+  // 운영진이 정한 캐릭터(없으면 null). 대표 이름을 먼저, 그다음 다른 아이디
+  function assigned(p) {
+    const m = setMap();
+    if (!p || !m.size) return null;
+    for (const a of [p.name, ...(p.aliases || [])]) { const c = m.get(String(a).toLowerCase()); if (c) return c; }
+    return null;
+  }
+  // 그 사람을 가리키는 지정 줄 전부(대표 이름이 바뀐 뒤 남은 옛 줄을 지울 때)
+  function rowsOf(p) {
+    const names = new Set([p.name, ...(p.aliases || [])].map((a) => String(a).toLowerCase()));
+    return rows().filter((r) => typeof r.name === 'string' && names.has(r.name.toLowerCase()));
+  }
+  // 랜덤(R): 최근 1:1 경기에서 가장 많이 한 종족. 같으면 더 최근에 한 종족
+  function randomRace(p) {
+    const gs = ((DB.byPerson && DB.byPerson.get(p.id)) || []).filter((g) => g.p && g.p.length === 2).sort((a, b) => b.time - a.time).slice(0, RECENT);
+    const n = { T: 0, Z: 0, P: 0 }, first = {};
+    gs.forEach((g, i) => { const x = g.p.find((y) => y.id === p.id); if (x && n[x.r] != null) { n[x.r]++; if (first[x.r] == null) first[x.r] = i; } });
+    const best = ['T', 'Z', 'P'].filter((r) => n[r] > 0).sort((a, b) => n[b] - n[a] || first[a] - first[b])[0];
+    return best || 'T';
+  }
+  const byRace = (p) => RACE_CHR[p && RACE_CHR[p.main] ? p.main : randomRace(p)] || 'terran';
+  // 그 사람의 캐릭터 id
+  const of = (p) => (p ? assigned(p) || byRace(p) : 'terran');
+  // 운영진 화면용: 기본(종족대로)일 때의 캐릭터와 그 까닭
+  const basic = (p) => ({ chr: byRace(p), why: p.main === 'R' ? '랜덤 최근 1:1' : '' });
+
+  // 운영진: 지정·되돌리기. chr이 null이면 '기본(종족대로)' = 줄 지움. 돌려주는 것은 창고 응답(연결 안 되면 null)
+  async function put(p, chr) {
+    if (!LIVE || !LIVE.adminCall) return null;
+    const nm = String(p.name).toLowerCase();
+    const r = await LIVE.adminCall('thug_title_put', { p_id: idOf(nm), p_data: chr && IDS.includes(chr) ? { chr, name: nm } : null });
+    if (!r || !r.ok) return r;
+    // 다른 아이디 이름으로 남은 옛 줄은 지움(대표 이름이 바뀐 사람)
+    for (const old of rowsOf(p)) if (old.id !== idOf(nm)) await LIVE.adminCall('thug_title_put', { p_id: old.id, p_data: null });
+    return r;
+  }
+
+  /* ---------- 작은 표시: 초상과 같은 작은 도트(래더 1위 왕관 · 클랜 마스터 별 · 5연승 불꽃 · 자리 비움) ---------- */
+  const RAMP = {
+    gold: ['#5a3a0a', '#a8720e', '#e6b422', '#ffe58a'], fire: ['#7a1a08', '#d9480f', '#ff8a1e', '#ffd35a'], silver: ['#3a4252', '#7c8798', '#c3ccd8', '#f2f6fb'],
+  };
+  const MARK = {
+    crown: [['1.1.1.1', '2.2.2.2', '2323232', '2333332', '1222221'], 'gold', '래더 1위'],
+    star: [['..3..', '.333.', '33333', '.323.', '2...2'], 'gold', '클랜 마스터'],
+    fire: [['..3..', '.33..', '.323.', '23332', '22322', '12221', '.111.'], 'fire', '5연승'],
+    zz: [['333.....', '..3.....', '.3..333.', '3.....3.', '333..3..', '....3...', '....333.'], 'silver', '자리 비움'],
+  };
+  function mark(k) {
+    const [rowsK, ramp, label] = MARK[k];
+    const c = document.createElement('canvas');
+    c.width = rowsK[0].length; c.height = rowsK.length;
+    const x = c.getContext('2d');
+    rowsK.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') { x.fillStyle = RAMP[ramp][+ch]; x.fillRect(i, j, 1, 1); } }));
+    const u = 2;
+    c.className = 'ch-mk ch-mk-' + k;
+    c.style.width = c.width * u + 'px'; c.style.height = c.height * u + 'px';
+    c.title = label;
+    return c;
+  }
+
+  // 이름 줄(그림 밖)에 놓는 작은 표시: 단 메달 · 래더 1위 왕관 · 5연승 불꽃 · 클랜 마스터 별 · 자리 비움.
+  // 온몸 그림은 동작마다 몸 자리가 달라 그림 위에 얹으면 겹치므로 그림 밖 이름 줄에 둠
+  function badges(app, p, look) {
+    const out = [];
+    let kind = null;
+    try { kind = app && app.medalKind ? app.medalKind(p, look) : null; } catch (e) { kind = null; }
+    if (kind && typeof MD !== 'undefined') {
+      const m = MD.icon(kind, 32);
+      if (m) { m.className = 'ch-md'; m.title = MD.LABEL[kind] || ''; out.push(m); }
+    }
+    if (p.ladderRank === 1) out.push(mark('crown'));
+    if ((p.streak || 0) >= 5) out.push(mark('fire'));
+    if (p.isMaster) out.push(mark('star'));
+    if (p.away) out.push(mark('zz'));
+    return out.length ? h('span', { class: 'ch-bdg' }, out) : null;
+  }
+
+  /* ---------- 큰 그림 ---------- */
+  // o: { zoom(무대 배율, 기본 1), flip(왼쪽 보기), wrap(무대 → 바깥 틀, 예: views의 comm), fallback(그림을 못 받으면 대신 놓을 것, 예: 옛 초상) }
+  // 등급은 발밑 받침 줄의 색(.g0~.g6의 --gc). 자리 비움은 흐리게
+  // 돌려주는 것: wrap(무대) 또는 무대. 그림이 없는 판(THUG_CHARS 없음)이면 fallback()
+  function stage(app, p, o = {}) {
+    const cid = of(p);
+    const C = ok() && M.chars[cid];
+    if (!C) return o.fallback ? o.fallback() : null;
+    const S = M.stage, z = o.zoom || 1, flip = !!o.flip;
+    const g = p.gradeNone ? 0 : p.grade || 1;
+    const box = h('div', {
+      class: `ch-stage g${g}${p.away ? ' away' : ''}`, role: 'button', tabindex: '0',
+      'aria-label': `${p.name} 캐릭터 ${C.name} (누르면 동작)`, title: '누르면 동작', 'data-chr': cid,
+      style: `width:${Math.round(S.w * z)}px;height:${Math.round(S.h * z)}px;--z:${z}`,
+    }, h('i', { class: 'ch-base', 'aria-hidden': 'true' }));
+    const imgs = [];
+    const mk = (n) => {
+      const f = C.f[n];
+      const im = new Image();
+      im.className = 'ch-img';
+      im.alt = '';
+      im.decoding = 'async';
+      im.draggable = false;
+      const left = flip ? S.w - f.x - f.w : f.x;
+      im.style.cssText = `left:${(left * z).toFixed(1)}px;bottom:${((S.base + f.lift) * z).toFixed(1)}px;width:${(f.w * z).toFixed(1)}px;height:${(f.h * z).toFixed(1)}px`
+        + (flip ? ';transform:scaleX(-1)' : '');
+      im.hidden = n !== 0;
+      im.src = 'assets/chars/' + f.src;
+      box.append(im);
+      imgs[n] = im;
+      return im;
+    };
+    const out = o.wrap ? o.wrap(box) : box;
+    // 서기 그림을 못 받으면(연결 없음·저장 안 된 그림) 옛 초상으로
+    const first = mk(0);
+    if (o.fallback) {
+      first.addEventListener('error', () => {
+        const fb = o.fallback();
+        if (fb && out.isConnected) out.replaceWith(fb);
+      }, { once: true });
+    }
+
+    let cur = 0, busy = false, alive = true, timer = 0;
+    const show = (n) => { imgs.forEach((im, i) => { if (im) im.hidden = i !== n; }); cur = n; };
+    const ready = (n) => {
+      const im = imgs[n] || mk(n);
+      if (im.complete && im.naturalWidth) return Promise.resolve(true);
+      return new Promise((res) => {
+        const t = setTimeout(() => res(false), 5000);
+        im.addEventListener('load', () => { clearTimeout(t); res(true); }, { once: true });
+        im.addEventListener('error', () => { clearTimeout(t); res(false); }, { once: true });
+      });
+    };
+    const wait = (ms) => new Promise((r) => { timer = setTimeout(r, ms); });
+    async function play() {
+      if (!alive) return;
+      if (UT.reduced) { // 움직임 줄이기: 누를 때마다 한 동작씩
+        const n = (cur + 1) % C.f.length;
+        if (await ready(n)) show(n);
+        return;
+      }
+      if (busy) return;
+      busy = true;
+      box.classList.add('on');
+      for (let n = 1; n < C.f.length; n++) ready(n); // 남은 그림을 한꺼번에 받기 시작
+      for (let n = 1; n < C.f.length && alive; n++) {
+        if (!(await ready(n)) || !alive) continue;
+        show(n);
+        await wait(STEP);
+      }
+      if (alive) show(0);
+      busy = false;
+      box.classList.remove('on');
+    }
+    box.addEventListener('click', play);
+    box.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(); } });
+    // 운영진이 캐릭터를 바꾸면(클랜 기록을 새로 받음 → thug:club) 보던 화면의 그림도 그 자리에서 바꿈
+    const onClub = () => {
+      if (!alive || !out.isConnected || of(p) === cid) return;
+      alive = false;
+      window.removeEventListener('thug:club', onClub);
+      out.replaceWith(stage(app, p, o));
+    };
+    window.addEventListener('thug:club', onClub);
+    if (app && app.onLeave) app.onLeave(() => { alive = false; clearTimeout(timer); window.removeEventListener('thug:club', onClub); });
+    box.play = play;
+    return out;
+  }
+
+  /* ---------- 작은 대결·움직이는 큰 제목 그림(2026-12-04 원장님 "이대로 넣기") ----------
+     채널 소식의 최근 5판 줄 끝(views.js)에 두 캐릭터가 마주 섬 → 한 대 → 쓰러짐을 끊어 넘기는 64x32 그림(duel).
+     소식지 띠 큰 제목 그림 자리(news.js, 64px)는 그 사람 캐릭터가 서 있음 ↔ 승리 동작(solo).
+     글자·체력 막대·효과는 넣지 않음(원장님 "너무 복잡하게", "좀 더 간단하게는 안돼?", "너무 커 화면이").
+     경기 캐릭터: 운영진이 정한 것, 없으면 그 판에서 고른 종족(클랜 밖 상대도). 한 장 200ms, 12장 되풀이.
+     시안·찍기 도구: 클로드코드 폴더 output/THUG_싸움장면_캐릭터_20261204/(simple2.html) */
+  // 캐릭터마다 쓰는 시트 칸. atk 공격 · hurt 맞음(null이면 하얗게 번쩍) · down 쓰러짐(null이면 서기 그림을 뒤로 눕힘) · win 승리 · range 떨어져서 공격
+  const ACT = {
+    terran: { atk: 3, hurt: 4, down: null, win: 5, range: 1 },
+    zerg: { atk: 3, hurt: 1, down: 5, win: 4 },
+    protoss: { atk: 2, hurt: null, down: null, win: 3 },
+    bb10: { atk: 4, hurt: 1, down: null, win: 5 },
+    bb11: { atk: 4, hurt: null, down: null, win: 5 },
+    bb14: { atk: 3, hurt: null, down: 5, win: 4, range: 1 },
+    coach: { atk: 3, hurt: 2, down: null, win: 5 },
+    girl: { atk: 3, hurt: null, down: null, win: 4, range: 1 },
+  };
+  const TICK = 200, LOOP = 12;
+  const PLAN = ['s', 's', 's', 'h', 'h', 'd', 'd', 'd', 'd', 'd', 'd', 'd']; // 마주 섬 3장 → 한 대 2장 → 쓰러짐 7장
+  const DUEL = { w: 64, h: 32, z: 0.165, base: 1 }; // 캐릭터 키 25px쯤(가장 높이 뛰는 그림도 칸 안)
+  const SOLO = { w: 64, h: 64, base: 3 };
+
+  // 그림 하나를 같은 박자로 넘기는 시계 하나. 화면에서 빠진 그림은 다음 박자에 놓음. 움직임 줄이기면 끝 장면으로 멈춤
+  const anims = new Set();
+  let tk = 0, tn = 0;
+  function tick() {
+    if (document.hidden) return;
+    tn = (tn + 1) % LOOP;
+    for (const a of anims) {
+      if (!a.el.isConnected) { if (a.seen || ++a.wait > 150) anims.delete(a); continue; } // 붙기 전(30초까지)은 기다림
+      a.seen = true;
+      a.step(tn);
+    }
+    if (!anims.size) { clearInterval(tk); tk = 0; }
+  }
+  function animate(el, step) {
+    if (UT.reduced) { step(LOOP - 1); return; }
+    step(tn);
+    anims.add({ el, step, seen: false, wait: 0 });
+    if (!tk) tk = setInterval(tick, TICK);
+  }
+
+  // 0x0 상자(발 자리) 안에 쓸 동작만 깔아 둠. flip이면 왼쪽을 봄. 무대(182x200)에서 발은 가운데·받침 줄 위
+  function figure(cid, ns, z, flip) {
+    const C = M.chars[cid], CX = M.stage.w / 2;
+    const box = h('span', { class: 'ch-vf' });
+    const imgs = [];
+    for (const n of ns) {
+      const f = C.f[n];
+      const im = new Image();
+      im.alt = '';
+      im.decoding = 'async';
+      im.draggable = false;
+      const left = flip ? CX - f.x - f.w : f.x - CX;
+      im.style.cssText = `left:${(left * z).toFixed(1)}px;top:${(-(f.h + f.lift) * z).toFixed(1)}px;width:${(f.w * z).toFixed(1)}px;height:${(f.h * z).toFixed(1)}px`
+        + (flip ? ';transform:scaleX(-1)' : '');
+      im.hidden = true;
+      im.src = 'assets/chars/' + f.src;
+      box.append(im);
+      imgs[n] = im;
+    }
+    const at = (n) => C.f[n];
+    return {
+      box, imgs,
+      front: (n) => (at(n).x + at(n).w - CX) * z, // 상대 쪽으로 나온 폭(뒤집혀도 같음)
+      back: (n) => (CX - at(n).x) * z, // 등 쪽 폭(뒤로 누우면 바닥 아래로 들어갈 만큼)
+      len: (n) => (at(n).h + at(n).lift) * z, // 발에서 머리 끝까지(누우면 가로 길이)
+      set(n, x, y, o = {}) {
+        imgs.forEach((im, k) => { if (im) im.hidden = k !== n; });
+        const rot = o.rot || 0;
+        box.style.transform = `translate(${x.toFixed(1)}px,${(y - (rot ? (CX - at(n).x) * z : 0)).toFixed(1)}px)` + (rot ? ` rotate(${rot}deg)` : '');
+        imgs[n].style.filter = o.flash ? 'brightness(2.2)' : '';
+      },
+    };
+  }
+
+  // 경기 기록 한 사람(g.p의 항목)의 캐릭터: 운영진 지정 → 그 판 종족 → 그 사람 기본
+  function ofPlayer(x) {
+    const p = x && x.id && DB.byId ? DB.byId.get(x.id) : null;
+    return (p && assigned(p)) || (x && RACE_CHR[x.r]) || (p ? byRace(p) : 'terran');
+  }
+
+  // a·b: 줄에 먼저 적힌 쪽(왼쪽)과 상대(오른쪽), aWon: 왼쪽이 이겼는지. 그림이 없는 판이면 null
+  function duel(a, b, aWon) {
+    if (!ok()) return null;
+    const ids = [ofPlayer(a), ofPlayer(b)];
+    if (!ids.every((c) => M.chars[c] && ACT[c])) return null;
+    const { w: W, h: H, z } = DUEL, FLOOR = H - DUEL.base;
+    const u = (n) => Math.max(1, Math.round(n * z / 0.44)); // 시안(배율 0.44)에서 정한 거리를 이 크기로
+    const el = h('span', { class: 'ch-vs', 'aria-hidden': 'true', 'data-chr': ids.join(' ') });
+    const F = ids.map((cid, i) => {
+      const R = ACT[cid];
+      const f = figure(cid, [...new Set([0, R.atk, R.win, R.hurt, R.down].filter((n) => n != null))], z, i === 1);
+      el.append(f.box);
+      return { ...f, R };
+    });
+    const wi = aWon ? 0 : 1, li = 1 - wi, Wn = F[wi], Ls = F[li];
+    const fwd = aWon ? 1 : -1; // 이긴 쪽이 나아가는 쪽 = 진 쪽이 밀려 쓰러지는 쪽
+    const X0 = [Math.round(W * 0.25), Math.round(W * 0.75)];
+    const step = (k) => {
+      const s = k % LOOP, ph = PLAN[s];
+      let wn = 0, wx = X0[wi], wy = FLOOR, ln = 0, lx = X0[li], rot = 0, flash = false;
+      if (ph === 'h') {
+        wn = Wn.R.atk;
+        ln = Ls.R.hurt == null ? 0 : Ls.R.hurt;
+        lx += fwd * u(4);
+        flash = s === 3;
+        if (Wn.R.range) wx += fwd * u(6);
+        else { // 맞붙는 캐릭터는 몸이 닿을 때까지 다가감
+          const reach = Wn.front(wn) + Ls.front(ln) - u(6);
+          wx = fwd > 0 ? Math.max(wx + u(6), lx - reach) : Math.min(wx - u(6), lx + reach);
+        }
+      } else if (ph === 'd') {
+        wn = Wn.R.win;
+        if (s % 2) wy -= u(2);
+        if (Ls.R.down != null) ln = Ls.R.down;
+        else { // 뒤로 누움. 머리까지 칸 안에 들어오게 발을 안쪽으로
+          rot = fwd * 90;
+          const len = Ls.len(0);
+          lx = fwd > 0 ? Math.min(lx + u(6), W - 2 - len) : Math.max(lx - u(6), 2 + len);
+        }
+      }
+      Wn.set(wn, wx, wy);
+      Ls.set(ln, lx, FLOOR, { rot, flash });
+    };
+    animate(el, step);
+    return el;
+  }
+
+  // 소식지 띠 큰 제목 그림(64px): 그 사람 캐릭터가 서 있음 ↔ 승리 동작(3장씩). 배율은 캐릭터마다 칸에 꽉 차게.
+  // 서기 그림을 못 받으면 fallback()(옛 초상)으로 바꿈
+  function solo(p, fallback) {
+    if (!ok() || !p) return null;
+    const cid = of(p), C = M.chars[cid], R = ACT[cid];
+    if (!C || !R) return null;
+    const { w: W, h: H, base } = SOLO, CX = M.stage.w / 2;
+    let z = 1;
+    for (const n of [0, R.win]) {
+      const f = C.f[n];
+      z = Math.min(z, (H - base - 3) / (f.h + f.lift), (W / 2 - 2) / Math.max(CX - f.x, f.x + f.w - CX, 1));
+    }
+    const el = h('span', { class: 'ch-solo', role: 'img', 'aria-label': `${p.name} 캐릭터 ${C.name}`, 'data-chr': cid });
+    const f = figure(cid, [0, R.win], z, false);
+    el.append(f.box);
+    if (fallback) {
+      f.imgs[0].addEventListener('error', () => {
+        const fb = fallback();
+        if (fb && el.isConnected) el.replaceWith(fb);
+      }, { once: true });
+    }
+    animate(el, (k) => {
+      const s = k % LOOP, on = Math.floor(s / 3) % 2 === 1;
+      f.set(on ? R.win : 0, W / 2, H - base - (on && s % 3 === 1 ? 2 : 0));
+    });
+    return el;
+  }
+
+  const api = { ok, IDS, nameOf, idOf, isRow, rows, assigned, of, basic, put, stage, badges, hash, ACT, ofPlayer, duel, solo };
+  try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.THUG_CH = api; } catch (e) { /* 시험용(이 PC)만 */ }
+  return api;
+})();
+
 /* THUG 클랜 — 화면: 채널(홈), 서열, 전적, 프로필, 맞대결, 꾸미기 */
 const V = (() => {
   const RC = (r) => (DB.RACE[r] || DB.RACE.R).color;
@@ -3768,6 +4177,9 @@ const V = (() => {
     // --- 소식(채팅 기록) ---
     const log = h('ol', { class: 'chat', 'aria-label': '소식 기록' });
     const games = DB.games.filter((g) => g.winner >= 0 && g.kind !== 'room').slice(0, 90).reverse();
+    // 최근 5판 줄 끝에는 두 캐릭터의 작은 대결 그림(chars.js duel, 12/4 원장님 "최근 5판만")
+    const recent5 = new Set(games.slice(-5));
+    const vsOf = (g, a, b, aWon) => (recent5.has(g) && typeof CH !== 'undefined' ? CH.duel(a, b, aWon) : null);
     const ev = games.map((g) => ({ t: g.time, g }));
     const after = (g) => Math.min(DB.NOW, g.time + g.len * 1000 + 60000);
     const lastOf = (id, pred) => { for (let i = games.length - 1; i >= 0; i--) { const g = games[i]; if (g.p.some((x) => x.id === id) && (!pred || pred(g))) return g; } return null; };
@@ -3814,10 +4226,10 @@ const V = (() => {
       const upset = g.upset ? h('span', { class: 'upset' }, '이변') : null;
       const kt = tag(g.kind, KIND[g.kind]);
       if (g.kind === 'internal' || (W.id && L.id)) {
-        e.el = segLine('k-' + g.kind, g.time, seg('', nb(kt, nameOf(W), ' 님이'), ' ', nb(nameOf(L), ' 님에게 승리', upset)), seg('c-dim', g.map), seg('c-dim', fmt.lenKo(g.len)));
+        e.el = segLine('k-' + g.kind, g.time, seg('', nb(kt, nameOf(W), ' 님이'), ' ', nb(nameOf(L), ' 님에게 승리', upset), vsOf(g, W, L, true)), seg('c-dim', g.map), seg('c-dim', fmt.lenKo(g.len)));
       } else {
         const t = W.id ? W : L, won = t === W, o = won ? L : W;
-        e.el = segLine('k-' + g.kind, g.time, seg('', nb(kt, nameOf(t), won ? h('span', { class: 'w' }, ' 승리') : h('span', { class: 'l' }, ' 패배'))), seg('c-dim', nb('상대 ', o.n)), seg('c-dim', g.map));
+        e.el = segLine('k-' + g.kind, g.time, seg('', nb(kt, nameOf(t), won ? h('span', { class: 'w' }, ' 승리') : h('span', { class: 'l' }, ' 패배')), vsOf(g, t, o, won)), seg('c-dim', nb('상대 ', o.n)), seg('c-dim', g.map));
       }
       return e.el;
     };
@@ -4176,6 +4588,16 @@ const V = (() => {
   const comm = (canvas, p, cap) => h('figure', { class: 'comm', style: `--tc:${p.mmr ? DB.TIER[p.mmr.cur.t] : '#5f7394'}` },
     h('div', { class: 'comm-in' }, canvas), h('figcaption', { class: 'comm-cap' }, cap || [h('span', null, p.name), p.mmr ? tier(p.mmr.cur) : null]));
 
+  // 큰 그림 = 캐릭터 온몸 그림(chars.js CH, 2026-12-04). 그림 없는 판이면 옛 초상(fallback).
+  // 이름 줄: 왼쪽 이름·작은 표시(메달·왕관·불꽃·별·자리 비움), 오른쪽 등급 이름(등급 색)·티어. 등급 색은 발밑 받침 줄에도
+  const hasCH = () => typeof CH !== 'undefined' && CH.ok();
+  const charCap = (app, p, o) => [
+    h('span', { class: 'ch-cap-n' }, o.nameEl || h('span', null, p.name), CH.badges(app, p, o.look)),
+    h('span', { class: 'ch-cap-r' }, o.grade === false ? null : gradeTag(p), o.tier === false || !p.mmr ? null : tier(p.mmr.cur))];
+  const charFig = (app, p, o, fallback) => (hasCH()
+    ? CH.stage(app, p, { zoom: o.zoom, flip: o.flip, fallback, wrap: (box) => { const f = comm(box, p, charCap(app, p, o)); f.classList.add('ch-on'); return f; } })
+    : fallback());
+
   // 등급 표시: 칸 6개 중 등급만큼 채움
   const pips = (g) => h('span', { class: 'pips g' + g, 'aria-hidden': 'true' }, [1, 2, 3, 4, 5, 6].map((k) => h('i', { class: k <= g ? 'on' : '' })));
   const gradeTag = (p) => h('span', { class: 'gtag g' + (p.gradeNone ? 0 : p.grade), title: p.gradeNone ? `캐릭터 등급 미배정 · ${p.gradeWhy}` : `캐릭터 등급 ${p.grade} · ${p.gradeWhy}` }, p.gradeName);
@@ -4317,7 +4739,7 @@ const V = (() => {
     const head = h('section', { class: 'pnl prof', 'aria-label': `${p.name} 프로필` },
       h('div', { class: 'pnl-h' }, h('h2', null, '프로필'), h('div', { class: 'pnl-r' }, h('span', { class: 'pnl-sub' }, p.ladderRank ? `래더 ${p.ladderRank}위` : p.mmr ? '래더 순위 밖' : '래더 기록 없음'))),
       h('div', { class: 'prof-b' },
-        comm(app.portrait(p, { scale: 4 }), p),
+        charFig(app, p, {}, () => comm(app.portrait(p, { scale: 4 }), p)),
         h('div', { class: 'prof-id' },
           p.titles.length ? (typeof TT !== 'undefined' ? TT.chips(p, { app }) : h('div', { class: 'titles' }, p.titles.map((t) => h('span', { class: 'ttl-chip', title: t.d }, t.k)))) : null,
           h('h1', { class: 'prof-name' }, p.name),
@@ -4406,7 +4828,8 @@ const V = (() => {
     try { if (matchMedia('(min-width: 700px)').matches) scale = 3; } catch { /* 기본 2배 */ }
 
     const side = (p, flip) => h('div', { class: 'duel-side' },
-      comm(app.portrait(p, { scale, flip }), p, [h('a', { class: 'plink', href: '#p--' + p.id, title: p.name }, p.short)]),
+      charFig(app, p, { zoom: scale >= 3 ? 0.9 : 0.62, flip, grade: false, tier: false, nameEl: h('a', { class: 'plink', href: '#p--' + p.id, title: p.name }, p.short) },
+        () => comm(app.portrait(p, { scale, flip }), p, [h('a', { class: 'plink', href: '#p--' + p.id, title: p.name }, p.short)])),
       h('p', { class: 'duel-meta' }, raceBadge(p.main), ' ', p.mmr ? [tier(p.mmr.cur), ` ${p.mmr.cur.v}`] : '래더 기록 없음'));
 
     const v = DB.vs(A.id, B.id);
@@ -4505,6 +4928,7 @@ const V = (() => {
       DB.persons.slice().sort(byName).map((x) => { const o = h('option', { value: x.id }, x.name); if (x.id === id) o.selected = true; return o; }));
     const stage = h('div', { class: 'look-stage' });
     const raceNote = h('p', { class: 'note' });
+    const charNote = h('p', { class: 'note' }); // 캐릭터는 운영진이 정함(본인은 못 바꿈)
     const opts = h('div', { class: 'opts' });
     const say = h('input', { id: 'say', class: 'field', maxlength: '30', placeholder: '' });
     const winL = h('input', { id: 'sayWin', class: 'field', maxlength: '30', placeholder: '예: 오늘 손 풀렸다' });
@@ -4516,12 +4940,26 @@ const V = (() => {
     let scale = 5;
     try { if (!matchMedia('(min-width: 360px)').matches) scale = 4; } catch { /* 기본 5배 */ }
 
+    const oldPreview = () => {
+      live = PT.portrait(cur, { scale, animate: !UT.reduced, crown: p.ladderRank === 1, streak: p.streak || 0, master: !!p.isMaster, grade: p.grade, label: `미리 보기 · ${p.gradeName}` });
+      return comm(app.withMedal(live, p, 'portrait', cur), p);
+    };
     const drawPreview = () => {
       if (live && live.destroy) live.destroy();
-      live = PT.portrait(cur, { scale, animate: !UT.reduced, crown: p.ladderRank === 1, streak: p.streak || 0, master: !!p.isMaster, grade: p.grade, label: `미리 보기 · ${p.gradeName}` });
-      stage.replaceChildren(
-        h('div', { class: 'bubble' }, say.value.trim() || DB.autoLine(p)),
-        comm(app.withMedal(live, p, 'portrait', cur), p));
+      live = null;
+      if (hasCH()) {
+        // 큰 그림은 캐릭터, 고른 모습은 목록·서열의 작은 얼굴로 미리 보기
+        const face = PT.icon(cur, 32, { master: !!p.isMaster, grade: p.gradeNone ? 0 : p.grade || 1 });
+        face.setAttribute('aria-hidden', 'true');
+        stage.replaceChildren(
+          h('div', { class: 'bubble' }, say.value.trim() || DB.autoLine(p)),
+          charFig(app, p, { look: cur }, oldPreview),
+          h('p', { class: 'ch-face' }, face, h('span', null, '작은 얼굴 (명단·서열·소식)')));
+        charNote.textContent = `캐릭터: ${CH.nameOf(CH.of(p))} (운영진이 정함)`;
+      } else {
+        stage.replaceChildren(h('div', { class: 'bubble' }, say.value.trim() || DB.autoLine(p)), oldPreview());
+        charNote.textContent = '';
+      }
       raceNote.textContent = `종족 (전적으로 자동 결정): ${DB.RACE[p.main].label}.`;
     };
     const drawOpts = () => {
@@ -4656,7 +5094,7 @@ const V = (() => {
         pnl('미리 보기', null,
           meP ? [h('p', { class: 'lbl' }, '내 아이디'), h('p', { class: 'look-me' }, raceBadge(p.main), h('span', { class: 'nm' }, p.name))]
             : [h('label', { class: 'lbl', for: 'me' }, '내 아이디'), sel],
-          stage, raceNote,
+          stage, raceNote, charNote,
           h('p', { class: 'note' }, saveNote)),
         h('div', { class: 'stack' },
           pnl('내 등급', { right: h('span', { class: 'pnl-sub' }, '래더 최고 티어와 내전 점수 중 높은 쪽') }, myGrade),
@@ -5136,12 +5574,19 @@ const AD = (() => {
       return r;
     };
     const same = (a, b) => a.cls === b.cls && a.grade === b.grade && a.note.trim() === b.note.trim();
+    // 캐릭터(chars.js CH, 2026-12-04): 사람마다 운영진이 정함. 고르면 바로 저장(구분·등급·메모의 [저장]과 따로)
+    const chrOn = v3 && typeof CH !== 'undefined' && CH.ok();
+    const chrOf = (p) => (chrOn && !p.extra ? CH.assigned(p) : null);
+    const chrWhy = (r) => (!r ? '연결이 안 됩니다. 잠시 뒤 다시 해 주세요.'
+      : r.reason === 'full' ? '저장 칸이 가득 찼습니다(칭호·캐릭터 합쳐 300줄까지).'
+        : r.reason === 'admin' ? why(r) : '저장하지 못했습니다.');
 
-    const counts = { all: people.length + extra.length, member: 0, tester: 0, friend: 0, wait: 0, extra: extra.length, set: 0 };
-    for (const p of people) counts[base(p).cls]++;
+    const counts = { all: people.length + extra.length, member: 0, tester: 0, friend: 0, wait: 0, extra: extra.length, set: 0, chr: 0 };
+    for (const p of people) { counts[base(p).cls]++; if (chrOf(p)) counts.chr++; }
     for (const p of [...people, ...extra]) { const v = base(p); if (v.cls !== 'member' || v.grade || v.note) counts.set++; }
-    const FL = [['all', '전체'], ['member', '정식'], ['tester', '테스터'], ['friend', '친구'], ['wait', '대기자'], ['extra', '기록 없는 아이디'], ['set', '운영진이 정한 사람']]
-      .filter(([k]) => k === 'all' || k === 'set' || counts[k]);
+    const FL = [['all', '전체'], ['member', '정식'], ['tester', '테스터'], ['friend', '친구'], ['wait', '대기자'], ['extra', '기록 없는 아이디'], ['set', '운영진이 정한 사람'],
+      chrOn ? ['chr', '캐릭터 지정'] : null].filter(Boolean)
+      .filter(([k]) => k === 'all' || k === 'set' || k === 'chr' || counts[k]);
 
     const q = h('input', { type: 'search', class: 'field sm', placeholder: '이름 찾기', 'aria-label': '클랜원 이름 찾기', value: st.q });
     const list = h('ul', { class: 'adm-mem' });
@@ -5152,7 +5597,7 @@ const AD = (() => {
       const term = st.q.trim().toLowerCase();
       const rows = [...people, ...extra].filter((p) => {
         const v = base(p);
-        if (st.f === 'set' ? !(v.cls !== 'member' || v.grade || v.note) : st.f === 'extra' ? !p.extra : st.f !== 'all' && (p.extra || v.cls !== st.f)) return false;
+        if (st.f === 'chr' ? !chrOf(p) : st.f === 'set' ? !(v.cls !== 'member' || v.grade || v.note) : st.f === 'extra' ? !p.extra : st.f !== 'all' && (p.extra || v.cls !== st.f)) return false;
         return !term || [p.name, ...(p.aliases || [])].some((a) => String(a).toLowerCase().includes(term));
       });
       list.replaceChildren(...(rows.length ? rows.map((p) => row(p)) : [h('li', { class: 'empty' }, '맞는 사람 없음')]));
@@ -5195,12 +5640,38 @@ const AD = (() => {
         status.textContent = `${p.name}: ${why(r)}`;
         if (r && r.reason === 'admin') draw();
       });
+      let chrRow = null;
+      if (chrOn && !p.extra) {
+        const now = chrOf(p), b = CH.basic(p);
+        const sel = h('select', { class: 'field sm', 'aria-label': `${p.name} 캐릭터` },
+          h('option', { value: '', selected: !now }, `기본 (${CH.nameOf(b.chr)}${b.why ? ' · ' + b.why : ''})`),
+          CH.IDS.map((k) => h('option', { value: k, selected: now === k }, CH.nameOf(k))));
+        sel.addEventListener('change', async () => {
+          const want = sel.value || null;
+          sel.disabled = true;
+          status.textContent = `${p.name} 캐릭터 저장하는 중`;
+          const r = await CH.put(p, want);
+          if (r && r.ok) {
+            await LIVE.refreshClub();
+            status.textContent = `${p.name} 캐릭터 저장 · ${want ? CH.nameOf(want) : `기본 (${CH.nameOf(b.chr)})`} (모든 기기에 반영)`;
+            counts.chr = people.filter((x) => chrOf(x)).length;
+            redrawList();
+            return;
+          }
+          sel.disabled = false;
+          sel.value = now || '';
+          status.textContent = `${p.name} 캐릭터: ${chrWhy(r)}`;
+          if (r && r.reason === 'admin') draw();
+        });
+        chrRow = h('span', { class: 'adm-m-c' + (now ? ' on' : '') }, h('span', { class: 'lbl-c' }, '캐릭터'), sel);
+      }
       const li = h('li', { class: 'adm-m' + (st.dirty.has(key) ? ' dirty' : '') },
         h('span', { class: 'adm-m-id' },
           p.extra ? h('span', { class: 'pt-none' }) : app.icon(p, 24),
           h('span', { class: 'adm-m-n' }, p.extra ? h('span', { class: 'nm' }, p.name) : h('a', { class: 'plink nm', href: '#p--' + p.id }, p.name),
             h('span', { class: 'c-dim adm-m-s' }, p.extra ? '경기 기록 없음' : `${DB.RACE[p.main].label} · ${p.gradeAutoWhy}`))),
-        h('span', { class: 'adm-m-f' }, cls, grade, note, save));
+        h('span', { class: 'adm-m-f' }, cls, grade, note, save),
+        chrRow);
       if (st.dirty.has(key)) save.disabled = false;
       return li;
     }
@@ -5223,7 +5694,8 @@ const AD = (() => {
     redrawList();
     return pnl('클랜원 구분과 등급', { flush: true, right: h('span', { class: 'pnl-sub' }, V.headText(extra.length)) },
       h('div', { class: 'adm-help' },
-        h('p', null, '구분: 정식·테스터는 서열·리그·메달에 들어감, 친구(협동클랜)·대기자는 명단·맞대결에만 보임. 등급: 자동(래더 최고 티어·내전 점수) 또는 숫자를 고르면 그 등급으로 고정')),
+        h('p', null, '구분: 정식·테스터는 서열·리그·메달에 들어감, 친구(협동클랜)·대기자는 명단·맞대결에만 보임. 등급: 자동(래더 최고 티어·내전 점수) 또는 숫자를 고르면 그 등급으로 고정'),
+        chrOn ? h('p', null, `캐릭터: 프로필·꾸미기·맞대결의 큰 그림 (고르면 바로 저장 · 기본은 주 종족, 랜덤은 최근 1:1에서 많이 한 종족)`) : null),
       h('div', { class: 'mem-tools adm-tools' }, q, chips),
       list,
       h('div', { class: 'adm-add' }, h('p', { class: 'lbl' }, '목록에 없는 아이디 넣기'), h('div', { class: 'adm-m-f' }, addName, addCls, addBtn),
@@ -9852,8 +10324,8 @@ const TA = (() => {
           : r.reason === 'id' ? '칭호 번호가 맞지 않습니다.'
             : '저장하지 못했습니다.');
 
-  // 창고의 고침 줄(LIVE.club.titles)
-  const rows = () => (LIVE && LIVE.club && Array.isArray(LIVE.club.titles) ? LIVE.club.titles : []).filter((r) => r && typeof r.id === 'string' && r.id);
+  // 창고의 고침 줄(LIVE.club.titles). 캐릭터 지정 줄('chr-', chars.js)은 칭호가 아니라 뺌
+  const rows = () => (LIVE && LIVE.club && Array.isArray(LIVE.club.titles) ? LIVE.club.titles : []).filter((r) => r && typeof r.id === 'string' && r.id && !r.id.startsWith('chr-'));
   const rowOf = (id) => rows().find((r) => r.id === id) || null;
   // give·take 한 칸 → 사람. 새 꼴 { n: 이름 }, 옛 꼴 사람 id 글자·{ id }
   const keyOf = (g) => (typeof g === 'string' ? g : g && typeof g === 'object' ? g.n || g.id || '' : '');
@@ -10454,8 +10926,12 @@ const NS = (() => {
       h('span', { class: 'nw-date' }, fmt.dayW(NOW)),
       hrs > 24 ? h('span', { class: 'nw-span' }, hrs === 48 ? '최근 이틀 소식' : '최근 7일 소식') : null,
       h('a', { class: 'more nw-all', href: '#news' }, '소식지 전체 ▸'));
+    // 큰 제목 그림: 사람이면 그 사람 캐릭터가 서 있음 ↔ 승리 동작(chars.js solo, 12/4 원장님 "소식지도 약간 GIF 감성으로"), 못 그리면 초상
+    const person = big.pic && big.pic !== 'clan' && big.pic.id ? big.pic : null;
+    let bigPic = null;
+    if (person && typeof CH !== 'undefined' && CH.ok()) { try { bigPic = CH.solo(person, () => picOf(app, big, 32)); } catch (e) { console.error(e); } }
     const bigEl = h('a', { class: 'nw-big', href: big.href, 'data-k': big.k },
-      h('span', { class: 'nw-pic' }, picOf(app, big, 32)),
+      h('span', { class: 'nw-pic' }, bigPic || picOf(app, big, 32)),
       h('span', { class: 'nw-bt' }, h('span', { class: 'nw-tt' }, big.title), big.sub ? h('span', { class: 'nw-sub' }, big.sub) : null));
     const list = h('ul', { class: 'nw-list' }, smalls.map((a) => h('li', null, h('a', { href: a.href, 'data-k': a.k, title: a.sub || null }, a.title))));
     return h('section', { class: 'pnl nw-band', 'aria-label': 'THUG 스포츠 소식' }, head, h('div', { class: 'nw-b' }, bigEl, list),
@@ -10699,7 +11175,7 @@ const NS = (() => {
       LIVE
         ? h('p', null, LIVE.offline ? '연결 없음 · 이 기기에 저장해 둔 기록 · ' : '', h('a', { href: '#admin' }, '운영진 화면'), ' (운영진 전용)')
         : h('p', null, '임시 사이트입니다. 입장 암호 확인, 날마다 자동 갱신, 로그인과 저장은 정식판에서 붙습니다.'),
-      h('p', null, '그림: THUG 대표 로고와 종족 엠블럼은 클랜 자료, 초상은 이 사이트에서 새로 그린 도트입니다.'),
+      h('p', null, '그림: THUG 대표 로고·종족 엠블럼·캐릭터는 클랜 자료이고 작은 초상은 이 사이트에서 새로 그린 도트입니다.'),
       h('p', null, '글꼴: 갈무리 © quiple, SIL OFL 1.1'),
       ...(LIVE ? [diag] : []));
 
@@ -10885,7 +11361,7 @@ const NS = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "b16a8bae60"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "71cd960f52"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
