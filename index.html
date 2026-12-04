@@ -3920,6 +3920,8 @@ const CH = (() => {
      소식지 띠 큰 제목 그림 자리(news.js, 64px)는 그 사람 캐릭터가 서 있음 ↔ 승리 동작(solo).
      글자·체력 막대·효과는 넣지 않음(원장님 "너무 복잡하게", "좀 더 간단하게는 안돼?", "너무 커 화면이").
      경기 캐릭터: 운영진이 정한 것, 없으면 그 판에서 고른 종족(클랜 밖 상대도). 한 장 200ms, 12장 되풀이.
+     기기의 '움직임 줄이기' 설정(Windows '애니메이션 효과' 끔 등)과 상관없이 늘 움직임(12/4 원장님 "늘 움직이게").
+     원장님 PC가 애니메이션 효과를 꺼 둬서 끝 장면에 멈춘 작은 그림으로만 보였음. 프로필 큰 그림·초상은 지금처럼 설정을 따름.
      시안·찍기 도구: 클로드코드 폴더 output/THUG_싸움장면_캐릭터_20261204/(simple2.html) */
   // 캐릭터마다 쓰는 시트 칸. atk 공격 · hurt 맞음(null이면 하얗게 번쩍) · down 쓰러짐(null이면 서기 그림을 뒤로 눕힘) · win 승리 · range 떨어져서 공격
   const ACT = {
@@ -3937,7 +3939,7 @@ const CH = (() => {
   const DUEL = { w: 64, h: 32, z: 0.165, base: 1 }; // 캐릭터 키 25px쯤(가장 높이 뛰는 그림도 칸 안)
   const SOLO = { w: 64, h: 64, base: 3 };
 
-  // 그림 하나를 같은 박자로 넘기는 시계 하나. 화면에서 빠진 그림은 다음 박자에 놓음. 움직임 줄이기면 끝 장면으로 멈춤
+  // 그림 하나를 같은 박자로 넘기는 시계 하나. 화면에서 빠진 그림은 다음 박자에 놓음. 탭이 숨으면 쉼(움직임 줄이기 설정은 보지 않음)
   const anims = new Set();
   let tk = 0, tn = 0;
   function tick() {
@@ -3951,7 +3953,6 @@ const CH = (() => {
     if (!anims.size) { clearInterval(tk); tk = 0; }
   }
   function animate(el, step) {
-    if (UT.reduced) { step(LOOP - 1); return; }
     step(tn);
     anims.add({ el, step, seen: false, wait: 0 });
     if (!tk) tk = setInterval(tick, TICK);
@@ -11361,7 +11362,7 @@ const NS = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "71cd960f52"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "3595ba5b1f"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
