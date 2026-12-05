@@ -3749,8 +3749,9 @@ const THUG_CHARS = {"px":2,"stage":{"w":182,"h":200,"base":10},"chars":{"terran"
 /* THUG 클랜 — 캐릭터 온몸 그림(2026-12-04, 전역 CH). 클랜 마스터 결정(12/4):
    - 프로필·꾸미기(와 맞대결)의 큰 그림은 캐릭터 온몸 그림. 누르면 동작 1~5가 차례로 움직였다가 서기(0)로 돌아옴.
      목록의 작은 얼굴과 등급 테두리는 초상(portraits.*.js) 그대로.
-   - 누가 어떤 캐릭터인지는 운영진이 사람마다 정함(운영진 화면 '클랜원' 구역). 정하지 않았으면 주 종족대로:
-     저그 zerg · 프로토스 protoss · 테란 terran · 랜덤은 최근 1:1 경기에서 가장 많이 한 종족(없으면 terran). 본인은 못 바꿈.
+   - 누가 어떤 캐릭터인지는 운영진이 사람마다 정함(운영진 화면 '클랜원' 구역). 본인은 못 바꿈. 정하지 않았으면:
+     ① 이름이 캐릭터와 같은 클랜원은 그 캐릭터(NAME_CHR, 2026-12-05 클랜 마스터 "강백호 스킨같은것도 적용이 안되어있다는데")
+     ② 그 밖은 주 종족대로: 저그 zerg · 프로토스 protoss · 테란 terran · 랜덤은 최근 1:1 경기에서 가장 많이 한 종족(없으면 terran).
    저장(SQL 새로 없음): 운영진 함수 thug_title_put(0003)으로 club_titles에 줄 하나씩.
      id = 'chr-' + 이름(소문자)의 해시 16자리(CH.idOf), data = { chr: 캐릭터 id, name: 이름 소문자 }. k 칸이 없어
      옛 화면의 model.js fillTitles·titleadmin.js는 이 줄을 칭호로 읽지 않고 건너뜀. 새 화면은 isRow로 명시적으로 뺌.
@@ -3814,10 +3815,18 @@ const CH = (() => {
     return best || 'T';
   }
   const byRace = (p) => RACE_CHR[p && RACE_CHR[p.main] ? p.main : randomRace(p)] || 'terran';
-  // 그 사람의 캐릭터 id
-  const of = (p) => (p ? assigned(p) || byRace(p) : 'terran');
-  // 운영진 화면용: 기본(종족대로)일 때의 캐릭터와 그 까닭
-  const basic = (p) => ({ chr: byRace(p), why: p.main === 'R' ? '랜덤 최근 1:1' : '' });
+  // 이름이 캐릭터와 같은 클랜원(클랜 마스터가 이 사람들을 두고 그린 시트): 운영진이 따로 정하지 않았으면 처음부터 그 캐릭터.
+  // 아이디 소문자 → 캐릭터. 대표 이름이 아니라 같은 계정의 다른 아이디여도 됨(예: thug_14123 = thug_anteacher)
+  const NAME_CHR = { thug_baekho: 'bb10', thug_taewoong: 'bb11', thug_jungdaeman: 'bb14', thug_anteacher: 'coach', thug_soyeon: 'girl' };
+  function byName(p) {
+    if (!p) return null;
+    for (const a of [p.name, ...(p.aliases || [])]) { const c = NAME_CHR[String(a).toLowerCase()]; if (c && IDS.includes(c)) return c; }
+    return null;
+  }
+  // 그 사람의 캐릭터 id: 운영진 지정 → 이름이 같은 캐릭터 → 주 종족
+  const of = (p) => (p ? assigned(p) || byName(p) || byRace(p) : 'terran');
+  // 운영진 화면용: 기본(운영진이 정하지 않았을 때)의 캐릭터와 그 까닭
+  const basic = (p) => { const n = byName(p); return n ? { chr: n, why: '이름이 같음' } : { chr: byRace(p), why: p.main === 'R' ? '랜덤 최근 1:1' : '' }; };
 
   // 운영진: 지정·되돌리기. chr이 null이면 '기본(종족대로)' = 줄 지움. 돌려주는 것은 창고 응답(연결 안 되면 null)
   async function put(p, chr) {
@@ -4036,10 +4045,10 @@ const CH = (() => {
     };
   }
 
-  // 경기 기록 한 사람(g.p의 항목)의 캐릭터: 운영진 지정 → 그 판 종족 → 그 사람 기본
+  // 경기 기록 한 사람(g.p의 항목)의 캐릭터: 운영진 지정 → 이름이 같은 캐릭터 → 그 판 종족 → 그 사람 기본
   function ofPlayer(x) {
     const p = x && x.id && DB.byId ? DB.byId.get(x.id) : null;
-    return (p && assigned(p)) || (x && RACE_CHR[x.r]) || (p ? byRace(p) : 'terran');
+    return (p && (assigned(p) || byName(p))) || (x && RACE_CHR[x.r]) || (p ? byRace(p) : 'terran');
   }
 
   // a·b: 줄에 먼저 적힌 쪽(왼쪽)과 상대(오른쪽), aWon: 왼쪽이 이겼는지. 그림이 없는 판이면 null
@@ -4117,7 +4126,7 @@ const CH = (() => {
     return el;
   }
 
-  const api = { ok, IDS, nameOf, idOf, isRow, rows, assigned, of, basic, put, stage, badges, hash, ACT, ofPlayer, duel, solo };
+  const api = { ok, IDS, nameOf, idOf, isRow, rows, assigned, byName, of, basic, put, stage, badges, hash, ACT, ofPlayer, duel, solo };
   try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.THUG_CH = api; } catch (e) { /* 시험용(이 PC)만 */ }
   return api;
 })();
@@ -11415,7 +11424,7 @@ const NS = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "1398e6d5b0"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "fa2fb6e21d"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
