@@ -542,6 +542,19 @@ select.field option { background: #0a1530; color: var(--tx); }
   .prof-side { grid-column: 3; grid-row: 1; flex-direction: column; align-items: stretch; }
   .prof-side .prof-emb { align-self: center; width: 120px; height: 120px; }
 }
+/* PC 두 칸(2026-12-05 원장님 "PC 사이트버전이 좌우로 너무 넓어서 한번에 볼 수 있는 정보량이 적어"):
+   1100px 이상에서만 나란히. 그 아래(휴대폰 포함)는 전처럼 위아래로 이어짐(칸 사이 18px = .page 간격) */
+.pf-l, .pf-r, .pc2 { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+@media (min-width: 1100px) {
+  .page.pf { display: grid; grid-template-columns: 340px minmax(0, 1fr); align-items: start; }
+  .pf-l .prof-b { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 16px; padding: 16px; }
+  .pf-l .prof-id { width: 100%; }
+  .pf-l .prof-side { grid-column: 1; grid-row: auto; width: 100%; }
+  .pf-l .prof-side .prof-emb { display: none; } /* 좁은 왼쪽 칸에서는 엠블럼을 빼고 등급 상자만 */
+  .pc2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+}
+/* 오른쪽 칸이 좁을 때(1100~1279px)는 기록·상대별 승률을 위아래로 */
+@media (min-width: 1100px) and (max-width: 1279px) { .pf-r .grid2 { grid-template-columns: minmax(0, 1fr); } }
 .titles { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .ttl-chip { background: var(--sys); color: #1d1300; }
 .prof-name { font: var(--f-x); color: #fff; overflow-wrap: anywhere; }
@@ -4860,13 +4873,17 @@ const V = (() => {
           h('span', null, h('span', { class: mw ? 'w' : 'c-dim' }, `${mw}승`), ' ', h('span', { class: mine.length - mw ? 'l' : 'c-dim' }, `${mine.length - mw}패`)));
       }))) : null;
 
-    return h('div', { class: 'page' }, head,
-      p.ranked === false ? h('p', { class: 'note prof-guest' }, `${p.clsName} · 서열·리그·메달 제외 (명단·맞대결에는 보임)`) : null,
-      medalPanel,
-      cwPanel,
-      oppPanel(app, p),
-      h('div', { class: 'grid2' }, recTable, splitWin),
-      recentWin);
+    // PC(1100px 이상)는 왼쪽 칸(프로필·메달·클랜전)과 오른쪽 칸(상대 전적·기록·상대별 승률·최근 경기)으로 나눔.
+    // 휴대폰은 두 칸이 위아래로 이어져 전과 같은 차례(2026-12-05 원장님 "PC 사이트버전이 좌우로 너무 넓어서 한번에 볼 수 있는 정보량이 적어")
+    return h('div', { class: 'page pf' },
+      h('div', { class: 'pf-l' }, head,
+        p.ranked === false ? h('p', { class: 'note prof-guest' }, `${p.clsName} · 서열·리그·메달 제외 (명단·맞대결에는 보임)`) : null,
+        medalPanel,
+        cwPanel),
+      h('div', { class: 'pf-r' },
+        oppPanel(app, p),
+        h('div', { class: 'grid2' }, recTable, splitWin),
+        recentWin));
   }
 
   // ================= 맞대결 =================
@@ -4934,8 +4951,9 @@ const V = (() => {
     more.addEventListener('click', () => { shown = Infinity; drawG(); });
     drawG();
 
+    // PC(1100px 이상)는 대진과 종합 예상을 나란히(pc2), 휴대폰은 전처럼 위아래(2026-12-05)
     return h('div', { class: 'page' }, pageTitle('맞대결', '두 선수를 고르면 상대 전적과 예상 승률'),
-      pnl('대진', null,
+      h('div', { class: 'pc2' }, pnl('대진', null,
         h('div', { class: 'pickers' }, pick('duelA', A.id, B.id, true),
           h('button', { type: 'button', class: 'btn sm swap', onclick: () => { location.hash = `duel--${B.id}--${A.id}`; } }, '좌우 바꾸기'),
           pick('duelB', B.id, A.id, false)),
@@ -4944,7 +4962,7 @@ const V = (() => {
             h('p', { class: 'h2h' }, h('span', { class: v.aw > v.bw ? 'w' : '' }, v.aw), h('span', { class: 'c-dim' }, ':'), h('span', { class: v.bw > v.aw ? 'w' : '' }, v.bw)),
             h('span', { class: 'c-dim vs-l' }, '내전 전적')),
           side(B, true))),
-      predPanel,
+        predPanel),
       h('div', { class: 'grid2' },
         pnl('능력치 비교', null,
           h('div', { class: 'cmp-h' }, h('span', null, A.short), h('span', null, ''), h('span', null, B.short)),
@@ -11424,7 +11442,7 @@ const NS = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "fa2fb6e21d"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "bf45d210fe"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
