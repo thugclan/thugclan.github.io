@@ -1808,6 +1808,23 @@ span.md-wrap > canvas.md {
 .adm-m-nr .ctag, .me-who .ctag { margin-left: 0; }
 .adm-add .me-pick { margin-bottom: 8px; }
 
+/* 부캐(12/7): #me의 '부캐' 패널(확인된 본인만), 운영진 화면 '부캐' 구역 */
+.me-alt-pnl[hidden] { display: none; }
+.me-alt-pnl .lbl:first-child { margin-top: 0; }
+.me-alt-none { margin: 0; color: var(--sub); }
+.me-alts { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--line); max-width: 640px; }
+.me-alt { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 6px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.me-alt-n { display: grid; gap: 2px; min-width: 0; }
+.me-alt-n .nm { font: var(--f-m); color: var(--tx); overflow-wrap: anywhere; }
+.me-alt-s { font: var(--f-s); }
+.me-alt-st { font: var(--f-s); color: var(--dim); white-space: nowrap; }
+.me-alt-st.in { color: var(--win); }
+.me-alt-notes { margin: 14px 0 0; padding-left: 18px; font: var(--f-s); color: var(--sub); }
+.me-alt-notes li + li { margin-top: 4px; }
+.adm-alt-st { font: var(--f-s); color: var(--sub); white-space: nowrap; }
+.adm-alt-st.ok { color: var(--win); }
+.adm-alt-st.off { color: var(--loss); }
+
 /* THUG 클랜 — 방명록·채팅(posts.js, 전역 PO)의 모양. 5단계(2026-11-25). 묶을 때 맨 뒤에 붙음 */
 /* 사람이 쓴 글: 자동 대사 줄(.c-line-say)과 같은 꼴(시각 · 초상·이름 : 글)에 옅은 바탕을 깔아 구분. 이어진 글은 바탕이 이어짐 */
 .c.c-post { margin: 0 -14px; padding: 5px 14px; background: rgba(47, 99, 184, 0.16); }
@@ -3848,6 +3865,82 @@ const ME = (() => {
     return box;
   }
 
+  // 부캐 패널(대규모 업데이트 E, 12/7). 확인된 본인에게만 보임(#me 본인 확인 패널 아래).
+  // 원장님 결정: 기본 끔 · 본인이 켬 · 켜도 이름 없이 '부캐 n개 포함'만. 부캐 줄은 수집기가 같은 배틀넷 계정에서 찾은 것만
+  // 넣기·빼기는 thug_alt_mine(LIVE.altMine), 합치기는 설정 alts 'count' | 'off'(LIVE.prefPut, 다른 설정 칸은 그대로)
+  const altOn = (pr) => !!pr && (pr.alts === 'count' || pr.alts === 'names');
+  const altLast = (d) => (typeof d.last === 'string' && /^\d{4}-\d{2}-\d{2}/.test(d.last) ? fmt.date(d.last.slice(0, 10)) : null);
+  function altInner(app) {
+    const w = who(), off = !!LIVE.offline;
+    const list = w.alts;
+    const msg = h('p', { class: 'note', role: 'status' });
+    const kids = [];
+    if (list == null) kids.push(h('p', { class: 'note me-first' }, off ? '연결 없음(연결된 뒤에 보임)' : '부캐 목록 받는 중'));
+    else if (!list.length) kids.push(h('p', { class: 'me-alt-none' }, '아직 찾은 부캐 없음(하루 몇 계정씩 찾는 중)'));
+    else {
+      const on = altOn(w.prefs);
+      const n = list.filter((a) => a.state === 'ok').length;
+      const choice = (val, label) => {
+        const pressed = val === 'count' ? on : !on;
+        const b = h('button', { type: 'button', class: 'chip', 'aria-pressed': String(pressed), disabled: off }, label);
+        b.addEventListener('click', async () => {
+          if (pressed) return;
+          b.disabled = true; msg.textContent = '저장하는 중입니다.';
+          const r = await LIVE.prefPut({ alts: val });
+          if (r && r.ok) { app.toast(val === 'count' ? '부캐 합치기를 켰습니다(다음 기록 갱신에 반영)' : '부캐 합치기를 껐습니다(다음 기록 갱신에 반영)'); return; }
+          if (!b.isConnected) return;
+          b.disabled = false; msg.textContent = askWhy(r);
+        });
+        return b;
+      };
+      const row = (a) => {
+        const d = a.data || {};
+        const has = Number.isFinite(+d.games) && d.games != null;
+        const last = altLast(d);
+        const inn = a.state === 'ok';
+        const b = h('button', { type: 'button', class: 'btn sm' + (inn ? ' out' : ''), disabled: off }, inn ? '빼기' : '넣기');
+        b.addEventListener('click', async () => {
+          b.disabled = true; msg.textContent = '저장하는 중입니다.';
+          const r = await LIVE.altMine(a.alt, !inn);
+          if (r && r.ok) { app.toast(inn ? `뺐습니다 · ${a.alt}` : `넣었습니다 · ${a.alt}`); return; }
+          if (!b.isConnected) return;
+          b.disabled = false; msg.textContent = r && r.reason === 'gone' ? '이 부캐 줄이 없어졌습니다(목록을 새로 받음).' : askWhy(r);
+        });
+        return h('li', { class: 'me-alt' },
+          h('span', { class: 'me-alt-n' }, h('span', { class: 'nm' }, a.alt),
+            h('span', { class: 'c-dim me-alt-s' }, [has ? `${fmt.num(+d.games)}판` : null, has && d.w != null && d.l != null ? `${fmt.num(+d.w)}승 ${fmt.num(+d.l)}패` : null,
+              last ? `마지막 경기 ${last}` : null].filter(Boolean).join(' · ') || '기록 받기 전')),
+          h('span', { class: 'me-alt-st' + (inn ? ' in' : '') }, inn ? '넣음' : '뺌'), b);
+      };
+      kids.push(
+        h('p', { class: 'lbl', id: 'meAltVis' }, '내 기록에 부캐 합치기'),
+        h('div', { class: 'chips me-alt-vis', role: 'group', 'aria-labelledby': 'meAltVis' }, choice('off', '끔'), choice('count', `켬 · 이름 없이 부캐 ${n}개 포함`)),
+        h('ul', { class: 'me-alts', 'aria-label': '찾은 부캐' }, list.map(row)), msg,
+        h('ul', { class: 'me-alt-notes' },
+          h('li', null, '수집기가 같은 배틀넷 계정에서 찾은 아이디만 나옴'),
+          h('li', null, '켜면 넣은 부캐의 승패와 점수가 내 기록에 합쳐짐(등급이 오를 수 있음)'),
+          h('li', null, '부캐 이름은 나에게만 보이고 다른 사람에게는 부캐 수만 보임'),
+          h('li', null, '다음 기록 갱신(2시간 안)에 반영')));
+    }
+    return [head('부캐', list && list.length ? h('span', { class: 'pnl-sub' }, altOn(w.prefs) ? '켬' : '끔') : null), h('div', { class: 'pnl-b' }, ...kids)];
+  }
+  function altPanel(app) {
+    const box = h('section', { class: 'pnl me-alt-pnl', 'aria-label': '부캐' });
+    const draw = () => {
+      const show = !!LIVE && can() && state() === 'ok';
+      box.hidden = !show;
+      box.replaceChildren(...(show ? altInner(app) : []));
+    };
+    if (LIVE) {
+      const on = () => { if (box.isConnected) draw(); };
+      const EV = ['thug:me', 'thug:net', 'thug:alts'];
+      for (const e of EV) window.addEventListener(e, on);
+      app.onLeave(() => { for (const e of EV) window.removeEventListener(e, on); });
+    }
+    draw();
+    return box;
+  }
+
   // 채널(첫 화면) 맨 위 안내 줄: 본인 확인 전·승인 대기, 운영진 기기에는 대기 신청 수. 보일 것이 없으면 숨음
   function bar(app) {
     const box = h('div', { class: 'me-bar', hidden: true });
@@ -3921,7 +4014,7 @@ const ME = (() => {
       app.onLeave(() => window.removeEventListener('thug:me', on));
     }
     drawFoot();
-    return h('div', { class: 'page me-page' }, title, panel(app), foot);
+    return h('div', { class: 'page me-page' }, title, panel(app), altPanel(app), foot);
   }
 
   // 한 줄 안내: "글을 쓰려면 본인 확인이 필요합니다 [본인 확인]". 기능이 꺼져 있거나 이미 확인됐으면 null
@@ -5156,6 +5249,8 @@ const V = (() => {
           h('p', { class: 'prof-line' }, gradeTag(p), clsTag(p), raceBadge(p.main), ` ${raceLabel}`, p.isMaster ? h('span', { class: 'mtag long' }, '클랜 마스터') : null, admTag(p),
             ' · ', p.mmr ? [tier(p.mmr.cur), ` ${p.mmr.cur.v}점`] : '래더 기록 없음', ` · ${p.away ? '자리 비움' : '마지막 경기 ' + fmt.days(p.daysAgo)}`),
           p.aliases.length > 1 ? h('p', { class: 'prof-alias' }, '같은 계정: ', p.aliases.filter((a) => a !== p.name).join(', ')) : null,
+          // 부캐(12/7): 본인이 합치기를 켠 부캐 수만(이름은 한 덩어리에 없음, 수집기가 대표 이름으로 합침)
+          p.alts > 0 ? h('p', { class: 'prof-alias prof-alts' }, `부캐 ${p.alts}개 포함`, h('span', { class: 'c-dim' }, ' · 부캐 승패와 점수가 기록과 등급에 들어감')) : null,
           h('p', { class: 'say' }, h('span', { class: 'say-k' }, '한마디'), h('span', { class: 'say-t' }, app.lineOf(p))),
           h('div', { class: 'btns' },
             foe ? h('a', { class: 'btn', href: `#duel--${p.id}--${foe}` }, '맞대결 보기') : null,
@@ -5639,7 +5734,7 @@ const AD = (() => {
     const hasTA = typeof TA !== 'undefined';
     const n = pendingN();
     const hasAW = typeof AWD !== 'undefined'; // 연말 시상식(awards.js, 12/6): 대상·특별상과 수상 확정
-    const SECS = [['mem', '클랜원'], ['key', '본인 확인', n], v4() ? ['adm', '운영진'] : null, hasTA ? ['title', '칭호'] : null, hasAW ? ['award', '어워드'] : null,
+    const SECS = [['mem', '클랜원'], ['key', '본인 확인', n], v4() ? ['adm', '운영진'] : null, ['alt', '부캐'], hasTA ? ['title', '칭호'] : null, hasAW ? ['award', '어워드'] : null,
       !v4() || isMasterLv() ? ['pw', '암호'] : null].filter(Boolean);
     if (st.auto && n) st.sec = 'key'; // 승인할 신청이 있으면 그 목록부터
     if (!SECS.some(([k]) => k === st.sec)) st.sec = 'mem';
@@ -5649,6 +5744,7 @@ const AD = (() => {
     if (st.sec === 'mem') out.push(memberPanel(app, st, draw));
     else if (st.sec === 'key') out.push(...keyPanels(app, st, draw));
     else if (st.sec === 'adm') out.push(adminsPanel(app, st, draw));
+    else if (st.sec === 'alt') out.push(altsPanel(app));
     else if (st.sec === 'title' && hasTA) {
       try { out.push(TA.panel(app, draw)); } catch (e) { console.error(e); out.push(pnl('칭호', {}, h('p', { class: 'note' }, '칭호 화면을 열지 못했습니다.'))); }
     } else if (st.sec === 'award' && hasAW) {
@@ -5959,6 +6055,47 @@ const AD = (() => {
     }
     kids.push(h('div', { class: 'adm-st adm-k-st' }, status));
     return pnl('운영진', { flush: true, right: h('span', { class: 'pnl-sub' }, `${(ad.admins || []).length + (master ? 1 : 0)}명`) }, ...kids);
+  }
+
+  // 부캐 구역(대규모 업데이트 E, 12/7): 수집기가 같은 배틀넷 계정에서 찾은 부캐 줄(주인·부캐·상태). 운영진에게는 이름이 보임.
+  // '끊기'(off)는 잘못 이어진 부캐를 뺄 때, '다시 잇기'(ok)는 되돌릴 때(thug_alt_set). 끊긴 줄은 30일 지나면 목록에서 빠짐
+  function altsPanel(app) {
+    const ad = LIVE.adminData;
+    if (!ad) {
+      return pnl('부캐', {}, h('p', null, '부캐 목록 받는 중'),
+        h('div', { class: 'btns' }, h('button', { type: 'button', class: 'btn', onclick: () => LIVE.refreshAdmin().then((ok) => { if (!ok) app.toast('연결이 안 됩니다. 잠시 뒤 다시 해 주세요.'); }) }, '다시 받기')));
+    }
+    const list = ad.alts || [];
+    const status = h('p', { class: 'note', role: 'status' });
+    const ST = { ok: '이어짐', pending: '대기', off: '끊김' };
+    const set = async (btn, a, to) => {
+      btn.disabled = true;
+      const r = await LIVE.adminCall('thug_alt_set', { p_alt: a.alt, p_state: to });
+      if (r && r.ok) {
+        app.toast(to === 'off' ? `끊었습니다 · ${a.alt}` : `다시 이었습니다 · ${a.alt}`);
+        if (LIVE.hasKey() && LIVE.who.state === 'ok' && LIVE.who.name === String(a.owner).toLowerCase()) LIVE.refreshMe(); // 이 기기 본인의 부캐면 내 정보도
+        await LIVE.refreshAdmin();
+        return;
+      }
+      btn.disabled = false;
+      status.textContent = r && r.reason === 'gone' ? '없는 부캐 줄입니다.' : why(r);
+      if (r && r.reason === 'gone') LIVE.refreshAdmin();
+    };
+    const rows = list.length ? list.map((a) => {
+      const off = a.state === 'off';
+      const b = h('button', { type: 'button', class: 'btn sm' + (off ? '' : ' out') }, off ? '다시 잇기' : '끊기');
+      b.addEventListener('click', () => {
+        if (!off && !ask(`${ME.shown(a.owner)}의 부캐 ${a.alt}을(를) 끊을까요? 다음 기록 갱신부터 기록에 합쳐지지 않습니다.`)) return;
+        set(b, a, off ? 'ok' : 'off');
+      });
+      const t = atOf(a.at);
+      return h('li', { class: 'adm-k adm-alt' }, whoCell(app, a.owner, [`부캐 ${a.alt}`, t ? `${fmt.day(t)} 찾음` : null]),
+        h('span', { class: 'adm-alt-st ' + (ST[a.state] ? a.state : '') }, ST[a.state] || a.state),
+        h('span', { class: 'adm-k-b' }, b));
+    }) : [h('li', { class: 'empty' }, '찾은 부캐 없음')];
+    return pnl('부캐', { flush: true, right: h('span', { class: 'pnl-sub' }, `${list.length}개`) },
+      h('p', { class: 'adm-help' }, '수집기가 같은 배틀넷 계정에서 찾은 아이디 · 본인이 합치기를 켠 사람만 기록에 합쳐짐 · 잘못 이어진 것은 끊기'),
+      h('ul', { class: 'adm-keys' }, rows), h('div', { class: 'adm-st adm-k-st' }, status));
   }
 
   // ⑤ 수집기 마지막 갱신
@@ -11748,7 +11885,7 @@ const AWD = (() => {
     const all = [...sp, ...cats()];
     const sub = fin ? `${fmt.day(Date.parse(fin.at))} 수상 확정`
       : `지금 순위 · 12월 31일까지 바뀔 수 있음 · 1월 1일 수상 확정`;
-    const range = Y ? `내전 ${fmt.num(Y.nI)}판(${fmt.date(Y.from)}~${fmt.date(Y.to)}) · 리그·클랜전은 운영진 기록 · Thug_로 시작하지 않는 부캐는 들지 않음`
+    const range = Y ? `내전 ${fmt.num(Y.nI)}판(${fmt.date(Y.from)}~${fmt.date(Y.to)}) · 리그·클랜전은 운영진 기록 · 부캐는 본인이 켠 것만 듦`
       : '연간 기록을 아직 받지 못했습니다(리그·클랜전 부문만 보임)';
     const kids = [
       h('header', { class: 'ptitle' }, h('h1', null, `THUG 어워드 ${y}`), h('p', null, sub)),
@@ -12413,7 +12550,7 @@ const RCP = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "51dd223eae"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "b62c768f75"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
@@ -12500,12 +12637,17 @@ const RCP = (() => {
 
   // 본인 상태 { state, name(소문자), code, role }. 열쇠가 없으면 늘 none. role(0004)은 확인된 본인이 클랜 마스터('master')·지정된 운영진('admin')일 때
   const STATES = ['none', 'pending', 'ok', 'off'];
-  const NONE = { state: 'none', name: null, code: null, role: null };
+  // 부캐(12/7): 확인된 본인에게만 prefs(설정 { alts: 'off' | 'count' })·alts([{ alt, state, via, data }])도. 아직 모르면 null
+  const NONE = { state: 'none', name: null, code: null, role: null, prefs: null, alts: null };
+  const altsOf = (a) => (Array.isArray(a) ? a.filter((x) => x && typeof x.alt === 'string' && x.alt)
+    .map((x) => ({ alt: x.alt, state: x.state === 'ok' || x.state === 'pending' ? x.state : 'off', via: typeof x.via === 'string' ? x.via : null, data: isObj(x.data) ? x.data : {} })) : null);
   const whoOf = (w) => {
     if (!w || !STATES.includes(w.state) || w.state === 'none') return { ...NONE };
+    const ok = w.state === 'ok';
     return {
       state: w.state, name: typeof w.name === 'string' && w.name ? w.name.toLowerCase() : null, code: w.code != null && /^\d{1,8}$/.test(String(w.code)) ? String(w.code) : null,
-      role: w.state === 'ok' && (w.role === 'master' || w.role === 'admin') ? w.role : null,
+      role: ok && (w.role === 'master' || w.role === 'admin') ? w.role : null,
+      prefs: ok && isObj(w.prefs) ? w.prefs : null, alts: ok ? altsOf(w.alts) : null,
     };
   };
   let meAt = 0; // 마지막으로 thug_me를 부른 때
@@ -12519,10 +12661,16 @@ const RCP = (() => {
   function setWho(w, extra) {
     const prev = live.who;
     const next = whoOf(w);
+    // 설정·부캐를 싣지 않은 갱신(신청·링크·운영진 바로 확인)은 같은 본인이면 앞서 받은 것을 그대로 둠
+    if (next.state === 'ok' && prev.state === 'ok' && prev.name === next.name) {
+      if (next.prefs == null) next.prefs = prev.prefs || null;
+      if (next.alts == null) next.alts = prev.alts || null;
+    }
     live.who = next;
     if (next.state === 'none') del(WHO); else put(WHO, { ...next, at: new Date().toISOString() });
     if (next.state === 'ok') del(LATER); // 확인되면 '나중에 하기' 기록은 필요 없음
     if (prev.state !== next.state || prev.name !== next.name || prev.code !== next.code || prev.role !== next.role) fire('thug:me', { prev: prev.state, ...(extra || {}) });
+    if (JSON.stringify([prev.prefs || null, prev.alts || null]) !== JSON.stringify([next.prefs, next.alts])) fire('thug:alts');
   }
 
   // 운영진 통행증을 이 기기에서 지움(끝났거나 맞지 않음)
@@ -12627,9 +12775,28 @@ const RCP = (() => {
       if (!r || !r.ok) return false;
       if (keyOf() !== key) return false; // 그 사이 열쇠가 바뀜(다른 신청·링크)
       if (r.state === 'none') { del(KEY); setWho(NONE); await syncRole(); return true; } // 창고에 없는 열쇠(청소됨)
-      setWho({ state: r.state, name: r.name, code: r.code, role: r.role });
+      setWho({ state: r.state, name: r.name, code: r.code, role: r.role, prefs: r.prefs, alts: r.alts });
       await syncRole();
       return true;
+    },
+    // 부캐(12/7): 내 설정 한 칸을 바꿈. 창고는 설정을 통째로 저장하므로 다른 칸을 지우지 않게 받아 둔 설정에 합쳐 보냄
+    async prefPut(patch) {
+      if (live.who.state !== 'ok') return { ok: false, reason: 'key' };
+      if (live.who.prefs == null) await live.refreshMe(); // 아직 설정을 받지 못함: 먼저 받음(못 받으면 저장하지 않음)
+      if (live.who.state !== 'ok' || live.who.prefs == null) return null;
+      const data = { ...live.who.prefs, ...patch };
+      const r = await live.meCall('thug_pref_put', { p_data: data });
+      if (r && r.ok && live.who.state === 'ok') setWho({ ...live.who, prefs: data });
+      return r;
+    },
+    // 부캐 한 개를 내 기록에 넣기(on) · 빼기
+    async altMine(alt, on) {
+      const r = await live.meCall('thug_alt_mine', { p_alt: String(alt || ''), p_on: !!on });
+      if (r && r.ok && r.alt && live.who.state === 'ok' && live.who.alts) {
+        const lc = String(r.alt.alt || alt).toLowerCase();
+        setWho({ ...live.who, alts: live.who.alts.map((a) => (a.alt.toLowerCase() === lc ? { ...a, state: r.alt.state } : a)) });
+      } else if (r && r.ok === false && r.reason === 'gone') live.refreshMe();
+      return r;
     },
     // 본인 쓰기: p_token·p_key를 붙여 부름. 연결 안 되면 null. 열쇠가 안 맞으면(reason 'key') 본인 상태를 새로 확인
     async meCall(fn, body) {
@@ -12656,6 +12823,8 @@ const RCP = (() => {
         // 0004: 이 통행증의 급('master' 클랜 마스터급 | 'admin'), 열쇠로 받았으면 그 이름, 클랜 마스터 이름, 지정된 운영진 [{ name, at, by }]
         level: r.level === 'master' || r.level === 'admin' ? r.level : null, me: lcName(r.me), master: lcName(r.master),
         admins: Array.isArray(r.admins) ? r.admins.filter((x) => x && typeof x.name === 'string') : [],
+        // 부캐(12/7): [{ alt, owner, state, via, at }] 운영진에게는 이름이 보임
+        alts: Array.isArray(r.alts) ? r.alts.filter((x) => x && typeof x.alt === 'string' && x.alt) : [],
       };
       // 바뀐 것이 없으면 알리지 않음(저절로 새로 받을 때 운영진 화면이 괜히 다시 그려지지 않게)
       const sig = JSON.stringify(next);
@@ -12830,7 +12999,7 @@ const RCP = (() => {
     if (r && r.ok && r.state === 'ok') {
       put(KEY, { key: k });
       meAt = Date.now();
-      setWho({ state: 'ok', name: r.name, code: null, role: r.role }, { link: true });
+      setWho({ state: 'ok', name: r.name, code: null, role: r.role, prefs: r.prefs, alts: r.alts }, { link: true });
       location.hash = 'me';
       syncRole(); // 클랜 마스터·운영진의 링크면 이 기기도 암호 없이 운영진
       return;
