@@ -2160,6 +2160,48 @@ a.aw-nm:hover { color: #fff; text-decoration: underline; text-underline-offset: 
   .rc > .ptitle, .rc > .rc-range, .rc > .btns { grid-column: 1 / -1; }
 }
 
+/* 기록실 그래프(stats.js, 2026-12-08). 글자는 12px(--f-s)·15px(--f-m)만 */
+.st-cv { display: block; width: 100%; max-width: 100%; image-rendering: pixelated; }
+.st-blk { min-width: 0; }
+.st-blk + .st-blk { margin-top: 14px; }
+.st-cap { font: var(--f-s); color: var(--dim); margin: 2px 0 0; }
+.st-key { font: var(--f-s); color: var(--sub); margin: 4px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
+.st-key i { display: inline-block; width: 8px; height: 8px; margin-right: 2px; vertical-align: middle; }
+.st-key .k-hi { background: var(--sys); }
+.st-key .k-now { background: var(--tx); }
+.st-key .k-base { height: 1px; width: 10px; border-top: 1px dashed var(--edge-dim); background: none; }
+.st-key .k-win { background: var(--win); }
+.st-key .k-loss { background: var(--loss); }
+.st-key .k-kin { background: var(--k-in); }
+.st-key .k-edge { background: var(--edge); }
+.st-key .k-lv1 { background: var(--edge-dim); }
+.st-key .k-lv2 { background: var(--edge); }
+.st-key .k-lv3 { background: var(--edge-hi); }
+.st-key .k-lv4 { background: var(--tx); }
+.st-flow .note { margin-top: 12px; }
+.sp-all { margin-top: 6px; }
+/* 클랜 기록실 */
+.st-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@media (min-width: 1100px) { .st-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.st-maps { list-style: none; margin: 0; padding: 0; }
+.st-maps li { display: grid; grid-template-columns: 20px minmax(0, 7.5em) minmax(0, 1fr) auto; gap: 6px; align-items: center; font: var(--f-s); padding: 2px 0; }
+.st-maps .st-rk { color: var(--dim); text-align: right; }
+.st-maps .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--name); }
+.st-maps .st-n { color: var(--sub); text-align: right; min-width: 4.5em; }
+.st-bar { display: block; height: 10px; background: var(--deep); border: 1px solid var(--line); }
+.st-bar .b-all { display: block; height: 100%; background: var(--edge); }
+.st-bar .b-in { display: block; height: 100%; background: var(--k-in); }
+.st-mu { border-collapse: collapse; width: 100%; font: var(--f-s); }
+.st-mu th, .st-mu td { border: 1px solid var(--line); padding: 4px 3px; text-align: center; }
+.st-mu thead th { color: var(--sub); font-weight: 400; }
+.st-mu tbody th { color: var(--sub); font-weight: 400; text-align: left; white-space: nowrap; }
+.st-mu td b { display: block; font-weight: 400; color: var(--tx); word-break: keep-all; }
+.st-mu td small { display: block; font: var(--f-s); color: var(--dim); }
+.st-mu td.up small { color: var(--win); }
+.st-mu td.down small { color: var(--loss); }
+.st-mu td.mirror { color: var(--dim); }
+.st-link { margin-left: 10px; }
+
 </style>
 <div class="sky" aria-hidden="true"></div>
 <div id="gate" class="gate" hidden>
@@ -2771,7 +2813,7 @@ const MD = (() => {
     const get = (id) => {
       let e = P.get(id);
       if (!e) {
-        e = { n: 0, w: 0, l: 0, u: 0, ld: [0, 0, 0], m: Array(12).fill(0), days: new Set(), f: null, rc: {}, mp: {}, lg: null,
+        e = { n: 0, w: 0, l: 0, u: 0, ld: [0, 0, 0], m: Array(12).fill(0), mw: Array(12).fill(0), ml: Array(12).fill(0), days: new Set(), f: null, rc: {}, mp: {}, lg: null,
           i: { n: 0, w: 0, l: 0, m: Array(12).fill(0), r: {}, o: new Map(), run: 0, bs: 0, ro: new Set(), bd: 0, up: 0, lg: null, e: null } };
         P.set(id, e);
       }
@@ -2781,20 +2823,28 @@ const MD = (() => {
 
     // 1) 1:1 경기 전부(래더·방·내전)
     let nAll = 0, first = null, last = null;
+    // 클랜 전체(기록실 #stats, 2026-12-08): 달마다 1:1 경기(한 판은 한 번)·내전, 맵별 판 수
+    const mo = Array(12).fill(0), moI = Array(12).fill(0), mapN = new Map();
     for (const g of all) {
       if (!inYear(g)) continue;
       nAll++;
       const d = dayOf(g.time);
       if (!first || d < first) first = d;
       if (!last || d > last) last = d;
-      const mo = kstDate(g.time).getUTCMonth();
+      const mo0 = kstDate(g.time).getUTCMonth();
+      if (g.p[0].id || g.p[1].id) {
+        mo[mo0]++;
+        if (g.internal) moI[mo0]++;
+        if (g.map) { const c = mapN.get(g.map) || [0, 0]; c[0]++; if (g.internal) c[1]++; mapN.set(g.map, c); }
+      }
       g.p.forEach((x, k) => {
         if (!x.id || (g.p[1 - k].id === x.id)) return;
         const e = get(x.id);
         e.n++;
         if (g.winner < 0) e.u++; else if (g.winner === k) e.w++; else e.l++;
         if (g.lad) { e.ld[0]++; if (g.winner === k) e.ld[1]++; else if (g.winner >= 0) e.ld[2]++; }
-        e.m[mo]++;
+        e.m[mo0]++;
+        if (g.winner === k) e.mw[mo0]++; else if (g.winner >= 0) e.ml[mo0]++;
         e.days.add(d);
         if (!e.f || d < e.f) e.f = d;
         if (x.r) e.rc[x.r] = (e.rc[x.r] || 0) + 1;
@@ -2854,14 +2904,15 @@ const MD = (() => {
       const mp = {};
       for (const [k, v] of Object.entries(e.mp)) if (v[0] + v[1] >= 5) mp[k] = v;
       people[id] = {
-        n: e.n, w: e.w, l: e.l, u: e.u, ld: e.ld, m: e.m, d: e.days.size, f: e.f, rc: e.rc, mp, lg: e.lg,
+        n: e.n, w: e.w, l: e.l, u: e.u, ld: e.ld, m: e.m, mw: e.mw, ml: e.ml, d: e.days.size, f: e.f, rc: e.rc, mp, lg: e.lg,
         i: i.n ? { n: i.n, w: i.w, l: i.l, m: i.m, r: i.r, o: [...i.o].map(([o, v]) => [o, v[0], v[1]]).sort((x, y) => (y[1] + y[2]) - (x[1] + x[2]) || (x[0] < y[0] ? -1 : 1)), bs: i.bs, bd: i.bd, no: i.o.size, up: i.up, lg: i.lg, e: E } : null,
       };
     }
     const pairList = [...pairs.values()].sort((x, y) => (y.aw + y.bw) - (x.aw + x.bw) || (x.a + x.b < y.a + y.b ? -1 : 1)).slice(0, 10).map((x) => [x.a, x.b, x.aw, x.bw]);
     const longList = longI.sort((x, y) => (y.len || 0) - (x.len || 0) || x.time - y.time).slice(0, 10)
       .map((g) => [g.t, g.p[0].id, g.p[1].id, g.map || '', g.len || 0, g.winner >= 0 ? g.p[g.winner].id : null]);
-    return { v: 1, y: year, at: (opt && opt.at) || null, n: nAll, nI: steps.filter((s) => inYear(s.g)).length, from: first, to: last, p: people, pairs: pairList, long: longList };
+    return { v: 1, y: year, at: (opt && opt.at) || null, n: nAll, nI: steps.filter((s) => inYear(s.g)).length, from: first, to: last, p: people, pairs: pairList, long: longList,
+      mo, moI, maps: [...mapN].sort((x, y) => y[1][0] - x[1][0] || (x[0] < y[0] ? -1 : 1)).slice(0, 10).map(([m, c]) => [m, c[0], c[1]]) };
   }
 
   // 순위(같은 값은 같은 등수, 그다음 등수는 건너뜀: 1, 1, 3). rows: [{ ids, v, … }]
@@ -4888,6 +4939,7 @@ const V = (() => {
           wk.top ? [h('dt', null, '최다승'), h('dd', null, plink(wk.top.p), ` ${wk.top.w}승`)] : null,
           wk.upset ? [h('dt', null, '큰 이변'), h('dd', null, nameOf(wk.upset.p[wk.upset.winner]), ' 승')] : null)),
       h('a', { class: 'info-link', href: '#league' }, IC.draw('league', 1, 'on'), h('span', null, '내전 리그'), h('span', { class: 'more' }, '대진과 순위 보기')),
+      typeof ST !== 'undefined' ? h('a', { class: 'info-link', href: '#stats' }, IC.draw('rank', 1, 'on'), h('span', null, '클랜 기록실'), h('span', { class: 'more' }, '그래프로 보기')) : null,
       h('a', { class: 'btn wide kakao', href: DB.S.meta.kakao, target: '_blank', rel: 'noopener' }, IC.draw('chat', 1, 'on'), h('span', null, '카톡 오픈채팅 열기')));
 
     // --- 휴대폰 전환 단추 ---
@@ -5009,7 +5061,7 @@ const V = (() => {
     };
     draw();
     return h('div', { class: 'page' }, pageTitle('서열', '래더 점수와 내전 점수 (클랜원끼리 1:1)'),
-      pnl('전체 서열', { flush: true, right: tabs }, h('div', { class: 'toolbar' }, chips, typeof TT !== 'undefined' ? h('a', { class: 'more tt-link', href: '#titles' }, '칭호 목록(뜻·조건)') : null), bbar, h('div', { class: 'scroll-x' }, list), note));
+      pnl('전체 서열', { flush: true, right: tabs }, h('div', { class: 'toolbar' }, chips, typeof TT !== 'undefined' ? h('a', { class: 'more tt-link', href: '#titles' }, '칭호 목록(뜻·조건)') : null, typeof ST !== 'undefined' ? h('a', { class: 'more st-link', href: '#stats' }, '클랜 기록실(그래프)') : null), bbar, h('div', { class: 'scroll-x' }, list), note));
   }
 
   // ================= 전적 =================
@@ -5081,6 +5133,7 @@ const V = (() => {
       vsRace,
       tiers: order.filter((t) => tiers.has(t)).map((t) => [t, tiers.get(t)]),
       maps: [...maps.entries()].sort((a, b) => b[1][0] + b[1][1] - (a[1][0] + a[1][1])).slice(0, 6),
+      mapsAll: [...maps.entries()].sort((a, b) => b[1][0] + b[1][1] - (a[1][0] + a[1][1])), // 맵 '전부 보기'(2026-12-08)
     };
   }
 
@@ -5284,7 +5337,16 @@ const V = (() => {
       h('h3', { class: 'sp-h' }, '상대 티어별', h('small', null, '클랜원 상대만 · 상대의 지금 래더 티어')),
       sp.tiers.length ? h('div', { class: 'sp' }, sp.tiers.map(([t, [w, l]]) => spRow(TLBL(t), w, l))) : h('p', { class: 'sp-none' }, '클랜원과 붙은 경기 없음'),
       h('h3', { class: 'sp-h' }, '맵별', h('small', null, '많이 한 맵 6개까지')),
-      sp.maps.length ? h('div', { class: 'sp' }, sp.maps.map(([m, [w, l]]) => spRow(h('span', { class: 'nm', title: m }, m), w, l))) : h('p', { class: 'sp-none' }, '경기 기록 없음'),
+      sp.maps.length ? (() => {
+        // 맵 '전부 보기'(2026-12-08 대규모 업데이트 B): 6개 넘으면 단추로 펼치고 접음
+        const rows = (list) => list.map(([m, [w, l]]) => spRow(h('span', { class: 'nm', title: m }, m), w, l));
+        const box = h('div', { class: 'sp sp-maps' }, rows(sp.maps));
+        if (sp.mapsAll.length <= sp.maps.length) return box;
+        let all = false;
+        const btn = h('button', { type: 'button', class: 'btn sm sp-all', 'aria-expanded': 'false' }, `전부 보기 (${sp.mapsAll.length}개)`);
+        btn.onclick = () => { all = !all; box.replaceChildren(...rows(all ? sp.mapsAll : sp.maps)); btn.textContent = all ? '6개만 보기' : `전부 보기 (${sp.mapsAll.length}개)`; btn.setAttribute('aria-expanded', String(all)); };
+        return [box, btn];
+      })() : h('p', { class: 'sp-none' }, '경기 기록 없음'),
       h('p', { class: 'note' }, '판 수가 적으면 승률이 크게 흔들림 (승패 수 함께 보기)'));
 
     const recentWin = pnl('최근 경기', { flush: true, right: h('span', { class: 'pnl-sub' }, LIVE ? '경기 기록 기준' : '표본에 있는 것만') },
@@ -5323,6 +5385,8 @@ const V = (() => {
       h('div', { class: 'pf-r' },
         oppPanel(app, p),
         h('div', { class: 'grid2' }, recTable, splitWin),
+        // 흐름(stats.js, 2026-12-08 대규모 업데이트 B): 점수 흐름·달마다·달력·요일 시간대·경기 길이
+        typeof ST !== 'undefined' ? (() => { try { return ST.flow(app, p, pnl); } catch (e) { console.error(e); return null; } })() : null,
         recentWin));
   }
 
@@ -12147,6 +12211,332 @@ const RCP = (() => {
   return api;
 })();
 
+/* THUG 클랜 — 기록실 그래프(전역 ST), 2026-12-08. 대규모 업데이트 B.
+   - 프로필 '흐름' 패널(ST.flow): 점수 흐름 선, 달마다 판 수와 승률, 경기한 날 달력, 요일·시간대 표, 경기 길이 5분 막대
+   - 클랜 기록실 #stats(ST.view): 달마다 클랜 판 수, 많이 한 맵 10개, 내전 종족 상성표, 시간대
+   바깥 도구 없이 canvas로 그림(1px 선·네모 칸). 색은 style.css의 색 이름을 읽어 씀. 글자는 12px·15px 두 단계.
+   경기마다 붙은 래더 점수(g.mm)는 클랜원 본인 점수가 아니라서 쓰지 않음.
+   묶는 순서: views.js 뒤(main.js 앞). 모양은 stats.css. */
+const ST = (() => {
+  'use strict';
+  const KST = 9 * 3600e3;
+  const css = (n, d) => (getComputedStyle(document.documentElement).getPropertyValue(n) || '').trim() || d;
+  const C = () => ({
+    edge: css('--edge', '#2f63b8'), hi: css('--edge-hi', '#6fa8ff'), dim: css('--edge-dim', '#1a3462'), line: css('--line', 'rgba(47,99,184,.22)'),
+    tx: css('--tx', '#e6eefc'), sub: css('--sub', '#b4c7e6'), dimT: css('--dim', '#8ea6cc'), win: css('--win', '#62e07e'), loss: css('--loss', '#ff7a6e'),
+    sys: css('--sys', '#f2d24b'), kin: css('--k-in', '#7fd8ff'), deep: css('--deep', '#040a16'),
+  });
+  const FONT = '12px Galmuri11, Galmuri14, monospace';
+  const dstr = (t) => new Date(t + KST).toISOString().slice(0, 10);
+  const dshow = (s) => s ? s.slice(0, 4) + '.' + s.slice(5, 7) + '.' + s.slice(8, 10) : '';
+
+  // canvas 한 장: 칸 폭에 맞춰 그리고 창 크기가 바뀌면 다시 그림. draw(ctx, w, h, col)
+  function canvas(app, hgt, draw, label) {
+    const cv = h('canvas', { class: 'st-cv', height: hgt, role: 'img', 'aria-label': label || '' });
+    const paint = () => {
+      const w = Math.floor(cv.clientWidth || cv.parentNode && cv.parentNode.clientWidth || 300);
+      if (!w) return;
+      const r = Math.max(1, Math.round(window.devicePixelRatio || 1));
+      cv.width = w * r; cv.height = hgt * r; cv.style.height = hgt + 'px';
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(r, 0, 0, r, 0, 0);
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, w, hgt);
+      ctx.font = FONT; ctx.textBaseline = 'middle';
+      try { draw(ctx, w, hgt, C()); } catch (e) { console.error(e); }
+    };
+    let tm = 0;
+    const onRs = () => { clearTimeout(tm); tm = setTimeout(paint, 120); };
+    app.mounted.push(() => {
+      paint();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(paint).catch(() => {});
+      window.addEventListener('resize', onRs);
+    });
+    app.onLeave(() => window.removeEventListener('resize', onRs));
+    return cv;
+  }
+  // 1px 선(정수 칸에 맞춤)
+  const hl = (ctx, x0, x1, y, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(Math.min(x0, x1)), Math.round(y), Math.max(1, Math.round(Math.abs(x1 - x0))), 1); };
+  const vl = (ctx, x, y0, y1, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(Math.min(y0, y1)), 1, Math.max(1, Math.round(Math.abs(y1 - y0)) + 1)); };
+  const box = (ctx, x, y, w, hh, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(hh)); };
+  const txt = (ctx, s, x, y, c, al) => { ctx.fillStyle = c; ctx.textAlign = al || 'left'; ctx.fillText(s, Math.round(x), Math.round(y)); };
+  const niceStep = (span, n) => { const raw = span / Math.max(1, n); const m = 10 ** Math.floor(Math.log10(raw)); return [1, 2, 5, 10].map((k) => k * m).find((s) => s >= raw) || 10 * m; };
+
+  /* ---------- 점수 흐름 ---------- */
+  // 내전 점수: model.js가 매긴 g.elo(before·delta)로 판마다 끝난 뒤 점수
+  function eloSeries(p) {
+    const out = [];
+    for (const g of (DB.byPerson.get(p.id) || [])) {
+      if (!g.internal || !g.elo) continue;
+      const k = g.p[0].id === p.id ? 0 : 1;
+      out.push({ t: g.time, v: g.elo.before[k] + g.elo.delta[k], b: g.elo.before[k], w: g.winner === k });
+    }
+    return out.sort((a, b) => a.t - b.t);
+  }
+  function lineChart(app, pts, opt) {
+    return canvas(app, 150, (ctx, W, H, c) => {
+      const L = 40, R = 8, T = 10, B = 22;
+      const t0 = pts[0].t, t1 = Math.max(pts[pts.length - 1].t, t0 + 864e5);
+      let lo = Math.min(...pts.map((x) => x.v), opt.base != null ? opt.base : Infinity), hi = Math.max(...pts.map((x) => x.v), opt.base != null ? opt.base : -Infinity);
+      const st = niceStep(Math.max(20, hi - lo), 3);
+      lo = Math.floor(lo / st) * st; hi = Math.ceil(hi / st) * st; if (hi === lo) hi = lo + st;
+      const X = (t) => L + (W - L - R) * (t - t0) / (t1 - t0), Y = (v) => T + (H - T - B) * (hi - v) / (hi - lo);
+      for (let v = lo; v <= hi; v += st) { hl(ctx, L, W - R, Y(v), c.line); txt(ctx, String(v), L - 5, Y(v), c.dimT, 'right'); }
+      if (opt.base != null) for (let x = L; x < W - R; x += 4) box(ctx, x, Y(opt.base), 2, 1, c.dim);
+      // 달 눈금
+      const d0 = new Date(t0 + KST);
+      let mt = Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + 1, 1) - KST, lastX = -99;
+      while (mt <= t1) {
+        const x = X(mt); vl(ctx, x, H - B, H - B + 3, c.dim);
+        if (x - lastX > 30 && x < W - 12) { txt(ctx, `${new Date(mt + KST).getUTCMonth() + 1}월`, x, H - B + 12, c.dimT, 'center'); lastX = x; }
+        mt = Date.UTC(new Date(mt + KST).getUTCFullYear(), new Date(mt + KST).getUTCMonth() + 1, 1) - KST;
+      }
+      hl(ctx, L, W - R, H - B, c.dim);
+      // 계단 선: 판이 끝날 때마다 점수가 바뀜
+      let px = X(pts[0].t), py = Y(pts[0].v);
+      for (const q of pts.slice(1)) { const x = X(q.t), y = Y(q.v); hl(ctx, px, x, py, c.hi); vl(ctx, x, py, y, c.hi); px = x; py = y; }
+      hl(ctx, px, W - R, py, c.hi);
+      // 가장 높은 곳과 지금
+      const top = pts.reduce((a, b) => (b.v > a.v ? b : a));
+      box(ctx, X(top.t) - 2, Y(top.v) - 2, 5, 5, c.sys);
+      box(ctx, px - 2, py - 2, 5, 5, c.tx);
+    }, opt.label);
+  }
+  function scorePanel(app, p) {
+    const ser = eloSeries(p);
+    // 첫 판 전 점수(대개 1000)에서 선을 시작
+    const pts = ser.length ? [{ t: ser[0].t - 1, v: ser[0].b }, ...ser] : ser;
+    if (ser.length < 2) return h('div', { class: 'st-blk' }, h('h3', { class: 'sp-h' }, '내전 점수 흐름'), h('p', { class: 'sp-none' }, '내전 2판부터 선이 그려짐'));
+    const top = pts.reduce((a, b) => (b.v > a.v ? b : a));
+    return h('div', { class: 'st-blk' },
+      h('h3', { class: 'sp-h' }, '내전 점수 흐름', h('small', null, `지금 ${pts[pts.length - 1].v} · 최고 ${top.v}`)),
+      lineChart(app, pts, { base: DB.CFG.eloStart, label: `내전 점수 흐름, 지금 ${pts[pts.length - 1].v}점, 최고 ${top.v}점` }),
+      h('p', { class: 'st-key' }, h('i', { class: 'k-hi' }), '가장 높은 곳 ', h('i', { class: 'k-now' }), '지금 ', h('i', { class: 'k-base' }), `처음 점수 ${DB.CFG.eloStart}`),
+      h('p', { class: 'st-cap' }, `모인 내전 ${ser.length}판 기준 · ${dshow(dstr(pts[0].t))} ~ ${dshow(dstr(pts[pts.length - 1].t))}`));
+  }
+
+  /* ---------- 공용: 연간 요약·모인 경기 ---------- */
+  const Y0 = () => (DB.S && DB.S.year && DB.S.year.v === 1 ? DB.S.year : null);
+  const nowMonth = () => new Date(DB.NOW + KST).getUTCMonth();
+  // 사람 한 명의 모인 1:1 경기(자기끼리 경기 뺌)
+  const mine = (p) => (DB.byPerson.get(p.id) || []).filter((g) => g.p.length === 2 && g.p[0].id !== g.p[1].id);
+  const span = (list) => (list.length ? `${dshow(dstr(Math.min(...list.map((g) => g.time))))} ~ ${dshow(dstr(Math.max(...list.map((g) => g.time))))}` : '');
+  const blk = (title, small, ...kids) => h('div', { class: 'st-blk' }, h('h3', { class: 'sp-h' }, title, small ? h('small', null, small) : null), ...kids);
+  const cap = (s) => h('p', { class: 'st-cap' }, s);
+  const none = (s) => h('p', { class: 'sp-none' }, s);
+  // 칸 색: 0은 빈칸, 1~4단계는 판 수에 따라 진해짐
+  const shade = (c, lv) => [c.deep, c.dim, c.edge, c.hi, c.tx][lv];
+  const level = (n, max) => (!n ? 0 : max <= 1 ? 4 : Math.min(4, 1 + Math.floor(3 * (n - 1) / Math.max(1, max - 1) + 0.0001)));
+
+  // 막대(세로): cols [{ lab, sub, v, part, tip }], part는 아래쪽 색칠 몫(이긴 판 등)
+  function bars(app, cols, opt) {
+    const hgt = opt.h || 140;
+    return canvas(app, hgt, (ctx, W, H, c) => {
+      const T = 16, B = opt.sub ? 32 : 18, L = 2, R = 2;
+      const max = Math.max(1, ...cols.map((x) => x.v));
+      const cw = (W - L - R) / cols.length, bw = Math.max(4, Math.min(28, Math.floor(cw * 0.6)));
+      hl(ctx, L, W - R, H - B, c.dim);
+      cols.forEach((x, i) => {
+        const cx = L + cw * i + cw / 2, bh = Math.round((H - T - B) * x.v / max);
+        if (x.v) {
+          box(ctx, cx - bw / 2, H - B - bh, bw, bh, c[opt.cRest || (opt.part ? 'loss' : 'edge')]);
+          if (opt.part) { const ph = Math.round((H - T - B) * (x.part || 0) / max); box(ctx, cx - bw / 2, H - B - ph, bw, ph, c[opt.cPart || 'win']); }
+          hl(ctx, cx - bw / 2, cx + bw / 2, H - B - bh, c.hi);
+          txt(ctx, String(x.v), cx, H - B - bh - 7, c.sub, 'center');
+        }
+        if (cw >= 22 || i % 2 === 0) txt(ctx, x.lab, cx, H - B + 9, c.dimT, 'center');
+        if (opt.sub && x.sub) txt(ctx, x.sub, cx, H - B + 24, x.subC ? c[x.subC] : c.sub, 'center');
+      });
+    }, opt.label);
+  }
+  // 칸 표(요일 × 시간대): rows 7, cols 4, n[r][c]
+  const DOW = ['월', '화', '수', '목', '금', '토', '일'];
+  const SLOT = ['새벽 0~6', '오전 6~12', '오후 12~18', '저녁 18~24'];
+  const SLOT_S = ['새벽', '오전', '오후', '저녁'];
+  function heat(app, n, label) {
+    const max = Math.max(1, ...n.flat());
+    return canvas(app, 18 + 7 * 24, (ctx, W, H, c) => {
+      const L = 22, T = 16, cw = (W - L) / 4, ch = 22;
+      SLOT_S.forEach((s, j) => txt(ctx, s, L + cw * j + cw / 2, 7, c.dimT, 'center'));
+      for (let r = 0; r < 7; r++) {
+        txt(ctx, DOW[r], 2, T + r * (ch + 2) + ch / 2, r >= 5 ? c.sub : c.dimT);
+        for (let j = 0; j < 4; j++) {
+          const v = n[r][j], lv = level(v, max), x = L + cw * j + 1, y = T + r * (ch + 2);
+          box(ctx, x, y, cw - 2, ch, shade(c, lv));
+          if (!v) { hl(ctx, x, x + cw - 2, y, c.line); hl(ctx, x, x + cw - 2, y + ch - 1, c.line); vl(ctx, x, y, y + ch - 1, c.line); vl(ctx, x + cw - 3, y, y + ch - 1, c.line); }
+          else txt(ctx, String(v), x + (cw - 2) / 2, y + ch / 2 + 1, lv >= 3 ? c.deep : c.tx, 'center');
+        }
+      }
+    }, label);
+  }
+  const dowSlot = (t) => { const d = new Date(t + KST); return [(d.getUTCDay() + 6) % 7, Math.floor(d.getUTCHours() / 6)]; };
+  const heatOf = (list) => { const n = DOW.map(() => [0, 0, 0, 0]); for (const g of list) { const [r, j] = dowSlot(g.time); n[r][j]++; } return n; };
+
+  /* ---------- 프로필: 달마다 판 수와 승률 ---------- */
+  function monthPanel(app, p) {
+    const Y = Y0(), e = Y && Y.p ? Y.p[p.id] : null;
+    if (!e || !e.n) return blk('달마다 판 수와 승률', null, none('올해 1:1 경기 기록 없음'));
+    const last = Y.y === new Date(DB.NOW + KST).getUTCFullYear() ? nowMonth() : 11;
+    let first = e.m.findIndex((v) => v > 0); if (first < 0) first = last;
+    first = Math.max(0, Math.min(first, last - 5)); // 적어도 6달 칸
+    const hasW = Array.isArray(e.mw) && Array.isArray(e.ml);
+    const cols = [];
+    for (let m = first; m <= last; m++) {
+      const v = e.m[m] || 0, w = hasW ? e.mw[m] : 0, l = hasW ? e.ml[m] : 0;
+      cols.push({ lab: `${m + 1}월`, v, part: w, sub: hasW && w + l ? `${Math.round(100 * w / (w + l))}%` : '', subC: hasW && w + l ? (w >= l ? 'win' : 'loss') : null });
+    }
+    return blk('달마다 판 수와 승률', hasW ? '막대 아래 숫자가 승률' : null,
+      bars(app, cols, { part: hasW, sub: hasW, label: `달마다 1:1 판 수 ${cols.map((x) => `${x.lab} ${x.v}판${x.sub ? ' 승률 ' + x.sub : ''}`).join(', ')}` }),
+      hasW ? h('p', { class: 'st-key' }, h('i', { class: 'k-win' }), '이긴 판 ', h('i', { class: 'k-loss' }), '진 판과 결과 모름') : null,
+      cap(`${Y.y}년 모든 1:1 경기 기준 · ${dshow(Y.from)} ~ ${dshow(Y.to)}${hasW ? '' : ' · 달마다 승률은 다음 기록 갱신부터'}`));
+  }
+
+  /* ---------- 프로필: 경기한 날 달력(최근 12주) ---------- */
+  const WEEKS = 12;
+  function calPanel(app, p) {
+    const now = new Date(DB.NOW + KST), dow = (now.getUTCDay() + 6) % 7;
+    const end = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) - KST + 864e5; // 오늘 끝(한국 시각)
+    const start = end - (WEEKS * 7 - (6 - dow)) * 864e5; // 12주 전 월요일
+    const cnt = new Map();
+    const list = mine(p).filter((g) => g.time >= start && g.time < end);
+    for (const g of list) { const d = dstr(g.time); cnt.set(d, (cnt.get(d) || 0) + 1); }
+    const max = Math.max(1, ...cnt.values());
+    const days = cnt.size;
+    return blk('경기한 날', `최근 ${WEEKS}주 · ${days}일`,
+      canvas(app, 16 + 7 * 21, (ctx, W, H, c) => {
+        const L = 18, T = 14, sz = Math.max(8, Math.min(19, Math.floor((W - L) / WEEKS) - 2, Math.floor((H - T) / 7) - 2)), st = sz + 2;
+        [0, 2, 4, 6].forEach((r) => txt(ctx, DOW[r], 1, T + r * st + sz / 2, c.dimT));
+        let lastM = -1;
+        for (let w = 0; w < WEEKS; w++) {
+          for (let r = 0; r < 7; r++) {
+            const t = start + (w * 7 + r) * 864e5;
+            if (t >= end) continue;
+            const ds = dstr(t + 3600e3), v = cnt.get(ds) || 0, x = L + w * st, y = T + r * st;
+            if (r === 0) { const m = +ds.slice(5, 7); if (m !== lastM) { txt(ctx, `${m}월`, x, 6, c.dimT); lastM = m; } }
+            box(ctx, x, y, sz, sz, shade(c, level(v, max)));
+            if (!v) { hl(ctx, x, x + sz, y, c.line); hl(ctx, x, x + sz, y + sz - 1, c.line); vl(ctx, x, y, y + sz - 1, c.line); vl(ctx, x + sz - 1, y, y + sz - 1, c.line); }
+          }
+        }
+      }, `최근 ${WEEKS}주 동안 경기한 날 ${days}일 · 하루 가장 많이 ${max}판`),
+      h('p', { class: 'st-key' }, '적음 ', [1, 2, 3, 4].map((lv) => h('i', { class: 'k-lv' + lv })), ' 많음', h('span', { class: 'c-dim' }, ` · 하루 가장 많이 ${cnt.size ? max : 0}판`)),
+      cap(`모인 1:1 경기 ${list.length}판 기준 · ${dshow(dstr(start + 3600e3))} ~ ${dshow(dstr(end - 3600e3))}`));
+  }
+
+  /* ---------- 프로필: 요일·시간대 ---------- */
+  function whenPanel(app, p) {
+    const list = mine(p);
+    if (!list.length) return blk('요일·시간대', null, none('경기 기록 없음'));
+    const n = heatOf(list);
+    const slotSum = [0, 1, 2, 3].map((j) => n.reduce((a, r) => a + r[j], 0));
+    const best = slotSum.indexOf(Math.max(...slotSum));
+    return blk('요일·시간대', `${SLOT[best]}시에 가장 많이 함`,
+      heat(app, n, `요일과 시간대별 판 수 · ${SLOT[best]}시가 가장 많음`),
+      cap(`모인 1:1 경기 ${list.length}판 기준 · ${span(list)} · 한국 시각`));
+  }
+
+  /* ---------- 프로필: 경기 길이 5분 단위 ---------- */
+  function lenPanel(app, p) {
+    const list = mine(p).filter((g) => g.len > 0);
+    if (!list.length) return blk('경기 길이', null, none('경기 기록 없음'));
+    const NB = 9, cnt = Array(NB).fill(0), win = Array(NB).fill(0);
+    for (const g of list) {
+      const b = Math.min(NB - 1, Math.floor(g.len / 300));
+      cnt[b]++;
+      const k = g.p.findIndex((x) => x.id === p.id);
+      if (g.winner === k) win[b]++;
+    }
+    const cols = cnt.map((v, i) => ({ lab: i === NB - 1 ? `${i * 5}+` : `${i * 5}`, v, part: win[i] }));
+    const avg = Math.round(list.reduce((a, g) => a + g.len, 0) / list.length / 60);
+    return blk('경기 길이', `5분 단위 · 평균 ${avg}분`,
+      bars(app, cols, { part: true, h: 120, label: `경기 길이 5분 단위 판 수 ${cols.map((x) => `${x.lab}분 ${x.v}판`).join(', ')}` }),
+      h('p', { class: 'st-key' }, h('i', { class: 'k-win' }), '이긴 판 ', h('i', { class: 'k-loss' }), '진 판과 결과 모름', h('span', { class: 'c-dim' }, ' · 아래 숫자는 분')),
+      cap(`모인 1:1 경기 ${list.length}판 기준 · ${span(list)}`));
+  }
+
+  /* ---------- 프로필 '흐름' 패널 ---------- */
+  function flow(app, p, pnl) {
+    return pnl('흐름', { cls: 'st-flow', right: h('span', { class: 'pnl-sub' }, '모인 기록 기준') },
+      scorePanel(app, p), monthPanel(app, p), calPanel(app, p), whenPanel(app, p), lenPanel(app, p),
+      h('p', { class: 'note' }, '모인 경기: 내전은 올해 전부 · 그 밖의 1:1은 최근 90일'));
+  }
+
+  /* ---------- 클랜 기록실 #stats ---------- */
+  function view(app) {
+    const pnl = (title, sub, ...kids) => h('section', { class: 'pnl', 'aria-label': title },
+      h('div', { class: 'pnl-h' }, h('h2', null, title), sub ? h('div', { class: 'pnl-r' }, h('span', { class: 'pnl-sub' }, sub)) : null),
+      h('div', { class: 'pnl-b' }, ...kids));
+    const Y = Y0();
+    const intl = DB.games.filter((g) => g.internal && g.winner >= 0);
+
+    // 1) 달마다 클랜 판 수(1:1 전체, 그 가운데 내전)
+    let monthBlk;
+    if (Y && Array.isArray(Y.mo)) {
+      const last = Y.y === new Date(DB.NOW + KST).getUTCFullYear() ? nowMonth() : 11;
+      let first = Y.mo.findIndex((v) => v > 0); if (first < 0) first = last;
+      first = Math.max(0, Math.min(first, last - 5));
+      const cols = [];
+      for (let m = first; m <= last; m++) cols.push({ lab: `${m + 1}월`, v: Y.mo[m] || 0, part: (Y.moI || [])[m] || 0 });
+      monthBlk = [bars(app, cols, { part: true, h: 150, label: `달마다 클랜 1:1 판 수 ${cols.map((x) => `${x.lab} ${x.v}판(내전 ${x.part}판)`).join(', ')}`, cPart: 'kin', cRest: 'edge' }),
+        h('p', { class: 'st-key' }, h('i', { class: 'k-kin' }), '내전 ', h('i', { class: 'k-edge' }), '그 밖의 1:1(래더·방)'),
+        cap(`${Y.y}년 클랜원이 한 모든 1:1 경기 ${fmtN(Y.mo.reduce((x, y) => x + y, 0))}판 기준(내전 ${fmtN(Y.nI)}판) · ${dshow(Y.from)} ~ ${dshow(Y.to)}`)];
+    } else monthBlk = [none('달마다 클랜 판 수는 다음 기록 갱신부터 보임')];
+
+    // 2) 많이 한 맵 10개
+    let mapBlk;
+    if (Y && Array.isArray(Y.maps) && Y.maps.length) {
+      const mx = Math.max(...Y.maps.map((x) => x[1]));
+      mapBlk = [h('ol', { class: 'st-maps' }, Y.maps.map(([m, n, ni], i) => h('li', null,
+        h('span', { class: 'st-rk' }, String(i + 1)), h('span', { class: 'nm', title: m }, m),
+        h('span', { class: 'st-bar', 'aria-hidden': 'true' }, h('i', { class: 'b-all', style: `width:${Math.max(2, Math.round(100 * n / mx))}%` }, h('i', { class: 'b-in', style: `width:${n ? Math.round(100 * ni / n) : 0}%` }))),
+        h('span', { class: 'st-n' }, `${fmtN(n)}판`)))),
+        h('p', { class: 'st-key' }, h('i', { class: 'k-kin' }), '내전 ', h('i', { class: 'k-edge' }), '그 밖의 1:1'),
+        cap(`${Y.y}년 클랜원 1:1 경기 기준 · ${dshow(Y.from)} ~ ${dshow(Y.to)}`)];
+    } else mapBlk = [none('많이 한 맵은 다음 기록 갱신부터 보임')];
+
+    // 3) 내전 종족 상성표: 줄 종족이 칸 종족을 상대로
+    const R3 = ['T', 'Z', 'P'];
+    const mu = {}; for (const a of R3) { mu[a] = {}; for (const b of R3) mu[a][b] = [0, 0]; }
+    let muN = 0;
+    for (const g of intl) {
+      const [a, b] = g.p;
+      if (!mu[a.r] || !mu[b.r]) continue;
+      muN++;
+      if (a.r === b.r) { mu[a.r][a.r][0]++; continue; }
+      const aw = g.winner === 0;
+      mu[a.r][b.r][aw ? 0 : 1]++; mu[b.r][a.r][aw ? 1 : 0]++;
+    }
+    const muTable = h('table', { class: 'st-mu' },
+      h('thead', null, h('tr', null, h('th', { scope: 'col' }, ''), R3.map((b) => h('th', { scope: 'col' }, DB.RACE[b].label)))),
+      h('tbody', null, R3.map((a) => h('tr', null, h('th', { scope: 'row' }, DB.RACE[a].label), R3.map((b) => {
+        const [w, l] = mu[a][b];
+        if (a === b) return h('td', { class: 'mirror' }, w ? `${w}판` : '-', h('small', null, '같은 종족'));
+        if (!w && !l) return h('td', null, '-');
+        const r = w / (w + l);
+        return h('td', { class: r > 0.5 ? 'up' : r < 0.5 ? 'down' : '' }, h('b', null, `${w}승 ${l}패`), h('small', null, `${Math.round(100 * r)}%`));
+      })))));
+    const iSpan = span(intl);
+
+    // 4) 시간대(내전)
+    const n = heatOf(intl);
+    const slotSum = [0, 1, 2, 3].map((j) => n.reduce((a, r) => a + r[j], 0));
+    const best = slotSum.indexOf(Math.max(...slotSum));
+
+    return h('div', { class: 'page st-page' },
+      h('header', { class: 'ptitle' }, h('h1', null, '클랜 기록실'), h('p', null, '모인 기록으로 그린 클랜 전체 그래프')),
+      h('div', { class: 'st-grid' },
+        pnl('달마다 클랜 판 수', '모인 기록 기준', ...monthBlk),
+        pnl('많이 한 맵 10개', '모인 기록 기준', ...mapBlk),
+        pnl('내전 종족 상성', `내전 ${fmtN(muN)}판`, h('div', { class: 'scroll-x' }, muTable),
+          cap(`줄 종족이 칸 종족을 상대로 거둔 승패 · 올해 모인 내전 전부 기준 · ${iSpan} · 같은 종족끼리는 판 수만`)),
+        pnl('내전 시간대', `${SLOT[best]}시에 가장 많음`, heat(app, n, `내전 요일과 시간대별 판 수 · ${SLOT[best]}시가 가장 많음`),
+          cap(`올해 모인 내전 ${fmtN(intl.length)}판 기준 · ${iSpan} · 한국 시각`))),
+      h('p', { class: 'note' }, h('a', { class: 'plink', href: '#rank' }, '서열로 돌아가기'), ' · 내 그래프는 프로필의 \'흐름\' 칸'));
+  }
+  const fmtN = (v) => (typeof fmt !== 'undefined' && fmt.num ? fmt.num(v) : String(v));
+
+  return { flow, view, eloSeries, canvas };
+})();
+
 /* THUG 클랜 — 입장, 채널 줄, 메뉴, 화면 바꾸기 */
 (() => {
   const iconCache = new Map();
@@ -12519,6 +12909,12 @@ const RCP = (() => {
       if (!view) view = V.channel(app);
       tab = 'channel';
     }
+    else if (hs === 'stats' && typeof ST !== 'undefined') {
+      // 클랜 기록실(stats.js, 2026-12-08). 아래 메뉴 칸은 늘리지 않고 서열 화면 단추와 채널 '클랜 정보'에서 들어감
+      try { view = ST.view(app); } catch (e) { console.error(e); view = null; }
+      if (!view) view = V.rank(app);
+      tab = 'rank';
+    }
     else if (hs === 'league' || hs.startsWith('league--')) {
       // 내전 리그 화면은 league.js(전역 LG)가 만듦. 아직 없으면 준비 중 패널
       const lid = hs.startsWith('league--') ? hs.slice(8) : undefined;
@@ -12550,7 +12946,7 @@ const RCP = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "b62c768f75"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "cef25db8ce"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
