@@ -2216,6 +2216,25 @@ a.aw-nm:hover { color: #fff; text-decoration: underline; text-underline-offset: 
 .st-mu td.mirror { color: var(--dim); }
 .st-link { margin-left: 10px; }
 
+/* 쉴드배터리(2026-12-09 H, sb.js) */
+.kind.k-sb { background: var(--sub); }
+.p-sb .sb-id { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px 4px; }
+.p-sb .sb-id .nm { font-weight: 700; word-break: break-all; }
+.sb-lad { list-style: none; margin: 0; padding: 4px 14px 8px; display: grid; gap: 6px; }
+.sb-lad-r { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.sb-lad-r .sb-rk { font-weight: 700; font-size: 1.1em; }
+.sb-lad-r .sb-wl { white-space: nowrap; }
+.p-sb .sb-h { padding: 0 14px; margin: 8px 0 2px; }
+.p-sb .sb-none { padding: 0 14px; }
+.p-sb .sb-foot { padding: 6px 14px 12px; margin: 0; }
+.sb-g .g-vs { flex-wrap: wrap; }
+.me-sb-f { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.me-sb-f .field { width: 12em; max-width: 100%; }
+.me-sb-now { margin: 0 0 8px; }
+.adm-m-sb { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.adm-m-sb .nm { word-break: break-all; }
+.me-sb-now > .c-dim { display: block; }
+
 </style>
 <div class="sky" aria-hidden="true"></div>
 <div id="gate" class="gate" hidden>
@@ -3470,7 +3489,7 @@ const DB = (() => {
     return typeof x.id === 'string' ? byId.get(x.id) || null : null;
   };
   // 캐릭터 지정 줄('chr-', chars.js)은 같은 club_titles에 있지만 칭호가 아니라 뺌(k가 없어 옛 화면도 건너뜀)
-  const overRows = (ov) => (Array.isArray(ov) ? ov : ov && typeof ov === 'object' ? Object.entries(ov).map(([id, v]) => ({ id, ...v })) : []).filter((r) => r && typeof r.id === 'string' && r.id && !r.id.startsWith('chr-') && !r.id.startsWith('aw-'));
+  const overRows = (ov) => (Array.isArray(ov) ? ov : ov && typeof ov === 'object' ? Object.entries(ov).map(([id, v]) => ({ id, ...v })) : []).filter((r) => r && typeof r.id === 'string' && r.id && !r.id.startsWith('chr-') && !r.id.startsWith('aw-') && !r.id.startsWith('sb-'));
   // 확정된 시상식 줄('aw-연도', awards.js). 칭호 고침 줄과 같은 club_titles에 있지만 k가 없어 고침으로 읽지 않음
   const awardRows = (ov) => (Array.isArray(ov) ? ov : ov && typeof ov === 'object' ? Object.entries(ov).map(([id, v]) => ({ id, ...v })) : [])
     .filter((r) => r && typeof r.id === 'string' && r.id.startsWith('aw-') && Number.isInteger(r.aw) && r.fin && Array.isArray(r.fin.cats));
@@ -4006,6 +4025,67 @@ const ME = (() => {
     return box;
   }
 
+  // 쉴드배터리 패널(대규모 업데이트 H, 12/9). 확인된 본인에게만 보임(#me 부캐 패널 아래).
+  // 본인이 넣은 이름만 수집기가 받음(쉴드배터리 약관: 사용자 동의 없이 모으지 않음). 저장은 설정 sb 칸(LIVE.prefPut, 다른 설정 칸은 그대로)
+  function sbInner(app) {
+    const w = who(), off = !!LIVE.offline;
+    const pr = w.prefs;
+    const msg = h('p', { class: 'note', role: 'status' });
+    if (pr == null) return [head('쉴드배터리'), h('div', { class: 'pnl-b' }, h('p', { class: 'note me-first' }, off ? '연결 없음(연결된 뒤에 보임)' : '설정 받는 중'))];
+    const saved = typeof pr.sb === 'string' && pr.sb ? pr.sb : '';
+    const me = person();
+    const got = saved && me && SB.has(me) && String(me.sb.n).toLowerCase() === saved.toLowerCase() ? me.sb : null;
+    const kids = [];
+    if (saved) {
+      const lad = got && Array.isArray(got.lad) && got.lad[0];
+      kids.push(h('p', { class: 'me-sb-now' }, h('span', { class: 'lbl-c' }, '넣은 이름'), ' ', h('span', { class: 'nm' }, saved), ' ',
+        got ? h('span', { class: 'c-dim' }, [lad ? `${SB.typeName(lad.t)} ${lad.rk ? fmt.num(lad.rk) + '위' : '순위 없음'}` : '이번 시즌 래더 경기 없음',
+          SB.hidden(me) ? '운영진이 프로필 칸을 숨김' : null].filter(Boolean).join(' · '))
+          : h('span', { class: 'c-dim' }, '받은 기록 없음 (30분 뒤에도 없으면 이름 철자 확인)'),
+        got && !SB.hidden(me) ? [' ', h('a', { class: 'plink', href: '#p--' + me.id }, '내 프로필에서 보기')] : null));
+    }
+    const inp = h('input', { type: 'text', class: 'field sm', maxlength: '16', value: saved, placeholder: '쉴드배터리 이름', 'aria-label': '쉴드배터리 이름', autocomplete: 'off', spellcheck: 'false', disabled: off });
+    const save = h('button', { type: 'button', class: 'btn sm hot', disabled: off }, saved ? '바꾸기' : '저장');
+    const put = async (val, done) => {
+      save.disabled = true; if (drop) drop.disabled = true; msg.textContent = '저장하는 중입니다.';
+      const r = await LIVE.prefPut({ sb: val });
+      if (r && r.ok) { app.toast(done); return; }
+      if (!save.isConnected) return;
+      save.disabled = false; if (drop) drop.disabled = false; msg.textContent = askWhy(r);
+    };
+    save.addEventListener('click', () => {
+      const v = inp.value.trim();
+      if (!SB.nameOk(v)) { msg.textContent = '쉴드배터리 이름은 영문·숫자와 일부 기호로 16자까지입니다.'; inp.focus(); return; }
+      if (v === saved) { msg.textContent = '지금 넣은 이름과 같습니다.'; return; }
+      put(v, '쉴드배터리 이름을 저장했습니다(다음 기록 갱신에 반영)');
+    });
+    const drop = saved ? h('button', { type: 'button', class: 'btn sm out', disabled: off }, '지우기') : null;
+    if (drop) drop.addEventListener('click', () => put(null, '쉴드배터리 이름을 지웠습니다(다음 기록 갱신에 프로필 칸이 사라짐)'));
+    kids.push(h('div', { class: 'me-sb-f' }, inp, save, drop), msg,
+      h('ul', { class: 'me-alt-notes' },
+        h('li', null, '넣은 이름의 이번 시즌 래더와 최근 6판이 내 프로필에 보임'),
+        h('li', null, 'RepMastered 기록(전적·내전·서열·시상식)에는 섞이지 않음'),
+        h('li', null, '내 쉴드배터리 이름만 넣기 (다른 사람 이름은 운영진이 숨김)'),
+        h('li', null, '다음 기록 갱신(30분 안)에 반영')));
+    return [head('쉴드배터리', h('span', { class: 'pnl-sub' }, saved ? '넣음' : '안 넣음')), h('div', { class: 'pnl-b' }, ...kids)];
+  }
+  function sbPanel(app) {
+    const box = h('section', { class: 'pnl me-sb-pnl', 'aria-label': '쉴드배터리' });
+    const draw = () => {
+      const show = !!LIVE && can() && state() === 'ok' && typeof SB !== 'undefined';
+      box.hidden = !show;
+      box.replaceChildren(...(show ? sbInner(app) : []));
+    };
+    if (LIVE) {
+      const on = () => { if (box.isConnected) draw(); };
+      const EV = ['thug:me', 'thug:net', 'thug:alts', 'thug:club'];
+      for (const e of EV) window.addEventListener(e, on);
+      app.onLeave(() => { for (const e of EV) window.removeEventListener(e, on); });
+    }
+    draw();
+    return box;
+  }
+
   // 채널(첫 화면) 맨 위 안내 줄: 본인 확인 전·승인 대기, 운영진 기기에는 대기 신청 수. 보일 것이 없으면 숨음
   function bar(app) {
     const box = h('div', { class: 'me-bar', hidden: true });
@@ -4079,7 +4159,7 @@ const ME = (() => {
       app.onLeave(() => window.removeEventListener('thug:me', on));
     }
     drawFoot();
-    return h('div', { class: 'page me-page' }, title, panel(app), altPanel(app), foot);
+    return h('div', { class: 'page me-page' }, title, panel(app), altPanel(app), sbPanel(app), foot);
   }
 
   // 한 줄 안내: "글을 쓰려면 본인 확인이 필요합니다 [본인 확인]". 기능이 꺼져 있거나 이미 확인됐으면 null
@@ -4643,6 +4723,102 @@ const CH = (() => {
   const api = { ok, IDS, nameOf, idOf, isRow, rows, assigned, byName, of, basic, put, stage, badges, hash, ACT, ofPlayer, duel, solo };
   try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.THUG_CH = api; } catch (e) { /* 시험용(이 PC)만 */ }
   return api;
+})();
+
+/* THUG 클랜 — 쉴드배터리(2026-12-09 대규모 업데이트 H, 전역 SB). 클랜 마스터 결정(12/9): 범위는 '래더와 최근 경기'.
+   - 프로필에 '쉴드배터리' 칸 하나: 현재 시즌 래더(경기 종류별 순위·점수·승패)와 최근 경기 6판. 쉴드배터리 이름이 없는 사람은 칸을 숨김.
+   - 지금 기록(전적·내전·그래프·서열·시상식·결산)에는 섞지 않음. 이 파일 밖에서는 p.sb를 읽지 않음.
+   자료: 수집기(collector/lib/sb.mjs)가 본인이 '내 정보'에 넣은 이름(본인 설정 sb 칸)만 받아 한 덩어리 사람에 p.sb로 실음.
+     p.sb = { n, id, ssn, at, lad: [{ t, rk, pt, w, l, r }], g: [{ t, ty, m, w, r, o: [{ n, r }], len }] }
+   운영진 숨기기(SQL 새로 없음): thug_title_put으로 club_titles에 줄 하나. id = 'sb-' + 이름 소문자 해시 16자리,
+     data = { sbOff: true, name: 이름 소문자 }. 보이기로 되돌리면 줄을 지움(null). k 칸이 없어 칭호로 읽히지 않음.
+   묶는 순서: views.js 바로 앞(build_site.py). 모양은 sb.css */
+const SB = (() => {
+  'use strict';
+  const PREFIX = 'sb-';
+  const TYPE = { '1v1': '1:1', '1v1fastest': '1:1 빠른', '2v2': '2:2', lobby: '사용자 방' };
+  const typeName = (t) => TYPE[t] || t || '';
+  // 쉴드배터리 이름 규칙(공개 소스 common/constants.ts): 1~16자, 영문·숫자와 몇 가지 기호
+  const NAME_RE = /^(?!\.{1,2}$)[A-Za-z0-9`~!$^&*()[\]\-_+=.{}]{1,16}$/;
+  const nameOk = (n) => typeof n === 'string' && NAME_RE.test(n);
+
+  /* ---------- 줄 id: 이름 소문자의 FNV-1a 32비트를 시작값 둘로 → 8+8자리(chars.js와 같은 셈) ---------- */
+  function fnv(bytes, seed) {
+    let x = seed >>> 0;
+    for (const b of bytes) { x ^= b; x = Math.imul(x, 16777619) >>> 0; }
+    return x.toString(16).padStart(8, '0');
+  }
+  const hash = (s) => { const b = new TextEncoder().encode(String(s).toLowerCase()); return fnv(b, 0x811c9dc5) + fnv(b, 0x9e3779b9); };
+  const idOf = (name) => PREFIX + hash(name);
+  const isRow = (r) => !!r && typeof r.id === 'string' && r.id.startsWith(PREFIX);
+  const rows = () => (typeof LIVE !== 'undefined' && LIVE && LIVE.club && Array.isArray(LIVE.club.titles) ? LIVE.club.titles.filter(isRow) : []);
+  const names = (p) => new Set([p.name, ...(p.aliases || [])].map((a) => String(a).toLowerCase()));
+  // 운영진이 숨긴 사람인지
+  function hidden(p) {
+    if (!p) return false;
+    const ns = names(p);
+    return rows().some((r) => r.sbOff && typeof r.name === 'string' && ns.has(r.name.toLowerCase()));
+  }
+  const valid = (d) => !!d && typeof d === 'object' && typeof d.n === 'string' && (Array.isArray(d.lad) || Array.isArray(d.g));
+  // 화면에 보일 쉴드배터리 자료(없거나 숨겼으면 null)
+  const of = (p) => (p && valid(p.sb) && !hidden(p) ? p.sb : null);
+  const has = (p) => !!(p && valid(p.sb));
+
+  // 운영진: 숨기기(true)·보이기(false). 그 사람을 가리키는 옛 줄도 함께 정리
+  async function put(p, off) {
+    const nm = String(p.name).toLowerCase();
+    const r = await LIVE.adminCall('thug_title_put', { p_id: idOf(nm), p_data: off ? { sbOff: true, name: nm } : null });
+    if (r && r.ok && !off) {
+      const ns = names(p);
+      for (const old of rows()) if (old.id !== idOf(nm) && typeof old.name === 'string' && ns.has(old.name.toLowerCase())) await LIVE.adminCall('thug_title_put', { p_id: old.id, p_data: null });
+    }
+    return r;
+  }
+
+  /* ---------- 프로필 칸 ---------- */
+  const RCOL = (r) => (DB.RACE[r] || DB.RACE.R).color;
+  const badge = (r) => { const k = DB.RACE[r] ? r : 'R'; return h('span', { class: 'rb', style: `--rc:${RCOL(k)}`, title: DB.RACE[k].label }, DB.RACE[r] ? r : '?'); };
+  const wl = (w, l) => [h('span', { class: 'w' }, `${fmt.num(w)}승`), ' ', h('span', { class: 'l' }, `${fmt.num(l)}패`)];
+  const profUrl = (d) => `https://shieldbattery.net/users/${encodeURIComponent(d.id)}/${encodeURIComponent(d.n)}`;
+
+  function ladRow(x) {
+    const n = x.w + x.l;
+    return h('li', { class: 'sb-lad-r' },
+      h('span', { class: 'kind k-sb' }, typeName(x.t)),
+      x.r ? badge(x.r) : null,
+      h('span', { class: 'sb-rk' }, x.rk ? `${fmt.num(x.rk)}위` : '순위 없음'),
+      h('span', { class: 'sb-pt' }, `${fmt.num(x.pt)}점`),
+      h('span', { class: 'sb-wl' }, wl(x.w, x.l), n ? h('span', { class: 'c-dim' }, ` · ${fmt.pct(x.w / n)}`) : null));
+  }
+  function gameRow(d, g) {
+    const t = Date.parse(g.t);
+    const won = g.w === 1, lost = g.w === 0;
+    const me = h('span', { class: 'g-p me' + (won ? ' win' : lost ? ' lose' : '') }, badge(g.r), h('span', { class: 'nm' }, d.n), won ? h('span', { class: 'wmark' }, '승') : null);
+    const opp = (g.o || []).length ? (g.o || []).map((o, i) => h('span', { class: 'g-p' + (lost ? ' win' : won ? ' lose' : '') }, badge(o.r), h('span', { class: 'nm' }, o.n), lost && i === 0 ? h('span', { class: 'wmark' }, '승') : null))
+      : [h('span', { class: 'c-dim' }, '상대 모름')];
+    return h('li', { class: 'g sb-g' },
+      h('div', { class: 'g-top' },
+        h('span', { class: 'kind k-sb' }, typeName(g.ty)),
+        Number.isFinite(t) ? h('time', { datetime: g.t }, fmt.when(t)) : null,
+        h('span', { class: 'g-map' }, [g.m, g.len ? (g.len < 60 ? `${g.len}초` : fmt.lenKo(g.len)) : null].filter(Boolean).join(' · '))),
+      h('div', { class: 'g-vs' }, me, h('span', { class: 'g-x' }, 'vs'), ...opp),
+      g.w == null ? h('div', { class: 'g-room' }, '결과 없음') : null);
+  }
+  // pnl: views.js의 칸 만들기 함수. 보일 자료가 없으면 null
+  function panel(app, p, pnl) {
+    const d = of(p);
+    if (!d) return null;
+    const lad = Array.isArray(d.lad) ? d.lad : [], gs = Array.isArray(d.g) ? d.g : [];
+    const at = Date.parse(d.at);
+    return pnl('쉴드배터리', { cls: 'p-sb', flush: true, right: h('span', { class: 'pnl-sub' }, d.ssn ? `${d.ssn} 래더` : '래더') },
+      h('p', { class: 'sb-id' }, h('span', { class: 'lbl-c' }, '이름'), h('a', { class: 'nm', href: profUrl(d), target: '_blank', rel: 'noopener' }, d.n)),
+      lad.length ? h('ul', { class: 'sb-lad', 'aria-label': '쉴드배터리 래더' }, lad.map(ladRow)) : h('p', { class: 'note sb-none' }, '이번 시즌 래더 경기 없음'),
+      h('h3', { class: 'sp-h sb-h' }, '최근 경기', h('small', null, `${gs.length}판`)),
+      gs.length ? h('ul', { class: 'glist sb-gl' }, gs.map((g) => gameRow(d, g))) : h('p', { class: 'note sb-none' }, '최근 경기 없음'),
+      h('p', { class: 'note sb-foot' }, `RepMastered 기록과 따로 셈 (전적·내전·서열에 안 들어감)${Number.isFinite(at) ? ` · ${fmt.when(at)} 받음` : ''}`));
+  }
+
+  return { PREFIX, idOf, isRow, hidden, of, has, put, panel, nameOk, typeName };
 })();
 
 /* THUG 클랜 — 화면: 채널(홈), 서열, 전적, 프로필, 맞대결, 꾸미기 */
@@ -5401,7 +5577,9 @@ const V = (() => {
         h('div', { class: 'grid2' }, recTable, splitWin),
         // 흐름(stats.js, 2026-12-08 대규모 업데이트 B): 점수 흐름·달마다·달력·요일 시간대·경기 길이
         typeof ST !== 'undefined' ? (() => { try { return ST.flow(app, p, pnl); } catch (e) { console.error(e); return null; } })() : null,
-        recentWin));
+        recentWin,
+        // 쉴드배터리(sb.js, 2026-12-09 대규모 업데이트 H): 본인이 이름을 넣은 사람만. 지금 기록과 섞지 않는 칸 하나
+        typeof SB !== 'undefined' ? (() => { try { return SB.panel(app, p, pnl); } catch (e) { console.error(e); return null; } })() : null));
   }
 
   // ================= 맞대결 =================
@@ -6311,13 +6489,36 @@ const AD = (() => {
         });
         chrRow = h('span', { class: 'adm-m-c' + (now ? ' on' : '') }, h('span', { class: 'lbl-c' }, '캐릭터'), sel);
       }
+      // 쉴드배터리(2026-12-09 H): 본인이 이름을 넣어 받은 칸이 있는 사람만. 운영진은 프로필 칸을 숨기거나 다시 보이게 할 수 있음
+      let sbRow = null;
+      if (v3 && typeof SB !== 'undefined' && !p.extra && SB.has(p)) {
+        const off = SB.hidden(p);
+        const b = h('button', { type: 'button', class: 'btn sm' + (off ? '' : ' out') }, off ? '보이기' : '숨기기');
+        b.addEventListener('click', async () => {
+          if (!off && !ask(`${p.name}의 쉴드배터리 칸을 프로필에서 숨길까요? (본인이 넣은 이름은 그대로)`)) return;
+          b.disabled = true;
+          status.textContent = `${p.name} 쉴드배터리 칸 저장하는 중`;
+          const r = await SB.put(p, !off);
+          if (r && r.ok) {
+            await LIVE.refreshClub();
+            status.textContent = `${p.name} 쉴드배터리 칸 ${off ? '보임' : '숨김'} (모든 기기에 반영)`;
+            redrawList();
+            return;
+          }
+          b.disabled = false;
+          status.textContent = `${p.name} 쉴드배터리 칸: ${chrWhy(r)}`;
+          if (r && r.reason === 'admin') draw();
+        });
+        sbRow = h('span', { class: 'adm-m-sb' + (off ? '' : ' on') }, h('span', { class: 'lbl-c' }, '쉴드배터리'), h('span', { class: 'nm' }, p.sb.n),
+          off ? h('span', { class: 'c-dim' }, '숨김') : null, b);
+      }
       const li = h('li', { class: 'adm-m' + (st.dirty.has(key) ? ' dirty' : '') },
         h('span', { class: 'adm-m-id' },
           p.extra ? h('span', { class: 'pt-none' }) : app.icon(p, 24),
           h('span', { class: 'adm-m-n' }, p.extra ? h('span', { class: 'nm' }, p.name) : h('a', { class: 'plink nm', href: '#p--' + p.id }, p.name),
             h('span', { class: 'c-dim adm-m-s' }, p.extra ? '경기 기록 없음' : `${DB.RACE[p.main].label} · ${p.gradeAutoWhy}`))),
         h('span', { class: 'adm-m-f' }, cls, grade, note, save),
-        chrRow);
+        chrRow, sbRow);
       if (st.dirty.has(key)) save.disabled = false;
       return li;
     }
@@ -11094,7 +11295,7 @@ const TA = (() => {
             : '저장하지 못했습니다.');
 
   // 창고의 고침 줄(LIVE.club.titles). 캐릭터 지정 줄('chr-', chars.js)은 칭호가 아니라 뺌
-  const rows = () => (LIVE && LIVE.club && Array.isArray(LIVE.club.titles) ? LIVE.club.titles : []).filter((r) => r && typeof r.id === 'string' && r.id && !r.id.startsWith('chr-') && !r.id.startsWith('aw-'));
+  const rows = () => (LIVE && LIVE.club && Array.isArray(LIVE.club.titles) ? LIVE.club.titles : []).filter((r) => r && typeof r.id === 'string' && r.id && !r.id.startsWith('chr-') && !r.id.startsWith('aw-') && !r.id.startsWith('sb-'));
   const rowOf = (id) => rows().find((r) => r.id === id) || null;
   // give·take 한 칸 → 사람. 새 꼴 { n: 이름 }, 옛 꼴 사람 id 글자·{ id }
   const keyOf = (g) => (typeof g === 'string' ? g : g && typeof g === 'object' ? g.n || g.id || '' : '');
@@ -12960,7 +13161,7 @@ const ST = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "25d17aab20"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "03e75d51dc"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
