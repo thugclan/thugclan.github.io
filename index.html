@@ -7,7 +7,9 @@
    Galmuri11: 12px · 24px (굵게는 Galmuri11 Bold 12·24px만) / Galmuri14: 15px · 30px
    3판(가독성): 내용 글자(이름, 채팅, 표 값, 단추, 탭, 입력 칸)는 Galmuri14 15px,
    Galmuri11 12px은 시각·단위·작은 라벨 같은 보조 정보에만. 글자에는 그림자·빛 번짐·투명도를 걸지 않음
-   4판(여백, 2026-11-25): 글자 크기는 그대로 두고 줄 간격(15px→26px, 12px→22px)과 줄·칸·패널 사이를 넓힘 */
+   4판(여백, 2026-11-25): 글자 크기는 그대로 두고 줄 간격(15px→26px, 12px→22px)과 줄·칸·패널 사이를 넓힘
+   5판(휴대폰 글자, 2026-12-09): 폭 519px 이하(휴대폰)는 내용 글자도 Galmuri11 12px/22px, 큰 글자(--f-x)는 Galmuri11 24px/32px.
+   제목(--f-h, Galmuri11 Bold 24px)은 그대로. 태블릿·PC(520px 이상)는 3판 그대로 */
 :root {
   color-scheme: dark;
   --g11: "Galmuri11", "Galmuri14", ui-monospace, monospace;
@@ -38,6 +40,10 @@
   --focus: #e3f0ff;
   --k-in: #7fd8ff;
   --k-lad: #9fb0ff;
+}
+/* 휴대폰(5판): 내용 글자 15px → 12px. 토큰만 바꾸므로 --f-m·--f-l을 쓰는 곳이 모두 따라감 */
+@media (max-width: 519px) {
+  :root { --f-m: 12px/22px var(--g11); --f-l: 12px/22px var(--g11); --f-x: 24px/32px var(--g11); }
 }
 
 [hidden] { display: none !important; }
@@ -966,6 +972,10 @@ select.field option { background: #0a1530; color: var(--tx); }
   /* 프로필 단추: 같은 폭 두 칸 */
   .prof-id .btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* 휴대폰(5판, 12/9): 글자가 12px이 되어 서열 줄 점수 칸을 줄이고 이름 칸을 넓힘 */
+@media (max-width: 519px) {
+  .row { grid-template-columns: 24px 24px minmax(0, 1fr) 64px; padding: 8px 10px; }
+}
 
 /* THUG 클랜 — 내전 리그 화면. style.css의 색 변수·패널·단추·칩을 그대로 쓰고 리그에만 필요한 것만 더함
    글꼴은 style.css 규칙 그대로: --f-l(Galmuri14 15px) 내용, --f-s·--f-sb(Galmuri11 12px) 보조, --f-h·--f-x 제목 */
@@ -1644,10 +1654,10 @@ span.md-wrap > canvas.md {
 .tt-pl { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; }
 .tt-go { display: inline-flex; align-items: center; min-height: 32px; margin-top: 8px; }
 
-/* ---------- 서열 줄용 짧은 표시: 한 줄, 이름은 말줄임, '+k'는 늘 보임 ---------- */
-.tt-short { display: inline-flex; align-items: baseline; gap: 6px; max-width: 100%; min-width: 0; vertical-align: top; color: var(--sys); }
-.tt-st { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tt-n { flex: none; color: var(--sub); }
+/* ---------- 서열 줄용 짧은 표시: 칭호 이름은 말줄임 없이(좁으면 칭호 단위로 다음 줄), 남은 수만 '+k' (12/9) ---------- */
+.tt-short { display: block; min-width: 0; max-width: 100%; color: var(--sys); white-space: normal; }
+.tt-sn, .tt-n { white-space: nowrap; }
+.tt-n { color: var(--sub); }
 .tt-link { display: inline-flex; align-items: center; min-height: 32px; margin-left: auto; }
 
 /* ---------- 칭호 목록 화면 ---------- */
@@ -2234,6 +2244,66 @@ a.aw-nm:hover { color: #fff; text-decoration: underline; text-underline-offset: 
 .adm-m-sb { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .adm-m-sb .nm { word-break: break-all; }
 .me-sb-now > .c-dim { display: block; }
+
+/* THUG 클랜 — 승부 예측(picks.js, 2026-12-09). 리그 상세의 '승부 예측' 칸과 리그 목록의 '예측 서열'.
+   글꼴은 style.css 규칙 그대로(--f-l 15px 내용, --f-s·--f-sb 12px 보조). 꾸밈 없이 리그 경기 줄과 같은 모양 */
+.pk-note { padding: 10px 16px 0; font: var(--f-s); color: var(--sub); }
+.pk-note .more { margin-left: 6px; }
+.pk-rd { padding: 10px 16px 4px; }
+.pk-rd + .pk-rd { border-top: 1px solid var(--edge-dim); margin-top: 6px; }
+.pk-rh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-bottom: 8px; }
+.pk-rh h3 { font: var(--f-sb); color: var(--tx); margin: 0; }
+.pk-dl { font: var(--f-s); color: var(--sys); }
+.pk-dl.past { color: var(--dim); }
+.pk-dl-ed { margin: 0 0 10px; padding: 8px 10px; border: 1px dashed var(--edge-dim); }
+.pk-dl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; }
+.pk-dl-in { width: 280px; max-width: 100%; }
+.pk-ml { list-style: none; margin: 0; padding: 0; }
+.pk-m { margin-bottom: 6px; padding: 6px 10px 8px; background: linear-gradient(180deg, #0f2148, #091631); border: 1px solid var(--edge-dim); }
+.pk-m.open { border-color: var(--sys); }
+.pk-m1 { display: flex; justify-content: space-between; gap: 8px; font: var(--f-s); color: var(--dim); }
+.pk-st { text-align: right; }
+.pk-m.closed .pk-st { color: var(--sub); }
+.pk-vs { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; min-height: 30px; }
+.pk-sd { display: flex; align-items: center; gap: 6px; min-width: 0; font: var(--f-l); }
+.pk-sd .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pk-vs > .pk-sd:last-child { flex-direction: row-reverse; text-align: right; }
+.pk-sd.win .nm { color: #fff; }
+.pk-sd.lose .nm { color: var(--dim); }
+.pk-act { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 4px; font: var(--f-s); }
+.pk-my { color: var(--sys); }
+.pk-ch { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--edge-dim); }
+.pk-ch-b { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pk-pick { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 44px; }
+.pk-pick .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pk-pick.on { border-color: var(--sys); color: var(--sys); }
+.pk-tbl { width: 100%; margin-top: 6px; border-collapse: collapse; font: var(--f-s); table-layout: fixed; }
+.pk-tbl th, .pk-tbl td { padding: 3px 6px; border-top: 1px solid var(--edge-dim); text-align: center; vertical-align: top; overflow-wrap: anywhere; }
+.pk-tbl thead td, .pk-tbl thead th { border-top: 0; }
+.pk-tbl thead th { font: var(--f-sb); color: var(--tx); }
+.pk-tbl thead th.win { color: #fff; }
+.pk-tbl thead th.lose { color: var(--dim); }
+.pk-tbl tbody th { width: 96px; text-align: left; font: var(--f-s); color: var(--dim); }
+.pk-tbl td { color: var(--sub); }
+.pk-wm { margin-left: 4px; }
+.pk-me { color: var(--sys); }
+.pk-rank td.pk-rate { white-space: nowrap; }
+.pk-of { display: block; font: var(--f-s); color: var(--dim); }
+.pk-rank tr.pk-me-r td { background: rgba(242, 210, 75, 0.08); }
+.pk-ttl { margin-left: 0; }
+/* 예측 서열 이름 칸: 좁으면 족집게 표가 다음 줄로(이름이 'Thug…'로 잘리지 않게, 12/9) */
+.pk-rank .lg-cell-p { flex-wrap: wrap; row-gap: 2px; }
+.pk-rank td.n { width: 1%; }
+.lg-tbl.pk-rank { min-width: 0; } /* 리그 표의 최소 폭 340px을 풀어 360px 화면에서 오른쪽 칸이 잘리지 않게 */
+@media (max-width: 519px) {
+  .pk-rank th, .pk-rank td { padding-left: 6px; padding-right: 6px; }
+}
+
+@media (max-width: 699px) {
+  .pk-note { padding: 10px 12px 0; }
+  .pk-rd { padding: 10px 12px 4px; }
+  .pk-tbl tbody th { width: 76px; }
+}
 
 </style>
 <div class="sky" aria-hidden="true"></div>
@@ -3403,7 +3473,7 @@ const DB = (() => {
   const share = (p, f) => col(p)[f] / col(p).n;
   const ladTop = (list) => { const s = list.filter((p) => p.mmr).sort((a, b) => b.mmr.cur.v - a.mmr.cur.v || b.mmr.max.v - a.mmr.max.v); return s.length ? s.filter((p) => p.mmr.cur.v === s[0].mmr.cur.v && p.mmr.max.v === s[0].mmr.max.v).map((p) => ({ p, v: p.mmr.cur.v })) : []; };
   const ladWhy = (v, p) => `래더 ${p.mmr.cur.t} ${v}점`;
-  const late = { medals: {}, war: [] }; // 리그 메달·클랜전 세트(refreshTitles가 채움)
+  const late = { medals: {}, war: [], picks: {} }; // 리그 메달·클랜전 세트·승부 예측 채점(refreshTitles가 채움)
 
   const TDEFS = [];
   const def = (o) => TDEFS.push({ group: '실력', w: 50, ...o });
@@ -3474,6 +3544,12 @@ const DB = (() => {
   def({ id: 'champ', k: '우승자', group: '리그·클랜전', late: true, w: 90, d: '리그에서 우승함', rule: '리그 1위(금메달) 1번', pick: () => every(ranked, (p) => golds(p).length, (v) => v === 1), why: (v, p) => `${golds(p)[0].leagueName} 우승` });
   def({ id: 'champ-multi', k: '다관왕', group: '리그·클랜전', late: true, w: 98, d: '리그에서 여러 번 우승함', rule: '리그 1위(금메달) 2번 이상', pick: () => every(ranked, (p) => golds(p).length, (v) => v >= 2), why: (v) => `리그 우승 ${v}번` });
   def({ id: 'war-ace', k: '클랜전 에이스', group: '리그·클랜전', late: true, w: 88, d: '클랜전 세트를 가장 많이 이김', rule: `클랜전 세트 승 수 1위(세트 ${TC.war}번 이상)`, pick: () => tops(ranked, (p) => { const e = warOf(p); return e && e.n >= TC.war ? e.w : null; }, { min: 1 }), why: (v, p) => `클랜전 세트 ${v}승 ${warOf(p).l}패` });
+  // 승부 예측(picks.js, 12/9): 채점된 예측이 10경기 넘는 사람 가운데 적중률 1위(같으면 많이 찍은 쪽). 맞힌 것이 하나는 있어야 함
+  const pkOf = (p) => late.picks[p.id] || null;
+  const PICK_MIN = 10;
+  def({ id: 'pick-top', k: '족집게', group: '리그·클랜전', late: true, w: 80, d: '승부 예측을 가장 잘 맞힘', rule: `승부 예측 적중률 1위(채점된 예측 ${PICK_MIN}경기 넘게 · 같으면 많이 찍은 쪽)`,
+    pick: () => tops(ranked.filter((p) => { const s = pkOf(p); return s && s.n > PICK_MIN && s.hit > 0; }), (p) => pkOf(p).hit / pkOf(p).n, { tie: (p) => pkOf(p).n }),
+    why: (v, p) => `적중률 ${fmt.pct(v)}(${pkOf(p).n}경기 중 ${pkOf(p).hit}경기)` });
   def({ id: 'war-perfect', k: '클랜전 무패', group: '리그·클랜전', late: true, w: 84, d: '클랜전 세트를 한 번도 지지 않음', rule: `클랜전 세트 ${TC.war}번 이상 · 진 세트 없음`, pick: () => every(ranked, (p) => { const e = warOf(p); return e && e.n >= TC.war && e.l === 0 ? e.n : null; }, () => true), why: (v) => `클랜전 세트 ${v}전 전승` });
 
   // 운영진 고침 목록(창고 club_titles). 한 줄 = { id, k?, d?, off?, give?: [{ n: 이름소문자, why? }], take?: [이름소문자] }
@@ -3561,7 +3637,7 @@ const DB = (() => {
     for (const p of persons) p.titles = (mine.get(p.id) || []).sort((a, b) => b.w - a.w || a.n - b.n || a.k.localeCompare(b.k, 'ko'));
     return TITLES;
   }
-  // 다 묶인 뒤(화면을 그릴 때, 'thug:club' 뒤) 부름. opt.medals: { 사람 id: [메달] }(LG.medals 꼴), opt.war: CL.byPlayer() 꼴,
+  // 다 묶인 뒤(화면을 그릴 때, 'thug:club'·'thug:picks' 뒤) 부름. opt.medals: { 사람 id: [메달] }(LG.medals 꼴), opt.war: CL.byPlayer() 꼴, opt.picks: PK.byPerson() 꼴,
   // opt.over: 운영진 고침 목록. 빠진 것은 LG·CL·LIVE.club.titles에서 읽고, 아직 없으면 빈 값
   function refreshTitles(opt = {}) {
     const got = (f) => { try { return f(); } catch { return undefined; } };
@@ -3569,6 +3645,8 @@ const DB = (() => {
     late.medals = md instanceof Map ? Object.fromEntries(md) : md || {};
     const wr = 'war' in opt ? opt.war : got(() => (typeof CL !== 'undefined' && CL && CL.byPlayer ? CL.byPlayer() : null));
     late.war = Array.isArray(wr) ? wr : [];
+    const pk = 'picks' in opt ? opt.picks : got(() => (typeof PK !== 'undefined' && PK && PK.byPerson ? PK.byPerson() : null));
+    late.picks = pk && typeof pk === 'object' ? pk : {};
     return fillTitles('over' in opt ? opt.over : got(() => (LIVE && LIVE.club && LIVE.club.titles) || null) ?? lastOver);
   }
   // 처음 한 번: LG·CL은 아직 묶이기 전이라 리그·클랜전 칭호는 빈 채로
@@ -7285,6 +7363,7 @@ const LG = (() => {
     // 바뀐 리그가 없으면(내가 올린 것을 다시 받은 경우) 다시 그리지 않아 펼친 칸·입력 중인 칸을 그대로 둠
     window.addEventListener('thug:club', () => { if (mergeClub()) redraw(false); else syncBar(); });
     window.addEventListener('thug:admin', () => { if (canEdit() && syNote && syNote.admin) syNote = null; if (!canEdit()) draft = null; redraw(false); });
+    window.addEventListener('thug:picks', () => redraw(false)); // 승부 예측을 새로 받음(picks.js)
   }
   // 리그 화면 위 줄: 못 올린 변경·올리는 중·알림. 내용이 없으면 숨김
   function syncEl() {
@@ -8294,6 +8373,8 @@ const LG = (() => {
       shown.length ? h('ul', { class: 'lg-cards' }, ...shown.map(card)) : h('p', { class: 'empty' }, edit ? '리그 없음 (위에서 대진표 자동 짜기 또는 새 리그 만들기)' : '리그 없음 (운영진이 만들면 여기에 보임)'),
       hidden.length ? hiddenBox(hidden) : null));
     if (wiz) out.push(wizard());
+    // 예측 서열(picks.js): 채점된 예측이 있을 때만
+    if (typeof PK !== 'undefined') { try { const pb = PK.board(APP); if (pb) out.push(pb); } catch (e) { console.error('예측 서열', e); } }
     out.push(tracePanel());
     out.push(h('p', { class: 'sr lg-live', role: 'status', 'aria-live': 'polite' }));
     return out;
@@ -8974,6 +9055,8 @@ const LG = (() => {
     if (lg.kind === 'tour') { const rs = bracket(lg); out.push(statusPanel(lg, rs), bracketPanel(lg, rs)); }
     else if (lg.kind === 'team') out.push(...teamPanels(lg));
     else if (lg.kind !== 'past') out.push(...rrPanels(lg));
+    // 승부 예측(picks.js): 두 자리가 정해진 경기 줄마다 '예측' 단추. 창고에 0005가 없으면 안 보임
+    if (typeof PK !== 'undefined') { try { const pp = PK.panel(lg, { app: APP, redraw: () => rerender(), admin: canEdit() }); if (pp) out.push(pp); } catch (e) { console.error('승부 예측', e); } }
 
     // 메모(운영진이 아니면 적힌 글만)
     if (!edit) {
@@ -9806,6 +9889,41 @@ const LG = (() => {
     } catch (e) { fail(); }
   }
 
+  // ================= 승부 예측(picks.js, 2026-12-09)용 =================
+  // 두 자리가 정해진 경기(부전승 빼고). rk: 라운드 열쇠(0005 _thug_pick_round와 같음: 토너먼트 'r라운드', 3·4위전은 결승과 같은 열쇠,
+  // 풀리그·팀 풀리그 'l바퀴'), rl: 라운드 이름, label: 라운드 안 경기 이름, ord: 차례, res: 결과가 들어옴(0005 _thug_pick_has_res와 같은 규칙)
+  const rawRes = (lg, id) => {
+    if (isTeam(lg)) { const t = lg.tres[id]; return !!(t && Array.isArray(t.sets) && t.sets.length); }
+    const r = lg.res[id];
+    return !!(r && typeof r === 'object' && (Number(r.a) || 0) + (Number(r.b) || 0) > 0);
+  };
+  function pickMatches(lg) {
+    if (!lg || lg.kind === 'past' || lg._bad) return [];
+    const out = [];
+    const ok = (m) => m.st !== 'bye' && m.a != null && m.b != null && m.a >= 0 && m.b >= 0;
+    const one = (m, o) => out.push({ id: m.id, a: m.a, b: m.b, st: m.st, winner: m.winner, res: rawRes(lg, m.id), ...o });
+    if (isBracket(lg)) {
+      const rs = bracket(lg), R = rs.length;
+      rs.forEach((list, r) => list.forEach((m) => { if (ok(m)) one(m, { rk: 'r' + r, rl: m.round, label: m.round === '결승' ? '결승' : `${m.no}경기`, ord: r * 100 + m.m }); }));
+      if (rs.p3 && ok(rs.p3)) one(rs.p3, { rk: 'r' + (R - 1), rl: '결승', label: '3·4위전', ord: (R - 1) * 100 + 50 });
+    } else if (isTeam(lg)) {
+      for (const m of teamRrMatches(lg)) one(m, { rk: 'l' + m.leg, rl: lg.legs === 2 ? `${m.leg + 1}바퀴` : '팀 경기', label: `${m.no}경기`, ord: m.no });
+    } else {
+      const many = lg.groups.length > 1;
+      lg.groups.forEach((_, gi) => { for (const m of rrMatches(lg, gi)) one(m, { rk: 'l' + m.leg, rl: lg.legs === 2 ? `${m.leg + 1}바퀴` : '풀리그', label: `${many ? letter(gi) + '조 ' : ''}${m.no}경기`, ord: gi * 1000 + m.no }); });
+    }
+    return out.sort((x, y) => x.ord - y.ord);
+  }
+  // 한 자리(참가자 번호, 팀리그는 팀 번호): 이름, 사람(개인), 팀원 사람·이름(팀)
+  function pickSide(lg, ix) {
+    if (isTeam(lg)) {
+      const mem = (lg.teams[ix] && lg.teams[ix].members) || [];
+      return { name: tname(lg, ix), p: null, ppl: mem.map((e) => personOf(lg.ents[e])).filter(Boolean), names: mem.map((e) => (lg.ents[e] ? lg.ents[e].name : '')), mk: () => teamTag(lg, ix) };
+    }
+    const e = lg.ents[ix], p = personOf(e);
+    return { name: p ? p.short : e ? e.name : '?', p, ppl: p ? [p] : [], names: [e ? e.name : ''], mk: () => icon(e, 24) };
+  }
+
   // ================= 밖으로 =================
   function flush() {
     if (memoTimer) { clearTimeout(memoTimer); memoTimer = null; save(); }
@@ -9819,13 +9937,372 @@ const LG = (() => {
     curId = id ? String(id) : null;
     root = h('div', { class: 'page lg' });
     rerender();
+    if (typeof PK !== 'undefined') PK.touch(); // 승부 예측: 받은 지 오래면 새로 받음(받으면 thug:picks → 다시 그림)
     if (app && app.onLeave) app.onLeave(flush);
     return root;
   }
 
   // 리그 전부(숨긴 것 포함, 망가진 것 뺌). 카드 그림 등에서 씀
   const list = () => leagues().slice();
-  return { view, list, josa, medals, medalOf, _awards: awards, _summary: summary, _traces: traces, _load: load, _stats: playerStats, _standings: teamStandings, _eval: evalSets, _split: autoSplit, _auto: autoOrder, _ctx: personCtx, _clash: clash, _seat: seatSlots, _bracket: bracket, _drawRound: drawRound, _build: build, _cascade: cascade, _applyCascade: applyCascade, _redrawState: redrawState, _progress: progress, _podium: podium, _norm: norm, TRACE };
+  return { view, list, josa, medals, medalOf, _awards: awards, _summary: summary, _traces: traces, _load: load, _stats: playerStats, _standings: teamStandings, _eval: evalSets, _split: autoSplit, _auto: autoOrder, _ctx: personCtx, _clash: clash, _seat: seatSlots, _bracket: bracket, _drawRound: drawRound, _build: build, _cascade: cascade, _applyCascade: applyCascade, _redrawState: redrawState, _progress: progress, _podium: podium, _norm: norm, _pickMatches: pickMatches, _pickSide: pickSide, TRACE };
+})();
+
+/* THUG 클랜 — 승부 예측(전역 PK, 2026-12-09 대규모 업데이트 C). 리그 경기의 이길 쪽을 미리 찍고, 결과가 들어오면 채점한다.
+   창고 0005(club_picks·club_pick_rounds, thug_pick_put·thug_picks·thug_pick_close)가 있을 때만 켜짐. 없으면(404) 이번 쪽에서는 다시 묻지 않고 아무것도 안 그림.
+   - PK.panel(lg, ctx)  리그 상세의 '승부 예측' 칸: 라운드마다 마감 시각(운영진은 넣기·지우기), 경기 줄마다 '예측' 단추·찍은 사람 수,
+                        닫힌 경기는 누가 누구를 찍었는지와 비율, 기록으로 본 '종합 예상'(DB.predict, 맞대결 화면과 같은 값)
+   - PK.board(app)      리그 목록의 '예측 서열'(채점된 예측이 있을 때만)
+   - PK.byPerson()      { 사람 id: { n: 채점된 예측 수, hit: 맞힌 수 } } → model.js 칭호 '족집게'
+   - PK.newsItems(s, e) 소식지 줄 '8강 예측 마감 · 6명 참여'(news.js)
+   채점(score)은 화면만 함: 닫힌 예측 가운데 경기에 승자가 났고, 찍을 때 두 자리(pa·pb)가 지금 대진과 같은 것만 셈. 맞히면 1점.
+   묶는 순서는 league.js 바로 뒤(LG를 씀). 받은 예측은 이 기기에 저장하지 않음 */
+const PK = (() => {
+  const NET = '연결이 안 됩니다. 잠시 뒤 다시 해 주세요.';
+  const MSG = {
+    closed: '마감된 경기입니다.',
+    done: '결과가 들어온 경기입니다.',
+    mine: '내 경기는 예측할 수 없습니다.',
+    key: '본인 확인이 끊겼습니다.',
+    pass: '입장 기간이 끝났습니다. 다시 들어와 주세요.',
+    pair: '대진이 바뀌어 새로 불러왔습니다.',
+    wait: '아직 두 자리가 정해지지 않은 경기입니다.',
+    match: '대진이 바뀌어 새로 불러왔습니다.',
+    gone: '리그가 바뀌어 새로 불러왔습니다.',
+    admin: '운영진 기간이 끝났습니다. 운영진 화면에서 다시 들어와 주세요.',
+    round: '마감 시각을 저장하지 못했습니다.',
+    at: '마감 시각은 1년 안으로 넣어 주세요.',
+  };
+  const TITLE_MIN = 10; // 족집게: 채점된 예측이 이 수보다 많은 사람만
+
+  let avail = null; // null 아직 모름 · true 0005 있음 · false 없음(이번 쪽에서는 다시 안 물음)
+  let data = null;  // 받은 예측(아래 parse)
+  let busy = null;
+  let sig = 0;      // 받을 때마다 1씩(계산 기억 지우기)
+  const ui = { open: null, err: '', busy: false, dlErr: {} }; // open: 고르기 칸을 연 경기 '리그|경기'
+
+  const fire = () => { try { window.dispatchEvent(new Event('thug:picks')); } catch { /* 옛 브라우저 */ } };
+  const can = () => { try { return !!(LIVE && !LIVE.offline && typeof LIVE.call === 'function' && LIVE.has3()); } catch { return false; } };
+  const meOk = () => typeof ME !== 'undefined' && ME && typeof ME.state === 'function' && ME.state() === 'ok';
+  const meName = () => (meOk() && ME.nameLc ? ME.nameLc() : null);
+  const on = () => can() && avail === true && !!data;
+  const now = () => Date.now() + (data ? data.skew : 0);
+  const K = (l, m) => l + '|' + m;
+  const num = (x) => (Number.isInteger(x) ? x : Number.isFinite(+x) ? Math.floor(+x) : -9);
+  const personByName = (n) => (typeof CL !== 'undefined' && CL.personByName ? CL.personByName(n) : null);
+
+  // ---------- 받기 ----------
+  function parse(r) {
+    const t = Date.parse(r.now);
+    const d = { at: Date.now(), skew: Number.isFinite(t) ? t - Date.now() : 0, me: typeof r.me === 'string' ? r.me : null, rounds: new Map(), open: new Map(), closed: [], mine: null };
+    for (const x of Array.isArray(r.rounds) ? r.rounds : []) { const at = Date.parse(x && x.at); if (x && x.l && x.r && Number.isFinite(at)) d.rounds.set(K(x.l, x.r), at); }
+    for (const x of Array.isArray(r.open) ? r.open : []) {
+      if (!x || !x.l || !x.m) continue;
+      const k = K(x.l, x.m);
+      (d.open.get(k) || d.open.set(k, []).get(k)).push({ a: num(x.a), b: num(x.b), n: num(x.n) });
+    }
+    for (const x of Array.isArray(r.closed) ? r.closed : []) if (x && x.l && x.m && typeof x.n === 'string') d.closed.push({ l: x.l, m: x.m, n: x.n, a: num(x.a), b: num(x.b), s: x.s === 'b' ? 'b' : 'a' });
+    if (Array.isArray(r.mine)) {
+      d.mine = new Map();
+      for (const x of r.mine) if (x && x.l && x.m) d.mine.set(K(x.l, x.m), { a: num(x.a), b: num(x.b), s: x.s === 'b' ? 'b' : 'a' });
+    }
+    return d;
+  }
+  function load(force) {
+    if (busy) return force ? busy.then(() => load(true)) : busy;
+    if (!can() || avail === false) return Promise.resolve(false);
+    if (!force && data && Date.now() - data.at < 20e3) return Promise.resolve(true);
+    busy = (async () => {
+      const tok = LIVE.token();
+      if (!tok) return false;
+      let r = null;
+      if (meOk() && typeof LIVE.meCall === 'function') r = await LIVE.meCall('thug_picks', {}); // 내 열쇠로(내가 찍은 것도 받음). 안 되면 null
+      if (!r || !r.ok) {
+        try { r = await LIVE.call('thug_picks', { p_token: tok }); } catch (e) {
+          // 창고에 0005가 없음: 이번 쪽에서는 다시 묻지 않고 승부 예측을 숨김
+          if (/HTTP 404/.test(String(e && e.message))) { avail = false; data = null; sig++; fire(); }
+          return false;
+        }
+      }
+      if (!r || !r.ok) return false;
+      avail = true;
+      data = parse(r);
+      sig++;
+      fire();
+      return true;
+    })().finally(() => { busy = null; });
+    return busy;
+  }
+  // 리그 화면에 들어올 때: 받은 지 20초가 넘었으면 새로 받음
+  const touch = () => { load(false); };
+  if (LIVE && typeof window !== 'undefined') {
+    let tm = null;
+    const later = (ms) => { clearTimeout(tm); tm = setTimeout(() => { tm = null; load(true); }, ms); };
+    // 클랜 기록이 새로 오면(리그 결과가 바뀜) 닫힌 경기가 생길 수 있음. 본인 상태가 바뀌면 '내 예측'을 다시 받음
+    window.addEventListener('thug:club', () => { if (avail !== false) later(800); });
+    window.addEventListener('thug:me', () => { if (avail !== false) later(300); });
+    window.addEventListener('thug:net', () => { if (avail !== false && !LIVE.offline) later(500); });
+    setTimeout(() => load(false), 0);
+  }
+
+  // ---------- 리그 경기와 맞추기 ----------
+  const lgList = () => { try { return typeof LG !== 'undefined' && LG.list ? LG.list() : []; } catch (e) { console.error(e); return []; } };
+  let mCache = { sig: -1, key: '', map: new Map() };
+  // 리그마다 { 경기 id: 경기 }(LG._pickMatches). 예측을 새로 받거나 리그가 바뀌면 다시 셈
+  function matchesOf(lg) {
+    const key = (LIVE && LIVE.clubAt) || 0;
+    if (mCache.sig !== sig || mCache.key !== key) mCache = { sig, key, map: new Map() };
+    let m = mCache.map.get(lg);
+    if (!m) { m = new Map(LG._pickMatches(lg).map((x) => [x.id, x])); mCache.map.set(lg, m); }
+    return m;
+  }
+  const same = (x, m) => x.a === m.a && x.b === m.b;
+  const deadline = (lid, rk) => (data && data.rounds.has(K(lid, rk)) ? data.rounds.get(K(lid, rk)) : null);
+  const isClosed = (lid, m) => m.res || (() => { const d = deadline(lid, m.rk); return d != null && d <= now(); })();
+  const openCount = (lid, m) => ((data && data.open.get(K(lid, m.id))) || []).filter((x) => same(x, m)).reduce((s, x) => s + x.n, 0);
+  const closedOf = (lid, m) => (data ? data.closed.filter((x) => x.l === lid && x.m === m.id && same(x, m)) : []);
+  const myPick = (lid, m) => { const x = data && data.mine ? data.mine.get(K(lid, m.id)) : null; return x && same(x, m) ? x.s : null; };
+  const mineSide = (side) => {
+    const n = meName(), p = typeof ME !== 'undefined' && ME.person ? ME.person() : null;
+    return (!!p && side.ppl.some((q) => q.id === p.id)) || (!!n && side.names.some((x) => String(x).toLowerCase() === n));
+  };
+
+  // ---------- 채점(맞히면 1점) ----------
+  let sCache = { sig: -1, key: '', st: null };
+  function score() {
+    const key = (LIVE && LIVE.clubAt) || 0;
+    if (sCache.sig === sig && sCache.key === key && sCache.st) return sCache.st;
+    const st = new Map(); // 이름(소문자) → { n, hit }
+    if (data) {
+      const byId = new Map(lgList().filter((lg) => lg && !lg._bad && lg.kind !== 'past').map((lg) => [lg.id, lg]));
+      for (const x of data.closed) {
+        const lg = byId.get(x.l);
+        if (!lg) continue;
+        const m = matchesOf(lg).get(x.m);
+        if (!m || m.st !== 'done' || m.winner == null || m.winner < 0 || !same(x, m)) continue;
+        const o = st.get(x.n) || st.set(x.n, { n: 0, hit: 0 }).get(x.n);
+        o.n++;
+        if ((x.s === 'a' ? m.a : m.b) === m.winner) o.hit++;
+      }
+    }
+    sCache = { sig, key, st };
+    return st;
+  }
+  // 예측 서열: 점수(맞힌 수) → 적중률 → 이름. 점수와 적중률이 같으면 같은 순위
+  function ranking() {
+    const rows = [...score().entries()].filter(([, o]) => o.n > 0).map(([n, o]) => ({ n, p: personByName(n), cnt: o.n, hit: o.hit, rate: o.hit / o.n }));
+    const nm = (r) => (r.p ? r.p.name : r.n);
+    rows.sort((x, y) => y.hit - x.hit || y.rate - x.rate || nm(x).localeCompare(nm(y), 'en', { sensitivity: 'base' }));
+    rows.forEach((r, k) => { r.rank = k && rows[k - 1].hit === r.hit && rows[k - 1].rate === r.rate ? rows[k - 1].rank : k + 1; });
+    return rows;
+  }
+  function byPerson() {
+    const out = {};
+    for (const [n, o] of score()) { const p = personByName(n); if (p) { const c = out[p.id] || (out[p.id] = { n: 0, hit: 0 }); c.n += o.n; c.hit += o.hit; } }
+    return out;
+  }
+
+  // ---------- 그리기 ----------
+  const josa = (w, pair) => (typeof LG !== 'undefined' && LG.josa ? LG.josa(w, pair) : w + pair.split('/')[1]);
+  const pct = (x) => Math.round(x * 100);
+  const btn = (label, fn, cls, extra) => h('button', { type: 'button', class: 'btn sm ' + (cls || ''), onclick: fn, ...extra }, label);
+  const sideEl = (sd, win) => h('span', { class: 'pk-sd' + (win === true ? ' win' : win === false ? ' lose' : '') }, sd.mk(), h('span', { class: 'nm', title: sd.name }, sd.name));
+  const nameOf = (n) => { const p = personByName(n); return p ? p.short : n; };
+  const dlText = (d) => (d == null ? '마감 시각 없음 (결과가 들어오면 닫힘)' : d > now() ? `마감 ${fmt.when(d)}` : `${fmt.when(d)} 마감됨`);
+  const localVal = (t) => { const d = new Date(t - new Date(t).getTimezoneOffset() * 60e3); return d.toISOString().slice(0, 16); };
+
+  async function put(lg, m, side, ctx, label) {
+    if (ui.busy) return;
+    ui.busy = true; ui.err = '';
+    ctx.redraw();
+    let r = null;
+    try { r = await LIVE.meCall('thug_pick_put', { p_league: lg.id, p_match: m.id, p_a: m.a, p_b: m.b, p_side: side }); } catch { r = null; }
+    ui.busy = false;
+    if (r && r.ok) {
+      ui.open = null;
+      if (ctx.app && ctx.app.toast) ctx.app.toast(side ? `${josa(label, '으로')} 예측했습니다.` : '예측을 취소했습니다.');
+      // 받기 전에도 바로 보이게 내 것과 찍은 사람 수를 고쳐 둠
+      if (data) {
+        if (!data.mine) data.mine = new Map();
+        const k = K(lg.id, m.id), had = myPick(lg.id, m);
+        if (side) data.mine.set(k, { a: m.a, b: m.b, s: side }); else data.mine.delete(k);
+        const list = data.open.get(k) || data.open.set(k, []).get(k);
+        let row = list.find((x) => same(x, m));
+        if (!row) { row = { a: m.a, b: m.b, n: 0 }; list.push(row); }
+        row.n = Math.max(0, row.n + (side && !had ? 1 : !side && had ? -1 : 0));
+        sig++;
+      }
+      ctx.redraw();
+      load(true);
+      return;
+    }
+    ui.err = r ? MSG[r.reason] || '저장하지 못했습니다.' : NET;
+    if (r && ['pair', 'wait', 'match', 'gone', 'done'].includes(r.reason) && typeof LIVE.refreshClub === 'function') LIVE.refreshClub();
+    ctx.redraw();
+    load(true);
+  }
+  async function setDeadline(lg, rk, at, ctx) {
+    let r = null;
+    try { r = await LIVE.adminCall('thug_pick_close', { p_league: lg.id, p_round: rk, p_at: at == null ? null : new Date(at).toISOString() }); } catch { r = null; }
+    if (r && r.ok) {
+      delete ui.dlErr[rk];
+      if (data) { if (at == null) data.rounds.delete(K(lg.id, rk)); else data.rounds.set(K(lg.id, rk), at); sig++; }
+      if (ctx.app && ctx.app.toast) ctx.app.toast(at == null ? '마감 시각을 지웠습니다.' : `마감 시각을 ${fmt.when(at)}로 저장했습니다.`);
+      load(true);
+    } else ui.dlErr[rk] = r ? MSG[r.reason] || MSG.round : NET;
+    ctx.redraw();
+  }
+
+  // 운영진: 라운드 마감 시각 넣기·지우기
+  function dlEditor(lg, rk, rl, d, ctx) {
+    const id = `pk-dl-${lg.id}-${rk}`;
+    const f = h('input', { id, class: 'field pk-dl-in', type: 'datetime-local', value: d != null ? localVal(d) : '', 'data-k': 'pk-dl-' + rk });
+    const save = () => {
+      const t = Date.parse(f.value);
+      if (!f.value || !Number.isFinite(t)) { ui.dlErr[rk] = '날짜와 시각을 넣어 주세요.'; ctx.redraw(); return; }
+      setDeadline(lg, rk, t, ctx);
+    };
+    return h('div', { class: 'pk-dl-ed' },
+      h('label', { class: 'lbl', for: id }, `${rl} 예측 마감 시각 (운영진)`),
+      h('div', { class: 'pk-dl-row' }, f,
+        btn('마감 시각 저장', save, 'hot', { 'data-k': 'pk-dls-' + rk }),
+        d != null ? btn('마감 시각 지우기', () => setDeadline(lg, rk, null, ctx), '', { 'data-k': 'pk-dlx-' + rk }) : null),
+      ui.dlErr[rk] ? h('p', { class: 'lg-err', role: 'alert' }, ui.dlErr[rk]) : null);
+  }
+
+  // 닫힌 경기: 클랜원 예측(비율·찍은 사람)과 종합 예상을 나란히
+  function closedBox(lg, m, A, B, picks) {
+    const me = meName();
+    const sa = picks.filter((x) => x.s === 'a'), sb = picks.filter((x) => x.s === 'b');
+    const tot = picks.length;
+    const ra = tot ? pct(sa.length / tot) : 0;
+    const done = m.st === 'done' && m.winner != null && m.winner >= 0;
+    const winA = done ? m.winner === m.a : null;
+    let ex = null;
+    if (lg.kind !== 'team' && A.p && B.p && A.p.id !== B.p.id) { try { const pr = DB.predict(A.p.id, B.p.id); ex = pr && pr.p != null ? pct(pr.p) : null; } catch (e) { ex = null; } }
+    const names = (xs) => (xs.length ? xs.map((x, i) => [i ? ' · ' : '', h('span', { class: x.n === me ? 'pk-me' : null }, nameOf(x.n))]) : h('span', { class: 'c-dim' }, '없음'));
+    const head = (sd, w) => h('th', { scope: 'col', class: w === true ? 'win' : w === false ? 'lose' : null }, sd.name, w === true ? h('span', { class: 'wmark pk-wm' }, '승') : null);
+    const row = (k, a, b) => h('tr', null, h('th', { scope: 'row' }, k), h('td', null, a), h('td', null, b));
+    return h('table', { class: 'pk-tbl' },
+      h('caption', { class: 'sr' }, `${A.name} 대 ${B.name} 예측`),
+      h('thead', null, h('tr', null, h('td', null), head(A, winA), head(B, winA == null ? null : !winA))),
+      h('tbody', null,
+        row(`클랜원 예측 (${tot}명)`, `${ra}%`, `${tot ? 100 - ra : 0}%`),
+        row('찍은 사람', names(sa), names(sb)),
+        ex != null ? row('종합 예상', `${ex}%`, `${100 - ex}%`) : null));
+  }
+
+  function matchRow(lg, m, ctx) {
+    const A = LG._pickSide(lg, m.a), B = LG._pickSide(lg, m.b);
+    const key = K(lg.id, m.id);
+    const closed = isClosed(lg.id, m);
+    const done = m.st === 'done' && m.winner != null && m.winner >= 0;
+    const win = (ix) => (done ? m.winner === ix : null);
+    const vs = h('div', { class: 'pk-vs' }, sideEl(A, win(m.a)), h('span', { class: 'g-x' }, 'vs'), sideEl(B, win(m.b)));
+    if (closed) {
+      const picks = closedOf(lg.id, m);
+      const hit = done ? picks.filter((x) => (x.s === 'a' ? m.a : m.b) === m.winner).length : null;
+      return h('li', { class: 'pk-m closed', 'data-pk': m.id },
+        h('p', { class: 'pk-m1' }, h('span', { class: 'pk-no' }, m.label), h('span', { class: 'pk-st' }, done ? `결과 나옴 · 적중 ${hit}명` : m.res ? '경기 중 · 예측 닫힘' : '마감 · 예측 닫힘')),
+        vs, closedBox(lg, m, A, B, picks));
+    }
+    const cnt = openCount(lg.id, m);
+    const mine = mineSide(A) || mineSide(B);
+    const my = myPick(lg.id, m);
+    const myName = my ? (my === 'a' ? A.name : B.name) : null;
+    const open = ui.open === key && meOk() && !mine;
+    const kids = [h('p', { class: 'pk-m1' }, h('span', { class: 'pk-no' }, m.label), h('span', { class: 'pk-st' }, `${cnt}명 찍음`)), vs];
+    if (mine) kids.push(h('p', { class: 'pk-act' }, h('span', { class: 'c-dim' }, '내 경기 (예측 못 함)')));
+    else if (meOk()) {
+      kids.push(h('p', { class: 'pk-act' },
+        my ? h('span', { class: 'pk-my' }, `내 예측 ${myName} 승`) : null,
+        btn(open ? '닫기' : my ? '바꾸기' : '예측', () => { ui.open = open ? null : key; ui.err = ''; ctx.redraw(); }, open || my ? '' : 'hot',
+          { 'aria-expanded': String(open), 'data-k': 'pk-b-' + m.id, 'aria-label': `${m.label} ${A.name} 대 ${B.name} ${open ? '고르기 닫기' : my ? '예측 바꾸기' : '예측하기'}` })));
+      if (open) {
+        const pickBtn = (side, sd) => h('button', { type: 'button', class: 'btn pk-pick' + (my === side ? ' on' : ''), 'aria-pressed': String(my === side), disabled: ui.busy, 'data-k': `pk-${m.id}-${side}`, onclick: () => put(lg, m, side, ctx, `${sd.name} 승`) }, sd.mk(), h('span', { class: 'nm' }, `${sd.name} 승`));
+        kids.push(h('div', { class: 'pk-ch', role: 'group', 'aria-label': `${m.label} 이길 쪽 고르기` },
+          h('div', { class: 'pk-ch-b' }, pickBtn('a', A), pickBtn('b', B)),
+          my ? h('div', { class: 'btns lg-tight' }, btn('예측 취소', () => put(lg, m, null, ctx, ''), '', { disabled: ui.busy, 'data-k': 'pk-x-' + m.id })) : null,
+          ui.err ? h('p', { class: 'lg-err', role: 'alert' }, ui.err) : null));
+      }
+    }
+    return h('li', { class: 'pk-m' + (open ? ' open' : ''), 'data-pk': m.id }, ...kids);
+  }
+
+  function panel(lg, ctx) {
+    if (!on() || !lg || lg.kind === 'past' || lg.example || lg.hidden || lg._bad || typeof LG._pickMatches !== 'function') return null;
+    const ms = LG._pickMatches(lg).filter((m) => !isClosed(lg.id, m) || closedOf(lg.id, m).length);
+    if (!ms.length) return null;
+    const groups = [];
+    for (const m of ms) { let g = groups.find((x) => x.rk === m.rk); if (!g) groups.push(g = { rk: m.rk, rl: m.rl, list: [] }); g.list.push(m); }
+    const secs = groups.map((g) => {
+      const d = deadline(lg.id, g.rk);
+      const anyOpen = g.list.some((m) => !isClosed(lg.id, m));
+      return h('div', { class: 'pk-rd' },
+        h('div', { class: 'pk-rh' }, h('h3', null, g.rl), h('span', { class: 'pk-dl' + (d != null && d <= now() ? ' past' : '') }, dlText(d))),
+        ctx.admin && (anyOpen || d != null) ? dlEditor(lg, g.rk, g.rl, d, ctx) : null,
+        h('ul', { class: 'pk-ml' }, ...g.list.map((m) => matchRow(lg, m, ctx))));
+    });
+    const me = meName();
+    const mySt = me ? score().get(me) : null;
+    const note = meOk()
+      ? h('p', { class: 'pk-note' }, '맞히면 1점 · 마감 전에는 찍은 사람 수만 보임')
+      : h('p', { class: 'pk-note' }, '본인 확인을 마친 클랜원만 예측 가능 ', h('a', { class: 'more', href: '#me' }, '본인 확인하기'));
+    return h('section', { class: 'pnl pk-pnl', 'aria-label': '승부 예측' },
+      h('div', { class: 'pnl-h' }, h('h2', null, '승부 예측'), mySt && mySt.n ? h('div', { class: 'pnl-r' }, h('span', { class: 'pnl-sub' }, `내 점수 ${mySt.hit} · ${mySt.n}경기 채점`)) : null),
+      h('div', { class: 'pnl-b flush' }, note, ...secs));
+  }
+
+  // 리그 목록의 예측 서열
+  function board(app) {
+    if (!on()) return null;
+    const rows = ranking();
+    if (!rows.length) return null;
+    const holder = new Set();
+    try { const t = DB.titleById('pick-top'); if (t && !t.off) for (const x of t.holders) holder.add(x.p.id); } catch (e) { /* 칭호 없음 */ }
+    const me = meName();
+    const th = (t, cls) => h('th', { scope: 'col', class: cls }, t);
+    const table = h('table', { class: 'tbl lg-tbl pk-rank' },
+      h('caption', { class: 'sr' }, '예측 서열'),
+      h('thead', null, h('tr', null, th('순위', 'n'), th('이름'), th('점수', 'n'), th('적중률', 'n'))),
+      h('tbody', null, ...rows.map((r) => h('tr', { class: r.n === me ? 'pk-me-r' : null },
+        h('td', { class: 'n' }, h('b', { class: r.rank === 1 ? 'gold' : '' }, String(r.rank))),
+        h('td', { class: 'lg-td-n' }, h('span', { class: 'lg-cell-p' },
+          r.p && app && app.icon ? app.icon(r.p, 24) : null,
+          r.p ? h('a', { class: 'plink', href: '#p--' + r.p.id }, r.p.name) : h('span', { class: 'outsider' }, r.n),
+          r.p && holder.has(r.p.id) ? h('span', { class: 'lg-tag cap pk-ttl' }, '족집게') : null)),
+        h('td', { class: 'n' }, h('b', null, String(r.hit))),
+        h('td', { class: 'n pk-rate' }, `${pct(r.rate)}%`, h('span', { class: 'pk-of' }, `${r.hit}/${r.cnt}`))))));
+    return h('section', { class: 'pnl pk-board', 'aria-label': '예측 서열' },
+      h('div', { class: 'pnl-h' }, h('h2', null, '예측 서열'), h('div', { class: 'pnl-r' }, h('span', { class: 'pnl-sub' }, '맞히면 1점'))),
+      h('div', { class: 'pnl-b flush' }, h('div', { class: 'scroll-x' }, table),
+        h('p', { class: 'lg-sub' }, `칭호 족집게: 채점된 예측이 ${TITLE_MIN}경기 넘는 사람 가운데 적중률 1위`)));
+  }
+
+  // 소식지 줄: 마감 시각이 지난 라운드마다 '8강 예측 마감 · 6명 참여'(찍은 사람이 있을 때만)
+  function newsItems(start, end) {
+    if (!on()) return [];
+    const out = [];
+    const t = now();
+    const lgs = new Map(lgList().filter((lg) => lg && !lg._bad && !lg.hidden && !lg.example && lg.kind !== 'past').map((lg) => [lg.id, lg]));
+    for (const [k, at] of data.rounds) {
+      if (at < start || at >= end || at > t) continue;
+      const i = k.lastIndexOf('|');
+      const lid = k.slice(0, i), rk = k.slice(i + 1);
+      const lg = lgs.get(lid);
+      if (!lg) continue;
+      const ms = [...matchesOf(lg).values()].filter((m) => m.rk === rk);
+      const ids = new Set(ms.map((m) => m.id));
+      const who = new Set(data.closed.filter((x) => x.l === lid && ids.has(x.m)).map((x) => x.n));
+      if (!who.size) continue;
+      out.push({ t: at, lg, rd: ms.length ? ms[0].rl : rk, n: who.size });
+    }
+    return out;
+  }
+
+  const sigOf = () => sig;
+  const PK0 = { touch, load, panel, board, byPerson, ranking, newsItems, on, sig: sigOf, TITLE_MIN };
+  try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.THUG_PK = PK0; } catch (e) { /* 없음 */ }
+  return PK0;
 })();
 
 /* THUG 클랜 — 카톡에 올릴 카드 그림(캔버스 → PNG)과 주간 소식. 전역 CD
@@ -10983,10 +11460,11 @@ const TT = (() => {
     const list = (p && p.titles) || [];
     if (!list.length) return null;
     const rest = list.length - n;
-    // 한 줄: 이름들은 넘치면 말줄임, '+k'는 늘 보임
+    // 칭호 이름은 말줄임 없이 다 보임(좁으면 칭호 단위로 다음 줄, 12/9 원장님 '칭호도 잘 안 보임'). 남은 수만 '+k'
+    const shown = list.slice(0, n);
     return h('span', { class: 'tt-short', title: list.map((t) => t.k).join(' · ') },
-      h('span', { class: 'tt-st' }, list.slice(0, n).map((t) => t.k).join(' · ')),
-      rest > 0 ? h('span', { class: 'tt-n' }, `+${rest}`, h('span', { class: 'sr' }, ` 칭호 ${rest}개 더`)) : null);
+      h('span', { class: 'tt-st' }, shown.map((t, i) => [i ? ' · ' : '', h('span', { class: 'tt-sn' }, t.k)])),
+      rest > 0 ? [' ', h('span', { class: 'tt-n' }, `+${rest}`, h('span', { class: 'sr' }, ` 칭호 ${rest}개 더`))] : null);
   }
   // 그림(전적 카드)용 글자: '본좌 · 승률왕 +3'
   const shortText = (p, n = 2) => { const l = (p && p.titles) || []; return l.length ? l.slice(0, n).map((t) => t.k).join(' · ') + (l.length > n ? ` +${l.length - n}` : '') : ''; };
@@ -11534,7 +12012,7 @@ const TA = (() => {
      war 클랜전(최근 3일 안 경기일, 100~108) · league 리그(우승 95, 결승 대진 80, 4강 70, 그 밖 대진 55, 결과 50, 개막 45, 풀리그 진행 45)
      upset 이변(래더 또는 내전 점수가 150점 넘게 낮은 쪽이 이긴 내전, 80~) · top 래더 1위(30~40, 기간 끝이 지금일 때만)
      peak 래더 최고점 경신(62~) · streak 내전·래더 3연승 이상(56~) · grind 많이 한 사람(하루 8판 이상, 44~)
-     rival 오래 붙은 두 사람(내전 6판 이상, 승률 35~65%)의 맞대결(52~)
+     rival 오래 붙은 두 사람(내전 6판 이상, 승률 35~65%)의 맞대결(52~) · pick 승부 예측 마감(46, picks.js: 라운드 마감 시각이 지났고 찍은 사람이 있을 때)
    래더 티어 오름·새 1위는 만들지 않음: 지난 래더 점수 기록이 없음(아래 '래더 점수' 주석)
    한 사람은 기사 2개까지(두 번째는 20점 뒤로), 같은 종류는 하나 고를 때마다 25점씩 뒤로 밀림.
    제목 틀: 종류마다 2~3가지. 고른 차례대로 '날짜 + 종류'로 정한 자리에서 돌려 씀(같은 날이면 늘 같은 제목, 무작위 아님) */
@@ -11589,6 +12067,7 @@ const NS = (() => {
     stI: [(v) => `${v.p} 내전 ${v.n}연승 질주`, (v) => `${v.p} 내전 ${v.n}연승 행진`, (v) => `내전 ${v.n}연승으로 거침없는 ${v.p}`],
     stL: [(v) => `${v.p} 래더 ${v.n}연승 질주`, (v) => `${v.p} 래더 ${v.n}연승 행진`],
     grind: [(v) => `${v.p} ${v.span} ${v.n}판 강행군에 ${v.r}`, (v) => `${v.span} ${v.n}판 뛰며 ${v.r} 거둔 ${v.p}`, (v) => `${v.p} ${v.span} ${v.n}판 소화하며 ${v.r}`],
+    pick: [(v) => `${v.rd} 예측 마감 · ${v.n}명 참여`],
     rival: [(v) => `${v.a}-${v.b} 또 붙어 통산 ${v.ta}:${v.tb}`, (v) => `숙적 ${v.a}·${v.b}의 이번 승부는 ${v.x}:${v.y}`, (v) => `${v.a} vs ${v.b} 상대 전적 ${v.ta}승 ${v.tb}패`],
   };
 
@@ -11816,15 +12295,24 @@ const NS = (() => {
     }
   }
 
+  // 승부 예측(picks.js): 마감 시각이 지난 라운드마다 한 줄. 마감은 기록을 받은 뒤에도 지나므로 기간 끝이 지금이면 지금까지 봄
+  function picks(W, out) {
+    if (typeof PK === 'undefined' || !PK.on()) return;
+    const end = W.latest ? Math.max(W.end, Date.now() + 1) : W.end;
+    for (const x of PK.newsItems(W.start, end)) {
+      out.push(art('pick', 46, x.t, T.pick, { rd: x.rd, n: x.n }, x.lg.name, '#league--' + x.lg.id, [], 'clan'));
+    }
+  }
+
   /* ---------- 고르기 ---------- */
   const CACHE = new Map();
   function articles(start, end, opt = {}) {
-    const key = [start, end, opt.latest ? 1 : 0, opt.band ? 1 : 0, opt.max || 0, opt.fresh ? 1 : 0, NOW, clubKey()].join('|');
+    const key = [start, end, opt.latest ? 1 : 0, opt.band ? 1 : 0, opt.max || 0, opt.fresh ? 1 : 0, NOW, clubKey(), typeof PK !== 'undefined' ? PK.sig() : 0].join('|');
     if (CACHE.has(key)) return CACHE.get(key);
     const W = { start, end, latest: !!opt.latest, band: !!opt.band };
     const all = [];
     const taken = new Set();
-    for (const f of [wars, leagues, (w, o) => upsets(w, o, taken), top, peaks, streaks, grind, (w, o) => rivals(w, o, taken)]) {
+    for (const f of [wars, leagues, picks, (w, o) => upsets(w, o, taken), top, peaks, streaks, grind, (w, o) => rivals(w, o, taken)]) {
       try { f(W, all); } catch (e) { console.error('소식지 기사', e); }
     }
     // 띠(기간을 넓혔을 때): 최근 것에 덤 점수
@@ -11875,7 +12363,7 @@ const NS = (() => {
     if (a.pic && a.pic !== 'clan' && a.pic.id) { try { return app.icon(a.pic, size); } catch (e) { console.error(e); } }
     return h('img', { class: 'nw-logo', src: 'assets/logo-mark.webp', alt: '', decoding: 'async' });
   }
-  const KLABEL = { war: '클랜전', league: '리그', upset: '이변', top: '래더', peak: '래더', streak: '연승', grind: '강행군', rival: '맞대결', sum: '요약' };
+  const KLABEL = { war: '클랜전', league: '리그', pick: '예측', upset: '이변', top: '래더', peak: '래더', streak: '연승', grind: '강행군', rival: '맞대결', sum: '요약' };
 
   function band(app) {
     let got = [], hrs = 24;
@@ -13004,6 +13492,12 @@ const ST = (() => {
         if (typeof TT !== 'undefined') { try { TT.refresh(app); } catch (e) { console.error(e); } }
         if (hs === 'war' || hs.startsWith('war--') || hs === 'weekly' || hs.startsWith('weekly--') || hs === 'news' || hs === 'titles' || hs.startsWith('titles--') || hs === 'awards' || /^y\d{4}--/.test(hs)) route({ keep: true });
       });
+      // 승부 예측을 새로 받음(picks.js): 칭호 '족집게'를 다시 셈. 칭호 목록·소식지·프로필이면 다시 그림(리그는 league.js가 스스로)
+      window.addEventListener('thug:picks', () => {
+        if (typeof TT !== 'undefined') { try { TT.refresh(app); } catch (e) { console.error(e); } }
+        const hs = decodeURIComponent(location.hash.slice(1));
+        if (hs === 'news' || hs === 'titles' || hs.startsWith('titles--') || hs.startsWith('p--')) route({ keep: true });
+      });
     }
     app.state.had3 = !!(LIVE && LIVE.has3());
     drawDiag();
@@ -13161,7 +13655,7 @@ const ST = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "03e75d51dc"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "fe3d032880"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
