@@ -281,6 +281,7 @@ select.field option { background: #0a1530; color: var(--tx); }
 .chan-meta > span + span::before { content: "·"; margin-right: 10px; color: var(--dim); }
 .temp-tag { color: var(--sys); }
 .chan .out { flex: none; }
+.chan .me-prof-btn { flex: none; white-space: nowrap; }
 
 .nav-ic { display: inline-flex; line-height: 0; }
 .nav-ic canvas:last-child { display: none; }
@@ -956,12 +957,13 @@ select.field option { background: #0a1530; color: var(--tx); }
   input.field, input.field.sm, select.field, select.field.sm { height: 40px; }
   a.more { display: inline-flex; align-items: center; min-height: 40px; }
   .pnl-h a.more { margin: -6px 0; }
-  /* 머리 줄 두 줄: 로고 | 채널 이름 | 앱 설치 | 운영진 | 나가기 / 그 아래 클랜원 수·기록 시각 (앱 설치는 2026-12-04 install.js) */
-  .chan-in { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; grid-template-areas: "mark name app adm out" "mark meta meta meta meta"; align-items: center; column-gap: 8px; }
+  /* 머리 줄 두 줄: 로고 | 채널 이름 | 내 프로필 | 앱 설치 | 운영진 | 나가기 / 그 아래 클랜원 수·기록 시각 (앱 설치는 2026-12-04 install.js, 내 프로필은 12/9) */
+  .chan-in { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto auto; grid-template-areas: "mark name me app adm out" "mark meta meta meta meta meta"; align-items: center; column-gap: 8px; }
   .chan-id { display: contents; }
   .chan-mark { grid-area: mark; }
   .chan-name { grid-area: name; }
   .chan-meta { grid-area: meta; }
+  .chan .me-prof-btn { grid-area: me; }
   .chan .inst-btn { grid-area: app; }
   .chan .adm-btn { grid-area: adm; }
   .chan .out { grid-area: out; }
@@ -1807,7 +1809,7 @@ span.md-wrap > canvas.md {
 @media (max-width: 699px) {
   .me-txt { min-height: 40px; }
   /* 휴대폰: 머리 줄이 좁아(채널 이름이 잘림) 맨 아래 한 줄로 */
-  .chan-in:has(> .new-btn:not([hidden])) { grid-template-areas: "mark name app adm out" "mark meta meta meta meta" "new new new new new"; }
+  .chan-in:has(> .new-btn:not([hidden])) { grid-template-areas: "mark name me app adm out" "mark meta meta meta meta meta" "new new new new new new"; }
   .chan .new-btn { grid-area: new; margin-top: 8px; }
 }
 /* 확인됨 패널(11/27): 확인 끝 안내, '다른 기기에서도 쓰기' 옆 설명, 맨 아래 작은 '이 기기 본인 확인 취소'
@@ -2085,6 +2087,14 @@ span.md-wrap > canvas.md {
   /* 운영진 단추도 있으면 첫 줄이 좁아 채널 이름이 'Cl…'로 잘림 → 앱 설치는 나가기 단추처럼 그림만 */
   .chan-in:has(> .adm-btn:not([hidden])) > .inst-btn span { display: none; }
   .chan-in:has(> .adm-btn:not([hidden])) > .inst-btn { padding: 0 8px; }
+}
+/* '내 프로필' 단추가 생겨(12/9) 좁은 휴대폰에서는 앱 설치도 그림만(글자를 두면 채널 이름이 'Cl…'로 잘림).
+   운영진까지 함께 있으면 '채널:' 글자도 숨기고 내 프로필·운영진 단추 안쪽 여백을 줄임 */
+@media (max-width: 399px) {
+  .chan-in:has(> .me-prof-btn) > .inst-btn span { display: none; }
+  .chan-in:has(> .me-prof-btn) > .inst-btn { padding: 0 8px; }
+  .chan-in:has(> .adm-btn:not([hidden])):has(> .inst-btn:not([hidden])) .chan-k { display: none; }
+  .chan-in:has(> .adm-btn:not([hidden])):has(> .inst-btn:not([hidden])) > :is(.me-prof-btn, .adm-btn) { padding: 0 6px; }
 }
 
 /* 연말 시상식 'THUG 어워드'(awards.js, 전역 AWD, 2026-12-06). 색·글꼴은 style.css 토큰, 글자 크기는 12px·15px 두 단계와 큰 글자 */
@@ -13424,6 +13434,7 @@ const ST = (() => {
           staleTag(),
           offTag)),
       newTag,
+      ...(meBtn ? [meBtn] : []),
       instTag,
       adminTag,
       h('button', { type: 'button', class: 'btn sm out', 'aria-label': '나가기', onclick: leave }, IC.draw('exit', 1), h('span', null, '나가기'))));
@@ -13473,6 +13484,7 @@ const ST = (() => {
         if (hs === 'me' || hs === 'look' || hs === 'channel') route({ keep: true });
       });
       window.addEventListener('thug:me', drawDiag);
+      window.addEventListener('thug:me', markMeBtn);
       window.addEventListener('thug:club', () => {
         drawDiag();
         // 처음 받은 기록에는 없던 본인 확인 기능이 뒤늦게 켜짐(클랜 기록을 다시 받아 0003 창고로 확인됨): 처음 화면부터 다시 봄
@@ -13539,6 +13551,24 @@ const ST = (() => {
     onclick: (e) => { if (window.THUG_INST) window.THUG_INST.open(e.currentTarget); } }, IC.draw('app', 1, 'on'), h('span', null, '앱 설치'));
   function drawInstTag() { instTag.hidden = !(LIVE && window.THUG_INST && window.THUG_INST.show()); }
   drawInstTag();
+
+  // '내 프로필'(정식판, 12/9 원장님 "본인 프로필로 바로 못 들어가네"): 가는 곳은 누를 때 정함.
+  // 본인 확인된 기기이고 그 이름이 클랜원 목록에 있으면 내 프로필(#p--id), 아니면 본인 확인 화면(#me). 다른 안내 창은 없음
+  function myPid() {
+    if (typeof ME === 'undefined' || !ME.can() || ME.state() !== 'ok') return null;
+    const p = ME.person();
+    return p && DB.byId.get(p.id) ? p.id : null;
+  }
+  const meBtn = LIVE ? h('button', { type: 'button', class: 'btn sm me-prof-btn', onclick: () => {
+    const pid = myPid(), to = pid ? '#p--' + pid : '#me';
+    if (location.hash === to) window.scrollTo({ top: 0 }); else location.hash = to;
+  } }, '내 프로필') : null;
+  // 지금 보는 프로필이 내 것이면 aria-current만(아래 메뉴는 그대로 '서열')
+  function markMeBtn() {
+    if (!meBtn) return;
+    const pid = myPid(), hs = decodeURIComponent(location.hash.slice(1));
+    if (pid && hs === 'p--' + pid) meBtn.setAttribute('aria-current', 'page'); else meBtn.removeAttribute('aria-current');
+  }
 
   // 운영진으로 들어와 있으면 나가기 왼쪽에 '운영진' 단추(정식판)
   // 본인 확인 대기 신청이 있으면 '운영진 · 신청 2'(0003 창고, LIVE.adminData)
@@ -13637,6 +13667,7 @@ const ST = (() => {
     for (const a of document.querySelectorAll('#nav a')) {
       if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     }
+    markMeBtn();
     if (!first && !opt.keep) window.scrollTo({ top: 0 });
     first = false;
     for (const fn of app.mounted.splice(0)) { try { fn(); } catch (e) { console.error(e); } }
@@ -13655,7 +13686,7 @@ const ST = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "fe3d032880"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "37f3dd3650"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
