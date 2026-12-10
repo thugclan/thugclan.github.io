@@ -3890,9 +3890,9 @@ const CL = (() => {
        look.vote = { 클랜전id: { m: [이름소문자 최대 2], t: 이름소문자|null, at: 밀리초 } }
      창고가 열쇠로 이름을 정하므로 남의 이름으로 못 씀. 집계는 표 줄 이름을 사람(부캐를 합친 한 사람)으로 바꿔 사람마다 나중 표 하나만 셈.
      후보 = 그 클랜전 세트에 나온 우리 클랜원(강퇴 뺌). 투표 = 본인 확인된 정식·테스터(강퇴 뺌), 자기 자신은 못 고름.
-     마감 = 클랜전 날부터 7일 뒤 밤 12시(한국 시각). 결과는 마감 뒤 공개, 동점은 공동.
+     마감 = 클랜전 다음 날 밤 12시(한국 시각, 12/10 원장 결정 "마감은 하루"). 결과는 마감 뒤 공개, 동점은 공동.
      마감 뒤 운영진 기기가 집계를 클랜전 기록 data.mvp = { m: [{ n, c }], t: [{ n, c }], v, at }로 굳힘(wars.js). 굳힌 뒤에는 표를 다시 세지 않음 */
-  const VOTE_DAYS = 7;
+  const VOTE_DAYS = 1;
   const voteEnd = (w) => Date.parse(w.on + 'T00:00:00+09:00') + (VOTE_DAYS + 1) * 864e5;
   const voteOpen = (w, now = Date.now()) => !(w.raw && w.raw.mvp) && now < voteEnd(w);
   const candidates = (w) => {
@@ -14179,7 +14179,7 @@ const ST = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "d533473877"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "0c6155925c"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
