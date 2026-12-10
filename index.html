@@ -868,6 +868,28 @@ select.field option { background: #0a1530; color: var(--tx); }
 .ctag.c-wait { --cc: #a9b6cc; }
 .ctag.c-adm { --cc: #ffc46b; } /* 0004: 운영진 표시(클랜 마스터가 지정) */
 .ctag.c-out { --cc: var(--loss); } /* 0006: 강퇴(프로필·운영진 화면에만 보임) */
+.ctag.c-ally { --cc: #ffc46b; } /* 12/10: 동맹 클랜(club.js 'ally-' 줄) */
+.ctag.c-coop { --cc: #9fe6b0; } /* 12/10: 협동 클랜 */
+/* 12/10 클랜전 MVP·팀플레이어 투표(wars.js votePanel) */
+.mv > .note { margin: 0 0 8px; }
+.mv .lbl { margin: 10px 0 6px; }
+.mv-g .mv-c { display: inline-flex; align-items: center; gap: 6px; }
+.mv-g .mv-c[disabled] { opacity: 0.45; cursor: not-allowed; }
+.mv-msg:empty { display: none; }
+.mv-r { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.mv-l { min-width: 84px; color: var(--sub); font: var(--f-sb); }
+.mv-w { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.mv-all { margin: 4px 0 0; overflow-wrap: anywhere; }
+.cw-row.has-mv { grid-template-areas: "d o s r" "d m m m" "d v v v"; }
+.cw-v { grid-area: v; font: var(--f-s); min-width: 0; overflow-wrap: anywhere; }
+.mv-go[disabled] { opacity: 0.5; cursor: not-allowed; }
+.cw-aw { margin: 4px 0 0; }
+.cw-ally { list-style: none; margin: 0; padding: 0; }
+.cw-ally li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.cw-ally li .ctag { margin-left: 0; }
+.cw-ally-n { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; color: var(--name); }
+.cw-ally-f { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.cw-ally-f input { flex: 1 1 160px; min-width: 0; }
 .prof-guest { margin: 0 0 14px; color: var(--sub); }
 .chan .adm-btn { flex: none; }
 
@@ -3586,7 +3608,7 @@ const DB = (() => {
     return typeof x.id === 'string' ? byId.get(x.id) || null : null;
   };
   // 캐릭터 지정 줄('chr-', chars.js)은 같은 club_titles에 있지만 칭호가 아니라 뺌(k가 없어 옛 화면도 건너뜀)
-  const overRows = (ov) => (Array.isArray(ov) ? ov : ov && typeof ov === 'object' ? Object.entries(ov).map(([id, v]) => ({ id, ...v })) : []).filter((r) => r && typeof r.id === 'string' && r.id && !r.id.startsWith('chr-') && !r.id.startsWith('aw-') && !r.id.startsWith('sb-') && !r.id.startsWith('out-'));
+  const overRows = (ov) => (Array.isArray(ov) ? ov : ov && typeof ov === 'object' ? Object.entries(ov).map(([id, v]) => ({ id, ...v })) : []).filter((r) => r && typeof r.id === 'string' && r.id && !r.id.startsWith('chr-') && !r.id.startsWith('aw-') && !r.id.startsWith('sb-') && !r.id.startsWith('out-') && !r.id.startsWith('ally-'));
   // 확정된 시상식 줄('aw-연도', awards.js). 칭호 고침 줄과 같은 club_titles에 있지만 k가 없어 고침으로 읽지 않음
   const awardRows = (ov) => (Array.isArray(ov) ? ov : ov && typeof ov === 'object' ? Object.entries(ov).map(([id, v]) => ({ id, ...v })) : [])
     .filter((r) => r && typeof r.id === 'string' && r.id.startsWith('aw-') && Number.isInteger(r.aw) && r.fin && Array.isArray(r.fin.cats));
@@ -3847,8 +3869,106 @@ const CL = (() => {
     return [p.name, ...(p.aliases || [])].some((a) => LIVE.roleOf(a) === 'admin');
   }
 
+  /* ---------- 동맹·협동 클랜(2026-12-10, SQL 새로 없음) ----------
+     운영진 함수 thug_title_put(0003)으로 club_titles에 줄 하나. id = 'ally-' + 클랜 이름(소문자·띄어쓰기 뺌) 해시 16자리,
+     data = { ally: 'ally'|'coop', name: 적은 이름, at: ISO 시각, by: 운영진 이름|null }. 풀면 줄을 지움(null).
+     k 칸이 없어 칭호가 아니고 model.js·titleadmin.js도 'ally-'를 뺌. 전적·서열·승패 계산은 바꾸지 않음(표시만) */
+  const ALLY = 'ally-';
+  const ALLY_NAME = { ally: '동맹', coop: '협동' };
+  const titleRows = () => (LIVE && LIVE.club && Array.isArray(LIVE.club.titles) ? LIVE.club.titles : []);
+  const clanKey = (s) => String(s || '').toLowerCase().replace(/\s+/g, '');
+  const allyId = (name) => ALLY + hash(clanKey(name));
+  const allyRows = () => titleRows()
+    .filter((r) => r && typeof r.id === 'string' && r.id.startsWith(ALLY) && ALLY_NAME[r.ally] && typeof r.name === 'string' && clanKey(r.name))
+    .map((r) => ({ id: r.id, ally: r.ally, name: r.name.trim(), at: r.at || null, by: r.by || null }))
+    .sort((a, b) => (a.ally === b.ally ? a.name.localeCompare(b.name, 'ko', { sensitivity: 'base' }) : a.ally === 'ally' ? -1 : 1));
+  // 그 클랜 이름의 종류('ally'|'coop', 없으면 null). 대소문자·띄어쓰기는 묶음(상대 클랜별 표와 같음)
+  const allyOf = (opp) => { const k = clanKey(opp); if (!k) return null; const r = allyRows().find((x) => clanKey(x.name) === k); return r ? r.ally : null; };
+
+  /* ---------- 클랜전 MVP·팀플레이어 투표(2026-12-10, SQL 새로 없음) ----------
+     표는 확인된 본인의 꾸미기 줄(club_looks, thug_look_put 0003)의 look.vote 칸:
+       look.vote = { 클랜전id: { m: [이름소문자 최대 2], t: 이름소문자|null, at: 밀리초 } }
+     창고가 열쇠로 이름을 정하므로 남의 이름으로 못 씀. 집계는 표 줄 이름을 사람(부캐를 합친 한 사람)으로 바꿔 사람마다 나중 표 하나만 셈.
+     후보 = 그 클랜전 세트에 나온 우리 클랜원(강퇴 뺌). 투표 = 본인 확인된 정식·테스터(강퇴 뺌), 자기 자신은 못 고름.
+     마감 = 클랜전 날부터 7일 뒤 밤 12시(한국 시각). 결과는 마감 뒤 공개, 동점은 공동.
+     마감 뒤 운영진 기기가 집계를 클랜전 기록 data.mvp = { m: [{ n, c }], t: [{ n, c }], v, at }로 굳힘(wars.js). 굳힌 뒤에는 표를 다시 세지 않음 */
+  const VOTE_DAYS = 7;
+  const voteEnd = (w) => Date.parse(w.on + 'T00:00:00+09:00') + (VOTE_DAYS + 1) * 864e5;
+  const voteOpen = (w, now = Date.now()) => !(w.raw && w.raw.mvp) && now < voteEnd(w);
+  const candidates = (w) => {
+    const seen = new Set(), out = [];
+    for (const s of w.sets) { const p = s.p; if (!p || p.out || seen.has(p.id)) continue; seen.add(p.id); out.push(p); }
+    return out;
+  };
+  // 투표할 수 있는 사람인가(본인 확인은 따로: ME.state() === 'ok')
+  const canVoteAs = (p) => !!p && !p.out && p.ranked !== false;
+  const looksAll = () => (LIVE && LIVE.club && LIVE.club.looks && typeof LIVE.club.looks === 'object' ? LIVE.club.looks : {});
+  const voteOfRow = (row, wid) => { const v = row && row.look && typeof row.look === 'object' && row.look.vote && typeof row.look.vote === 'object' ? row.look.vote[wid] : null; return v && typeof v === 'object' ? v : null; };
+  // 사람 id → { m: [후보 id], t: 후보 id|null, at, voter }
+  function ballots(w) {
+    const cand = new Set(candidates(w).map((p) => p.id));
+    const pid = (n) => { const p = typeof n === 'string' ? personByName(n) : null; return p && cand.has(p.id) ? p.id : null; };
+    const end = voteEnd(w);
+    const by = new Map();
+    for (const [n, row] of Object.entries(looksAll())) {
+      const v = voteOfRow(row, w.id);
+      if (!v) continue;
+      const voter = personByName(n);
+      if (!canVoteAs(voter) || isOutName(n)) continue;
+      const at = Number.isFinite(+v.at) ? +v.at : 0;
+      if (at > end) continue; // 마감 뒤 시각의 표는 버림
+      const m = [];
+      for (const x of Array.isArray(v.m) ? v.m : []) {
+        const id = pid(x);
+        if (id && id !== voter.id && !m.includes(id)) m.push(id);
+        if (m.length === 2) break; // MVP는 2명까지
+      }
+      let t = pid(v.t);
+      if (t === voter.id) t = null;
+      if (!m.length && !t) continue;
+      const old = by.get(voter.id);
+      if (!old || at >= old.at) by.set(voter.id, { m, t, at, voter });
+    }
+    return by;
+  }
+  const entry = (p, name, c) => ({ p: p || null, name: p ? p.name : String(name || '?'), c });
+  // { m: [{ p, name, c }], t: [...], v: 투표한 사람 수, frozen } — 표 많은 차례
+  function voteTally(w) {
+    const fz = w.raw && w.raw.mvp && typeof w.raw.mvp === 'object' ? w.raw.mvp : null;
+    const order = (a, b) => b.c - a.c || a.name.localeCompare(b.name, 'en', { sensitivity: 'base' });
+    if (fz) {
+      const list = (x) => (Array.isArray(x) ? x : []).filter((e) => e && typeof e.n === 'string' && +e.c > 0).map((e) => entry(personByName(e.n), e.n, Math.floor(+e.c))).sort(order);
+      return { m: list(fz.m), t: list(fz.t), v: Math.max(0, Math.floor(+fz.v || 0)), frozen: true };
+    }
+    const b = ballots(w);
+    const count = (pick) => {
+      const c = new Map();
+      for (const x of b.values()) for (const id of pick(x)) c.set(id, (c.get(id) || 0) + 1);
+      return [...c].map(([id, n]) => entry(DB.byId.get(id), id, n)).sort(order);
+    };
+    return { m: count((x) => x.m), t: count((x) => (x.t ? [x.t] : [])), v: b.size, frozen: false };
+  }
+  const winners = (list) => (list.length ? list.filter((e) => e.c === list[0].c) : []);
+  // 마감된 클랜전의 수상자 { m: [...], t: [...] }(투표 중이면 null)
+  const voteResult = (w) => { if (voteOpen(w)) return null; const t = voteTally(w); return { m: winners(t.m), t: winners(t.t), v: t.v }; };
+  // 프로필: 그 사람이 받은 MVP·팀플레이어 횟수(마감된 클랜전, 공동 포함)
+  function awardsOf(p) {
+    const o = { m: 0, t: 0 };
+    for (const w of wars()) {
+      const r = voteResult(w);
+      if (!r) continue;
+      if (r.m.some((e) => e.p && e.p.id === p.id)) o.m++;
+      if (r.t.some((e) => e.p && e.p.id === p.id)) o.t++;
+    }
+    return o;
+  }
+
   window.addEventListener('thug:club', () => { wCache = null; wSrc = null; });
-  return { CLS, SHORT, club, wars, byWar, totals, byOpp, byPlayer, ofPerson, members, member, personByName, normWar, isAdmin, isOutName, outRow, outRows, outId };
+  const api = { CLS, SHORT, club, wars, byWar, totals, byOpp, byPlayer, ofPerson, members, member, personByName, normWar, isAdmin, isOutName, outRow, outRows, outId,
+    ALLY_NAME, allyId, allyRows, allyOf, clanKey,
+    VOTE_DAYS, voteEnd, voteOpen, candidates, canVoteAs, ballots, voteTally, voteResult, winners, awardsOf };
+  try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.THUG_CL = api; } catch (e) { /* 시험용(이 PC)만 */ }
+  return api;
 })();
 
 /* THUG 클랜 — 본인 확인(5단계, 2026-11-25). 클랜 마스터 결정: 신청하고 승인받기.
@@ -4204,12 +4324,32 @@ const ME = (() => {
         h('li', null, '다음 기록 갱신(30분 안)에 반영')));
     return [head('쉴드배터리', h('span', { class: 'pnl-sub' }, saved ? '넣음' : '안 넣음')), h('div', { class: 'pnl-b' }, ...kids)];
   }
+  // 쉴드배터리 연결 안내(12/10 원장님 "쉴드배터리 연동 알림도 추가"): 채널 위 줄·내 프로필의 [연결하기]가 #me의 쉴드배터리 칸으로 바로 보냄
+  let sbJump = false;
+  const goSb = () => { sbJump = true; };
+  // 본인 확인된 기기이고 설정을 받았는데 쉴드배터리 이름이 없음(강퇴된 이름 뺌). 설정을 아직 못 받았으면 false
+  const sbMissing = () => {
+    if (!can() || state() !== 'ok' || typeof SB === 'undefined') return false;
+    const w = who(), p = person();
+    if (!p || p.out || CL.isOutName(w.name) || w.prefs == null) return false;
+    return !(typeof w.prefs.sb === 'string' && w.prefs.sb);
+  };
   function sbPanel(app) {
     const box = h('section', { class: 'pnl me-sb-pnl', 'aria-label': '쉴드배터리' });
     const draw = () => {
       const show = !!LIVE && can() && state() === 'ok' && typeof SB !== 'undefined';
       box.hidden = !show;
       box.replaceChildren(...(show ? sbInner(app) : []));
+      // [연결하기]로 왔으면 칸을 화면에 올리고 이름 칸에 커서(설정을 받은 뒤 한 번)
+      if (show && sbJump && who().prefs != null) {
+        sbJump = false;
+        setTimeout(() => {
+          if (!box.isConnected) return;
+          box.scrollIntoView({ block: 'start' });
+          const i = box.querySelector('input');
+          if (i && !i.disabled) { try { i.focus({ preventScroll: true }); } catch (e) { i.focus(); } }
+        }, 60);
+      }
     };
     if (LIVE) {
       const on = () => { if (box.isConnected) draw(); };
@@ -4243,6 +4383,12 @@ const ME = (() => {
             h('a', { class: 'btn sm' + (n ? '' : ' hot'), href: '#admin', onclick: () => { if (typeof AD !== 'undefined') { AD.sec = 'adm'; AD.jump = true; } } }, '운영진 지정'),
             h('button', { type: 'button', class: 'btn sm', onclick: () => { store.set('thug.adminsLater', true); draw(); } }, '나중에')));
         }
+        // 쉴드배터리 이름을 안 넣은 확인된 본인: '쉴드배터리 연결'([나중에]는 이 기기에서 숨김. 이름을 넣으면 사라짐)
+        if (sbMissing() && !store.get('thug.sbLater', false)) {
+          rows.push(line('쉴드배터리 연결', '넣으면 프로필에 래더 기록이 보임',
+            h('a', { class: 'btn sm' + (n ? '' : ' hot'), href: '#me', onclick: goSb }, '연결하기'),
+            h('button', { type: 'button', class: 'btn sm', onclick: () => { store.set('thug.sbLater', true); draw(); } }, '나중에')));
+        }
         if (st === 'pending') {
           const p = w.name ? CL.personByName(w.name) : null;
           rows.push(line(`승인 대기 · 번호 ${w.code || '----'}`, admin ? '운영진 기기는 바로 확인 가능' : '카톡방에 번호를 올리면 운영진이 승인',
@@ -4258,7 +4404,7 @@ const ME = (() => {
     };
     if (LIVE) {
       const on = () => { if (box.isConnected) draw(); };
-      const EV = ['thug:me', 'thug:net', 'thug:admin', 'thug:admindata', 'thug:club'];
+      const EV = ['thug:me', 'thug:net', 'thug:admin', 'thug:admindata', 'thug:club', 'thug:alts']; // thug:alts = 설정(쉴드배터리 이름)이 바뀜
       for (const e of EV) window.addEventListener(e, on);
       app.onLeave(() => { for (const e of EV) window.removeEventListener(e, on); });
     }
@@ -4308,7 +4454,7 @@ const ME = (() => {
       h('a', { class: 'btn sm', href: '#me' }, '본인 확인'));
   }
 
-  return { can, state, nameLc, person, panel, view, bar, gateLine, shown, picker, linkBox, shareLink, copy, TAG, ROLE, roleTag };
+  return { can, state, nameLc, person, panel, view, bar, gateLine, shown, picker, linkBox, shareLink, copy, TAG, ROLE, roleTag, sbMissing, goSb };
 })();
 
 /* THUG 클랜 — 메뉴와 패널에 쓰는 12x12 도트 아이콘(이 사이트에서 새로 그림) */
@@ -5691,8 +5837,11 @@ const V = (() => {
 
     // 클랜전(정식판, 넣은 기록이 있을 때만)
     const cwMe = LIVE && typeof CL !== 'undefined' ? CL.ofPerson(p) : null;
+    // 클랜전 MVP·팀플레이어(12/10, club.js 투표): 마감된 클랜전에서 받은 횟수(공동 포함)
+    const cwAw = cwMe && CL.awardsOf ? CL.awardsOf(p) : null;
     const cwPanel = cwMe ? pnl('클랜전', { right: h('span', { class: 'pnl-sub' }, `${cwMe.wars}번 출전`) },
       h('p', { class: 'cw-big' }, h('span', { class: 'w' }, `${cwMe.w}승`), ' ', h('span', { class: 'l' }, `${cwMe.l}패`), h('span', { class: 'c-dim' }, ` · 세트 승률 ${fmt.pct(cwMe.rate)}`)),
+      cwAw && (cwAw.m || cwAw.t) ? h('p', { class: 'cw-aw' }, cwAw.m ? h('b', { class: 'gold' }, `클랜전 MVP ${cwAw.m}회`) : null, cwAw.m && cwAw.t ? ' · ' : null, cwAw.t ? h('b', { class: 'gold' }, `팀플레이어 ${cwAw.t}회`) : null) : null,
       h('ul', { class: 'cw-list' }, CL.wars().filter((w) => w.sets.some((s) => s.p && s.p.id === p.id)).slice(0, 5).map((w) => {
         const mine = w.sets.filter((s) => s.p && s.p.id === p.id);
         const mw = mine.filter((s) => s.win).length;
@@ -5715,7 +5864,10 @@ const V = (() => {
         typeof ST !== 'undefined' ? (() => { try { return ST.flow(app, p, pnl); } catch (e) { console.error(e); return null; } })() : null,
         recentWin,
         // 쉴드배터리(sb.js, 2026-12-09 대규모 업데이트 H): 본인이 이름을 넣은 사람만. 지금 기록과 섞지 않는 칸 하나
-        typeof SB !== 'undefined' ? (() => { try { return SB.panel(app, p, pnl); } catch (e) { console.error(e); return null; } })() : null));
+        typeof SB !== 'undefined' ? (() => { try { return SB.panel(app, p, pnl); } catch (e) { console.error(e); return null; } })() : null,
+        // 쉴드배터리 이름을 안 넣은 본인에게만 작은 [쉴드배터리 연결](채널 위 줄을 [나중에]로 숨긴 뒤에도 갈 길, 12/10)
+        typeof ME !== 'undefined' && ME.sbMissing && ME.sbMissing() && ME.person() && ME.person().id === p.id
+          ? h('p', { class: 'note pf-sb-go' }, h('a', { class: 'btn sm', href: '#me', onclick: ME.goSb }, '쉴드배터리 연결'), ' 넣으면 래더 기록이 이 프로필에 보임') : null));
   }
 
   // ================= 맞대결 =================
@@ -6242,7 +6394,9 @@ const AD = (() => {
         if (!ask(`${ME.shown(g.name)}의 본인 확인을 모든 기기에서 끊을까요?`)) return;
         act(cut, 'thug_key_off_name', { p_name: g.name }, (r) => app.toast(`끊었습니다 · ${ME.shown(g.name)}${r && r.n ? ` (기기 ${r.n}개)` : ''}`), okSt);
       });
-      const hasLook = !!looks[g.name];
+      // 클랜전 표('vote' 칸)만 있는 줄은 꾸미기 없음(12/10). 지우면 그 사람의 아직 안 굳힌 표도 지워짐
+      const lr = looks[g.name];
+      const hasLook = !!lr && !(lr.look && typeof lr.look === 'object' && Object.keys(lr.look).every((k) => k === 'vote') && !(lr.lines && Object.values(lr.lines).some(Boolean)));
       const clr = h('button', { type: 'button', class: 'btn sm', disabled: !hasLook, title: hasLook ? null : '올린 꾸미기 없음' }, '꾸미기·대사 지우기');
       clr.addEventListener('click', async () => {
         if (!ask(`${ME.shown(g.name)}이(가) 올린 꾸미기와 대사를 지울까요? 모두에게 처음 모습으로 보입니다.`)) return;
@@ -6856,6 +7010,177 @@ const WR = (() => {
             : '저장하지 못했습니다.');
   const v3 = () => !!(LIVE && typeof LIVE.has3 === 'function' && LIVE.has3());
 
+  // ---------- 동맹·협동 표시(12/10, club.js 'ally-' 줄) ----------
+  const allyTag = (opp) => { const a = CL.allyOf(opp); return a ? h('span', { class: 'ctag c-' + a }, CL.ALLY_NAME[a]) : null; };
+  const oppName = (opp, cls) => h('span', { class: cls || null }, opp, allyTag(opp));
+
+  // ---------- 클랜전 MVP·팀플레이어 투표(12/10, club.js) ----------
+  const endText = (w) => { const d = new Date(CL.voteEnd(w) - 1 + 9 * 3600e3); return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 밤 12시`; };
+  const names = (list, short) => list.map((e) => (short && e.p ? e.p.short : e.name)).join(' · ');
+  // 마감된 클랜전의 수상 한 줄(목록 줄은 짧은 이름). 없으면 null
+  const mvpLine = (w, short) => {
+    const r = CL.voteResult(w);
+    if (!r || !r.v || (!r.m.length && !r.t.length)) return null;
+    return [r.m.length ? `MVP ${names(r.m, short)}` : null, r.t.length ? `팀플레이어 ${names(r.t, short)}` : null].filter(Boolean).join(' / ');
+  };
+  // 내 표 저장: 내 꾸미기 줄(look·lines는 그대로)의 look.vote에 이 클랜전 표를 넣어 thug_look_put으로 통째로 보냄.
+  // 지운 클랜전·굳힌 클랜전·마감 30일 지난 표는 이때 뺌(창고 look 2000자 한도)
+  async function castVote(w, mIds, tId) {
+    const n = ME.nameLc();
+    if (!n) return { ok: false, reason: 'key' };
+    const looks = LIVE.club.looks || {};
+    const row = looks[n] || null;
+    const isO = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+    const look0 = row && isO(row.look) ? row.look : null;
+    const vote0 = look0 && isO(look0.vote) ? look0.vote : {};
+    const keep = {};
+    for (const [id, v] of Object.entries(vote0)) {
+      const x = CL.byWar(id);
+      if (x && id !== w.id && !(x.raw && x.raw.mvp) && Date.now() < CL.voteEnd(x) + 30 * 864e5) keep[id] = v;
+    }
+    const lc = (id) => { const p = DB.byId.get(id); return p ? p.name.toLowerCase() : null; };
+    keep[w.id] = { m: mIds.map(lc).filter(Boolean), t: tId ? lc(tId) : null, at: Date.now() };
+    const look = { ...(look0 || {}), vote: keep };
+    const lines = row && isO(row.lines) ? row.lines : null;
+    const r = await LIVE.meCall('thug_look_put', { p_look: look, p_lines: lines });
+    if (r && r.ok) {
+      LIVE.club = { ...LIVE.club, looks: { ...looks, [n]: { look, lines } } };
+      store.set('thug.club', LIVE.club);
+      window.dispatchEvent(new Event('thug:club'));
+      LIVE.refreshClub();
+    }
+    return r;
+  }
+  const voteFail = (r) => (!r ? '연결이 안 됩니다. 잠시 뒤 다시 해 주세요.'
+    : r.reason === 'key' ? '본인 확인이 끊겼습니다. 내 정보에서 다시 확인해 주세요.'
+      : r.reason === 'size' ? '저장 칸이 가득 찼습니다. 운영진에게 알려 주세요.'
+        : r.reason === 'pass' ? '입장 기간이 끝났습니다. 다시 들어와 주세요.' : '투표하지 못했습니다.');
+
+  // 한 경기 화면의 투표 칸. 후보가 없으면(점수만 넣은 클랜전) null
+  function votePanel(app, w) {
+    const cand = CL.candidates(w);
+    const open = CL.voteOpen(w);
+    if (!cand.length && open) return null;
+    const box = h('div', { class: 'mv' });
+    const chipP = (p, on, dis, onclick, mark) => h('button', { type: 'button', class: 'chip mv-c', 'aria-pressed': String(!!on), disabled: dis || null, onclick },
+      app.icon(p, 16), h('span', null, p.name), mark ? h('span', { class: 'chip-n' }, mark) : null);
+    const resRow = (label, list) => h('div', { class: 'mv-r' }, h('span', { class: 'mv-l' }, label),
+      list.length ? h('span', { class: 'mv-w' }, list.map((e) => (e.p ? h('a', { class: 'plink cw-p', href: '#p--' + e.p.id }, app.icon(e.p, 16), h('b', { class: 'gold' }, e.name)) : h('b', { class: 'gold' }, e.name))),
+        h('span', { class: 'c-dim' }, `${list[0].c}표${list.length > 1 ? ' · 공동' : ''}`)) : h('span', { class: 'c-dim' }, '표 없음'));
+    const counts = (label, list) => (list.length ? h('p', { class: 'note mv-all' }, `${label} 표: `, list.map((e) => `${e.name} ${e.c}`).join(' · ')) : null);
+    function drawClosed() {
+      const t = CL.voteTally(w);
+      if (!t.v) { box.replaceChildren(h('p', { class: 'empty' }, '투표 없음')); return; }
+      box.replaceChildren(...[resRow('MVP', CL.winners(t.m)), resRow('팀플레이어', CL.winners(t.t)),
+        h('p', { class: 'note' }, `${t.v}명 투표`), counts('MVP', t.m), counts('팀플레이어', t.t)].filter(Boolean));
+    }
+    function drawOpen() {
+      const b = CL.ballots(w);
+      const head = h('p', { class: 'note' }, `${b.size}명 투표함 · 결과는 마감 뒤 공개`);
+      const st = typeof ME !== 'undefined' ? ME.state() : 'none';
+      const me = st === 'ok' ? ME.person() : null;
+      let why = null;
+      if (!v3()) why = '지금 저장소에서는 투표할 수 없습니다.';
+      else if (st !== 'ok') why = h('span', null, '본인 확인을 마친 클랜원만 투표합니다. ', h('a', { class: 'plink', href: '#me' }, '본인 확인하기'));
+      else if (!me || me.out || CL.isOutName(ME.nameLc())) why = '강퇴된 아이디라 투표할 수 없습니다.';
+      else if (!CL.canVoteAs(me)) why = '정식·테스터 클랜원만 투표합니다.';
+      if (why) { box.replaceChildren(head, h('p', { class: 'note mv-why' }, why)); return; }
+      const mine = b.get(me.id);
+      const sel = { m: mine ? mine.m.slice() : [], t: mine ? mine.t : null };
+      const msg = h('p', { class: 'note mv-msg', role: 'status' });
+      const mBox = h('div', { class: 'chips tight mv-g', role: 'group', 'aria-label': 'MVP 고르기(2명까지)' });
+      const tBox = h('div', { class: 'chips tight mv-g', role: 'group', 'aria-label': '팀플레이어 고르기(1명)' });
+      const go = h('button', { type: 'button', class: 'btn hot sm mv-go' }, mine ? '표 바꾸기' : '투표하기');
+      const draw = () => {
+        mBox.replaceChildren(...cand.map((p) => chipP(p, sel.m.includes(p.id), p.id === me.id, () => {
+          if (sel.m.includes(p.id)) sel.m = sel.m.filter((x) => x !== p.id);
+          else if (sel.m.length >= 2) { msg.textContent = 'MVP는 2명까지 고릅니다. 한 명을 먼저 빼 주세요.'; return; }
+          else sel.m.push(p.id);
+          msg.textContent = ''; draw();
+        }, p.id === me.id ? '나' : null)));
+        tBox.replaceChildren(...cand.map((p) => chipP(p, sel.t === p.id, p.id === me.id, () => { sel.t = sel.t === p.id ? null : p.id; msg.textContent = ''; draw(); }, p.id === me.id ? '나' : null)));
+        go.disabled = !sel.m.length && !sel.t;
+      };
+      go.addEventListener('click', async () => {
+        if (!sel.m.length && !sel.t) return;
+        go.disabled = true; msg.textContent = '저장하는 중';
+        const r = await castVote(w, sel.m, sel.t);
+        if (r && r.ok) { app.toast(mine ? '표를 바꿨습니다.' : '투표했습니다.'); drawOpen(); return; }
+        msg.textContent = voteFail(r); go.disabled = false;
+      });
+      draw();
+      const myLine = mine ? h('p', { class: 'note mv-mine' }, '내 표: ', [mine.m.length ? `MVP ${mine.m.map((id) => (DB.byId.get(id) || {}).name).join(' · ')}` : null,
+        mine.t ? `팀플레이어 ${(DB.byId.get(mine.t) || {}).name}` : null].filter(Boolean).join(' / ')) : null;
+      box.replaceChildren(...[head, myLine,
+        h('p', { class: 'lbl' }, 'MVP ', h('span', { class: 'c-dim' }, '2명까지')), mBox,
+        h('p', { class: 'lbl' }, '팀플레이어 ', h('span', { class: 'c-dim' }, '1명')), tBox,
+        h('div', { class: 'btns' }, go), msg].filter(Boolean));
+    }
+    if (open) drawOpen(); else drawClosed();
+    // 본인 확인 상태가 바뀌면(처음 열 때 확인이 늦게 끝남·끊김) 투표 칸을 다시 그림
+    if (open) {
+      const on = () => { if (box.isConnected) drawOpen(); };
+      window.addEventListener('thug:me', on);
+      app.onLeave(() => window.removeEventListener('thug:me', on));
+    }
+    return pnl('MVP · 팀플레이어', { cls: 'mv-pnl', right: h('span', { class: 'pnl-sub' }, open ? `${endText(w)}까지` : '투표 끝') }, box);
+  }
+
+  // 마감된 클랜전의 집계를 클랜전 기록(data.mvp)에 굳힘. 운영진 기기가 기록실·한 경기 화면을 열 때. 표가 1개 이상인 것만
+  const fzTried = new Set();
+  async function freezeDue() {
+    if (!canEdit() || !v3()) return;
+    let n = 0;
+    for (const w of CL.wars()) {
+      if (fzTried.has(w.id) || (w.raw && w.raw.mvp) || CL.voteOpen(w) || !CL.candidates(w).length) continue;
+      const b = CL.ballots(w);
+      if (!b.size) continue;
+      fzTried.add(w.id);
+      const t = CL.voteTally(w);
+      const pack = (list) => list.map((e) => ({ n: e.name.toLowerCase(), c: e.c }));
+      const data = { ...w.raw, mvp: { m: pack(t.m), t: pack(t.t), v: t.v, at: new Date().toISOString() } };
+      const r = await LIVE.adminCall('thug_war_save', { p_id: w.id, p_on: w.on, p_data: data, p_ver: w.ver });
+      if (r && r.ok) n++;
+    }
+    if (n) await LIVE.refreshClub();
+  }
+
+  // 기록실 '동맹·협동 클랜' 칸: 모두에게 목록, 운영진에게 넣기·[풀기]
+  function allyPanel(app) {
+    const rows = CL.allyRows();
+    const edit = canEdit() && v3();
+    if (!rows.length && !edit) return null;
+    const msg = h('p', { class: 'note', role: 'status' });
+    const put = async (btn, name, ally) => {
+      btn.disabled = true; msg.textContent = '저장하는 중';
+      const data = ally ? { ally, name, at: new Date().toISOString(), by: (LIVE.adminData && LIVE.adminData.me) || null } : null;
+      const r = await LIVE.adminCall('thug_title_put', { p_id: CL.allyId(name), p_data: data });
+      if (r && r.ok) { await LIVE.refreshClub(); app.toast(ally ? `${name} · ${CL.ALLY_NAME[ally]} 클랜으로 정했습니다.` : `${name} · 동맹·협동을 풀었습니다.`); return; }
+      btn.disabled = false;
+      msg.textContent = !r ? '연결이 안 됩니다.' : r.reason === 'full' ? '저장 칸이 가득 찼습니다(칭호·캐릭터·강퇴와 합쳐 300줄).' : r.reason === 'admin' ? '운영진 기간이 끝났습니다.' : '저장하지 못했습니다.';
+    };
+    const list = h('ul', { class: 'cw-ally' }, rows.length ? rows.map((r) => {
+      const un = edit ? h('button', { type: 'button', class: 'btn sm out' }, '풀기') : null;
+      if (un) un.addEventListener('click', () => { if (window.confirm(`${r.name}의 ${CL.ALLY_NAME[r.ally]} 표시를 풀까요?`)) put(un, r.name, null); });
+      return h('li', null, h('span', { class: 'ctag c-' + r.ally }, CL.ALLY_NAME[r.ally]), h('span', { class: 'cw-ally-n' }, r.name), un);
+    }) : [h('li', { class: 'empty' }, '정한 클랜 없음')]);
+    let form = null;
+    if (edit) {
+      const opps = [...new Set(CL.wars().map((w) => w.opp))];
+      const nameIn = h('input', { class: 'field sm', type: 'text', maxlength: '40', list: 'cw-ally-opps', placeholder: '클랜 이름', 'aria-label': '동맹·협동으로 정할 클랜 이름', autocomplete: 'off' });
+      const kind = h('select', { class: 'field sm', 'aria-label': '종류' }, h('option', { value: 'ally' }, '동맹'), h('option', { value: 'coop' }, '협동'));
+      const add = h('button', { type: 'button', class: 'btn sm hot' }, '정하기');
+      add.addEventListener('click', () => {
+        const nm = nameIn.value.trim();
+        if (!CL.clanKey(nm)) { msg.textContent = '클랜 이름을 넣어 주세요.'; nameIn.focus(); return; }
+        put(add, nm, kind.value);
+      });
+      form = h('div', { class: 'cw-ally-f' }, h('datalist', { id: 'cw-ally-opps' }, opps.map((o) => h('option', { value: o }))), nameIn, kind, add);
+    }
+    return pnl('동맹·협동 클랜', { cls: 'cw-ally-pnl', right: edit ? h('span', { class: 'pnl-sub' }, '운영진만 정함') : null },
+      list, form, edit ? h('p', { class: 'note' }, '상대 클랜 이름 옆에 표시만 붙음 · 전적과 승패 계산은 그대로') : null, msg);
+  }
+
   // 저장한 뒤 화면이 바로 새 기록을 쓰게: 창고에서 다시 받고, 안 되면 이 기기 사본만 고침
   async function afterWrite(id, row) {
     if (await LIVE.refreshClub()) return;
@@ -6931,6 +7256,7 @@ const WR = (() => {
       return h('div', { class: 'page cw' }, ...out);
     }
     const wars = CL.wars();
+    freezeDue().catch((e) => console.error(e));
     out.push(h('div', { class: 'cw-bar' },
       canEdit() ? h('a', { class: 'btn hot', href: '#war-edit' }, '클랜전 넣기')
         : h('p', { class: 'note' }, '클랜전은 운영진이 넣습니다. ', h('a', { class: 'plink', href: '#admin' }, '운영진 화면'))));
@@ -6939,6 +7265,7 @@ const WR = (() => {
       const cw = DB.S.clanWar;
       out.push(pnl('기록', {}, h('p', { class: 'empty' }, '클랜전 기록 없음'),
         cw && cw.w + cw.l ? h('p', { class: 'note' }, `따로 적어 둔 이전 전적 ${cw.w}승 ${cw.l}패 (첫 클랜전을 넣으면 채널의 클랜 정보도 기록실 전적으로 바뀜)`) : null));
+      out.push(allyPanel(app));
       out.push(goneBox(app));
       return h('div', { class: 'page cw' }, ...out);
     }
@@ -6955,7 +7282,7 @@ const WR = (() => {
       h('div', { class: 'scroll-x' }, h('table', { class: 'tbl cw-tbl' },
         h('thead', null, h('tr', null, h('th', null, '상대 클랜'), h('th', null, '전적'), h('th', null, '세트'), h('th', null, '마지막'))),
         h('tbody', null, opp.map((o) => h('tr', null,
-          h('td', null, o.opp),
+          h('td', null, oppName(o.opp)),
           h('td', null, wN(o.w), ' ', lN(o.l), o.d ? h('span', { class: 'c-dim' }, ` ${o.d}무`) : null),
           h('td', null, `${o.sw}:${o.sl}`),
           h('td', { class: 'c-dim' }, fmt.date(o.last))))))));
@@ -6971,12 +7298,14 @@ const WR = (() => {
     out.push(h('div', { class: 'grid2' }, oppTbl, plTbl));
 
     out.push(pnl(h('span', null, '클랜전 ', h('span', { class: 'cnt' }, `(${wars.length})`)), { flush: true, label: '클랜전 목록' },
-      h('ul', { class: 'cw-list2' }, wars.map((w) => h('li', null, h('a', { class: 'cw-row', href: '#war--' + w.id },
+      h('ul', { class: 'cw-list2' }, wars.map((w) => { const mv = mvpLine(w, true); return h('li', null, h('a', { class: 'cw-row' + (mv ? ' has-mv' : ''), href: '#war--' + w.id },
         h('span', { class: 'cw-d c-dim' }, fmt.date(w.on)),
-        h('span', { class: 'cw-o' }, `vs ${w.opp}`),
+        h('span', { class: 'cw-o' }, `vs ${w.opp}`, allyTag(w.opp)),
         h('span', { class: 'cw-s' }, h('b', { class: w.result === 'w' ? 'gold' : '' }, String(w.our)), h('span', { class: 'c-dim' }, ' : '), h('b', null, String(w.their))),
         resTag(w.result),
-        h('span', { class: 'cw-m c-dim' }, w.sets.length ? w.sets.map((s) => s.p ? s.p.short : s.name).join(' · ') : '세트 기록 없음')))))));
+        h('span', { class: 'cw-m c-dim' }, w.sets.length ? w.sets.map((s) => s.p ? s.p.short : s.name).join(' · ') : '세트 기록 없음'),
+        mv ? h('span', { class: 'cw-v gold' }, mv) : null)); }))));
+    out.push(allyPanel(app));
     out.push(goneBox(app));
     return h('div', { class: 'page cw' }, ...out);
   }
@@ -6985,6 +7314,7 @@ const WR = (() => {
   function detail(app, id) {
     const w = LIVE ? CL.byWar(id) : null;
     if (!w) return h('div', { class: 'page cw' }, pageTitle('클랜전'), pnl('찾을 수 없음', {}, h('p', null, '이 클랜전 기록을 찾지 못했습니다. 지워졌을 수 있습니다. ', h('a', { class: 'plink', href: '#war' }, '기록실로'))));
+    freezeDue().catch((e) => console.error(e));
     const del = h('div', { class: 'cw-del', hidden: true });
     const msg = h('p', { class: 'note', role: 'status' });
     const askDel = () => {
@@ -7012,7 +7342,7 @@ const WR = (() => {
       h('div', { class: 'cw-score' },
         h('span', { class: 'cw-team us' }, 'THUG'),
         h('span', { class: 'cw-num' }, h('b', { class: w.result === 'w' ? 'gold' : '' }, String(w.our)), h('span', { class: 'c-dim' }, ' : '), h('b', { class: w.result === 'l' ? 'gold' : '' }, String(w.their))),
-        h('span', { class: 'cw-team' }, w.opp)),
+        h('span', { class: 'cw-team' }, w.opp, allyTag(w.opp))),
       h('div', { class: 'btns' },
         cardBtn(app, w),
         canEdit() ? h('a', { class: 'btn sm', href: '#war-edit--' + w.id }, '고치기') : null,
@@ -7033,7 +7363,7 @@ const WR = (() => {
           h('td', { class: 'c-dim' }, s.map || '-'),
           h('td', null, h('span', { class: s.win ? 'w' : 'l' }, s.win ? '승' : '패'))))))) : h('p', { class: 'empty' }, '세트 기록 없음 (점수만 넣은 클랜전)'));
     return h('div', { class: 'page cw' }, pageTitle(`vs ${w.opp}`, `${fmt.date(w.on)} · ${w.our}:${w.their} ${RES[w.result]}`),
-      head, sets, w.note.trim() ? pnl('메모', {}, h('p', { class: 'cw-note' }, w.note)) : null);
+      head, votePanel(app, w), sets, w.note.trim() ? pnl('메모', {}, h('p', { class: 'cw-note' }, w.note)) : null);
   }
 
   // ================= 넣기·고치기(운영진) =================
@@ -7148,10 +7478,13 @@ const WR = (() => {
     // 0003 창고: 읽어 온 판 번호(새 클랜전은 0). 다른 운영진이 먼저 고치면 conflict → 최신본 불러오기·덮어쓰기
     let ver = old ? old.ver : 0;
     let wid = id || null;
+    // 굳힌 MVP 결과(data.mvp, 12/10)는 고쳐도 그대로 둠
+    let keepMvp = old && old.raw && old.raw.mvp ? old.raw.mvp : null;
     const conf = h('div', { class: 'cw-conf', role: 'alert', hidden: true });
     const loadLatest = (r) => {
       const n = CL.normWar({ id: wid, on: r.on, data: r.data });
       if (!n) return false;
+      keepMvp = n.raw && n.raw.mvp ? n.raw.mvp : null;
       st.on = n.on; st.opp = n.opp; st.our = n.our; st.their = n.their; st.note = n.note;
       st.sets = n.sets.map((s) => ({ oid: s.p ? s.p.id : null, name: s.name, their: s.their, map: s.map, win: s.win, typed: !s.p }));
       onIn.value = st.on; oppIn.value = st.opp; noteIn.value = st.note;
@@ -7198,6 +7531,7 @@ const WR = (() => {
         sets: st.sets.map((s) => ({ our: s.name.trim(), oid: s.oid || null, their: s.their.trim(), map: s.map.trim(), win: !!s.win })),
         note: st.note.trim(),
       };
+      if (keepMvp) data.mvp = keepMvp;
       msg.textContent = '';
       conf.hidden = true;
       save.disabled = true; save.textContent = '저장하는 중';
@@ -11928,7 +12262,7 @@ const TA = (() => {
             : '저장하지 못했습니다.');
 
   // 창고의 고침 줄(LIVE.club.titles). 캐릭터 지정 줄('chr-', chars.js)은 칭호가 아니라 뺌
-  const rows = () => (LIVE && LIVE.club && Array.isArray(LIVE.club.titles) ? LIVE.club.titles : []).filter((r) => r && typeof r.id === 'string' && r.id && !r.id.startsWith('chr-') && !r.id.startsWith('aw-') && !r.id.startsWith('sb-') && !r.id.startsWith('out-'));
+  const rows = () => (LIVE && LIVE.club && Array.isArray(LIVE.club.titles) ? LIVE.club.titles : []).filter((r) => r && typeof r.id === 'string' && r.id && !r.id.startsWith('chr-') && !r.id.startsWith('aw-') && !r.id.startsWith('sb-') && !r.id.startsWith('out-') && !r.id.startsWith('ally-'));
   const rowOf = (id) => rows().find((r) => r.id === id) || null;
   // give·take 한 칸 → 사람. 새 꼴 { n: 이름 }, 옛 꼴 사람 id 글자·{ id }
   const keyOf = (g) => (typeof g === 'string' ? g : g && typeof g === 'object' ? g.n || g.id || '' : '');
@@ -13408,7 +13742,7 @@ const ST = (() => {
     me: () => { const p = typeof ME !== 'undefined' ? ME.person() : null; return p ? p.id : store.get('thug.me', null); },
     setMe: (id) => store.set('thug.me', id),
     // 모습 구하기(모든 초상이 이것을 씀): 공유본(본인 확인된 사람이 올린 것) → 이 기기 저장본 → 그 등급의 기본 모습. 등급에 맞게 고침
-    lookOf: (p) => { const s = sharedOf(p); return app.fitLook(s && isObj(s.look) ? s.look : store.get('thug.look2.' + p.id, null), p); },
+    lookOf: (p) => { const s = sharedOf(p); return app.fitLook(s && realLook(s.look) ? s.look : store.get('thug.look2.' + p.id, null), p); },
     fitLook(look, p) {
       const g = p.grade || 1;
       const out = look && typeof look === 'object' ? PT.normalize(look, p, g) : PT.defaults(p, g);
@@ -13457,8 +13791,11 @@ const ST = (() => {
       if (lk) local = store.set('thug.look2.' + p.id, lk) && local;
       let shared = false, reason;
       if (mine) {
-        const r = await LIVE.meCall('thug_look_put', { p_look: lk, p_lines: ln });
-        if (r && r.ok) { shared = true; putShared(ME.nameLc(), { look: lk, lines: ln }); } else reason = r ? r.reason || 'fail' : 'net';
+        // 클랜전 투표(12/10, club.js): 내 줄의 look.vote를 지우지 않게 붙여 보냄
+        const v = myVotes();
+        const send = v ? { ...(lk || {}), vote: v } : lk;
+        const r = await LIVE.meCall('thug_look_put', { p_look: send, p_lines: ln });
+        if (r && r.ok) { shared = true; putShared(ME.nameLc(), { look: send, lines: ln }); } else reason = r ? r.reason || 'fail' : 'net';
       }
       app.clearIcons();
       // 확인된 본인은 창고에 올라가야 저장한 것(ok = shared). 못 올렸으면 이 기기에만 남고 reason을 줌
@@ -13471,8 +13808,10 @@ const ST = (() => {
       store.del('thug.look2.' + p.id); store.del('thug.line.' + p.id);
       let shared = false, reason;
       if (mine) {
-        const r = await LIVE.meCall('thug_look_put', { p_look: null, p_lines: null });
-        if (r && r.ok) { shared = true; putShared(ME.nameLc(), null); } else reason = r ? r.reason || 'fail' : 'net';
+        // 클랜전 표가 있으면 줄을 지우지 않고 표만 남김(꾸미기는 처음 모습)
+        const v = myVotes();
+        const r = await LIVE.meCall('thug_look_put', { p_look: v ? { vote: v } : null, p_lines: null });
+        if (r && r.ok) { shared = true; putShared(ME.nameLc(), v ? { look: { vote: v }, lines: null } : null); } else reason = r ? r.reason || 'fail' : 'net';
       }
       app.clearIcons();
       return reason ? { ok: false, shared, reason } : { ok: true, shared };
@@ -13514,6 +13853,15 @@ const ST = (() => {
 
   // 꾸미기 공유본(LIVE.club.looks, 0003 창고일 때만). 그 사람의 이름·다른 이름 가운데 있는 것
   function isObj(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
+  // 꾸미기 줄의 look에 꾸미기가 있는가(클랜전 표 'vote' 칸만 있으면 꾸미기 없음, 12/10)
+  const realLook = (lk) => isObj(lk) && Object.keys(lk).some((k) => k !== 'vote');
+  // 창고에 올라간 내 줄의 클랜전 표(없으면 null)
+  function myVotes() {
+    const n = typeof ME !== 'undefined' ? ME.nameLc() : null;
+    const row = n && LIVE && LIVE.club && LIVE.club.looks ? LIVE.club.looks[n] : null;
+    const v = row && isObj(row.look) && isObj(row.look.vote) ? row.look.vote : null;
+    return v && Object.keys(v).length ? v : null;
+  }
   function sharedOf(p) {
     if (!LIVE || !LIVE.has3 || !LIVE.has3()) return null;
     const L = LIVE.club.looks || {};
@@ -13831,7 +14179,7 @@ const ST = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "0373ec649a"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "d533473877"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
