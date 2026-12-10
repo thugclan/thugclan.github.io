@@ -1789,6 +1789,8 @@ span.md-wrap > canvas.md {
 .adm-k { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px 14px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
 .adm-k-code { font: var(--f-h); color: #fff; letter-spacing: 4px; white-space: nowrap; }
 .adm-k-b { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.adm-k.adm-odd { box-shadow: inset 3px 0 0 var(--loss); }
+.adm-k.adm-odd .adm-m-s { color: var(--loss); }
 .adm-gone { border-top: 1px solid var(--edge-dim); }
 .adm-gone > summary { padding: 12px 14px; font: var(--f-s); color: var(--sub); cursor: pointer; }
 .adm-gone[open] > summary { border-bottom: 1px solid var(--line); }
@@ -6317,8 +6319,24 @@ const AD = (() => {
   };
   const LOCK = '클랜 마스터만(클랜 마스터·운영진 아이디)';
   // 강퇴(12/10, club.js 'out-' 줄): 창고가 다시 신청을 막지 못하므로 운영진 화면이 강퇴된 이름의 승인·다시 승인·링크를 막음(거절은 됨)
-  const outName = (name) => typeof CL !== 'undefined' && CL.isOutName && CL.isOutName(name);
+  // 12/10 레드팀 M4: 강퇴 줄이 없는 다른 이름(강퇴 뒤 새로 찾은 부캐)도 사람 단위로 막음
+  // 그 이름이나 같은 사람의 다른 이름(부캐)이 지금 클랜 기록에서 강퇴됐는가(12/10 레드팀 M4: 강퇴 뒤 새로 찾은 부캐도 막음. 명단의 p.out은 화면을 그릴 때 값이라 쓰지 않음)
+  const outName = (name) => {
+    if (typeof CL === 'undefined' || !CL.isOutName) return false;
+    if (CL.isOutName(name)) return true;
+    const p = CL.personByName && CL.personByName(name);
+    return !!p && [p.name, ...(p.aliases || [])].some((a) => CL.isOutName(a));
+  };
   const OUTB = '강퇴된 아이디(먼저 클랜원 목록에서 [복귀])';
+  // 12/10 레드팀 M4: 명단(부캐 포함)에 정확히 같은 이름이 없거나 안 보이는 글자가 섞인 신청은 승인을 막음(거절은 됨)
+  const ODD_CH = /[\u0000-\u001f\u007f-\u009f\u00ad\u034f\u115f\u1160\u180e\u200b-\u200f\u2028-\u202e\u2060-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0]/;
+  const oddName = (name) => ODD_CH.test(String(name || '')) || !(typeof CL !== 'undefined' && CL.personByName && CL.personByName(name));
+  const ODDB = '명단에 없는 아이디(수집 뒤 명단에 들어오면 승인)';
+  // 승인 직전: 클랜 기록(강퇴 줄)을 새로 받고 다시 확인. 막히면 그 까닭
+  const freshBlock = async (name) => {
+    try { await LIVE.refreshClub(); } catch { /* 받지 못하면 가진 기록으로 */ }
+    return outName(name) ? OUTB : oddName(name) ? ODDB : null;
+  };
   const atOf = (s) => { const t = Date.parse(s || ''); return Number.isNaN(t) ? null : t; };
   const ago = (t) => {
     if (t == null) return '';
@@ -6365,12 +6383,19 @@ const AD = (() => {
     const waitList = h('ul', { class: 'adm-keys' }, wait.length ? wait.map((k) => {
       const lk = locked(k.name); // 클랜 마스터·운영진 아이디 신청: 일반 운영진은 거절만(승인은 클랜 마스터)
       const ob = outName(k.name); // 강퇴된 아이디의 신청: 거절만
-      const okB = h('button', { type: 'button', class: 'btn sm' + (lk || ob ? '' : ' hot'), disabled: lk || ob, title: ob ? OUTB : lk ? LOCK : null }, ob ? '강퇴됨' : lk ? '클랜 마스터 승인' : '승인');
+      const od = !ob && oddName(k.name); // 명단에 없는 아이디(안 보이는 글자 포함): 거절만
+      const okB = h('button', { type: 'button', class: 'btn sm' + (lk || ob || od ? '' : ' hot'), disabled: lk || ob || od, title: ob ? OUTB : od ? ODDB : lk ? LOCK : null }, ob ? '강퇴됨' : od ? '명단에 없음' : lk ? '클랜 마스터 승인' : '승인');
       const noB = h('button', { type: 'button', class: 'btn sm out' }, '거절');
-      okB.addEventListener('click', () => act(okB, 'thug_key_set', { p_id: k.id, p_state: 'ok' }, () => app.toast(`승인했습니다 · ${ME.shown(k.name)}`)));
+      okB.addEventListener('click', async () => {
+        okB.disabled = true;
+        const why = await freshBlock(k.name);
+        if (why) { status.textContent = why; okB.textContent = outName(k.name) ? '강퇴됨' : '명단에 없음'; okB.classList.remove('hot'); return; }
+        okB.disabled = false;
+        act(okB, 'thug_key_set', { p_id: k.id, p_state: 'ok' }, () => app.toast(`승인했습니다 · ${ME.shown(k.name)}`));
+      });
       noB.addEventListener('click', () => act(noB, 'thug_key_set', { p_id: k.id, p_state: 'off' }, () => app.toast(`거절했습니다 · ${ME.shown(k.name)}`)));
       const t = atOf(k.at);
-      return h('li', { class: 'adm-k' }, whoCell(app, k.name),
+      return h('li', { class: 'adm-k' + (od ? ' adm-odd' : '') }, whoCell(app, k.name, od ? ODD_CH.test(String(k.name || '')) ? ['명단에 없는 아이디', '안 보이는 글자 있음'] : '명단에 없는 아이디' : null),
         h('span', { class: 'adm-k-code', 'aria-label': `신청 번호 ${k.code || ''}` }, String(k.code || '----')),
         h('span', { class: 'adm-k-b' }, h('span', { class: 'c-dim adm-m-s' }, t ? ago(t) : ''), okB, noB));
     }) : [h('li', { class: 'empty' }, '대기 신청 없음')]);
@@ -6418,9 +6443,11 @@ const AD = (() => {
     const goneBox = gone.length ? h('details', { class: 'adm-gone' }, h('summary', null, `거절·끊음 ${gone.length}건(최근 30일)`),
       h('p', { class: 'adm-help adm-gone-h' }, '새로 신청한 사람은 위 대기 신청의 새 번호를 승인'),
       h('ul', { class: 'adm-keys' }, gone.map((k) => {
-        const lk = locked(k.name), ob = outName(k.name);
-        const back = h('button', { type: 'button', class: 'btn sm', disabled: lk || ob, title: ob ? OUTB : lk ? LOCK : null }, ob ? '강퇴됨' : '다시 승인');
-        back.addEventListener('click', () => {
+        const lk = locked(k.name), ob = outName(k.name), od = !ob && oddName(k.name);
+        const back = h('button', { type: 'button', class: 'btn sm', disabled: lk || ob || od, title: ob ? OUTB : od ? ODDB : lk ? LOCK : null }, ob ? '강퇴됨' : od ? '명단에 없음' : '다시 승인');
+        back.addEventListener('click', async () => {
+          const bad = await freshBlock(k.name);
+          if (bad) { okSt.textContent = bad; back.disabled = true; return; }
           const what = k.via === 'link' ? '지난 링크를' : `지난 신청(번호 ${k.code || '----'})을`;
           if (!ask(`${ME.shown(k.name)}의 ${what} 다시 승인할까요?\n\n본인이 새로 신청했으면 이것 말고 위 대기 신청의 새 번호를 승인해 주세요.`)) return;
           act(back, 'thug_key_set', { p_id: k.id, p_state: 'ok' }, () => app.toast(`다시 승인했습니다 · ${ME.shown(k.name)}`), okSt);
@@ -6443,6 +6470,7 @@ const AD = (() => {
       if (locked(p.name)) { linkSt.textContent = keyWhy({ ok: false, reason: 'master' }); return; }
       if ([p.name, ...(p.aliases || [])].some(outName)) { linkSt.textContent = why({ ok: false, reason: 'out' }); return; }
       make.disabled = true;
+      if (await freshBlock(p.name) === OUTB) { make.disabled = false; linkSt.textContent = why({ ok: false, reason: 'out' }); return; }
       const r = await LIVE.adminCall('thug_key_issue', { p_name: p.name });
       make.disabled = false;
       if (r && r.ok && r.key) {
@@ -6600,11 +6628,19 @@ const AD = (() => {
         const r = LIVE.roleOf(n);
         if (r === 'master') { status.textContent = '클랜 마스터는 늘 운영진입니다.'; return; }
         if (r === 'admin' || (ad.admins || []).some((x) => String(x.name).toLowerCase() === n)) { status.textContent = '이미 운영진입니다.'; return; }
-        set(add, p.name, true);
+        // 12/10 레드팀 H3: 지정 직전에 이 아이디의 본인 확인 열쇠를 모두 끊음(다른 운영진이 미리 만들어 둔 열쇠가 운영진 권한을 이어받지 않게).
+        // 그 사람은 본인 확인을 다시 신청하고 클랜 마스터가 승인해야 운영진으로 들어옴
+        const had = okNames.has(n);
+        if (!ask(`${ME.shown(p.name)}을(를) 운영진으로 지정할까요?\n\n지정하기 전에 이 아이디의 본인 확인을 모든 기기에서 끊습니다${had ? '(지금 확인된 기기도 끊김)' : ''}. 그 사람은 본인 확인을 다시 신청하고 클랜 마스터가 승인해야 운영진으로 들어옵니다.`)) return;
+        add.disabled = true;
+        LIVE.adminCall('thug_key_off_name', { p_name: p.name }).then((c) => {
+          if (!(c && c.ok)) { add.disabled = false; status.textContent = why(c); return; }
+          set(add, p.name, true);
+        });
       });
       kids.push(h('div', { class: 'adm-add' }, h('label', { class: 'lbl', for: 'admAdmPickQ' }, '운영진으로 지정할 아이디'), pk.el,
         h('div', { class: 'btns' }, add),
-        h('p', { class: 'note' }, '본인 확인 전인 사람의 신청은 클랜 마스터가 승인')));
+        h('p', { class: 'note' }, '지정하면 그 아이디의 본인 확인이 모두 끊김 · 다시 신청한 것을 클랜 마스터가 승인')));
     }
     kids.push(h('div', { class: 'adm-st adm-k-st' }, status));
     return pnl('운영진', { flush: true, right: h('span', { class: 'pnl-sub' }, `${(ad.admins || []).length + (master ? 1 : 0)}명`) }, ...kids);
@@ -13732,6 +13768,8 @@ const ST = (() => {
 /* THUG 클랜 — 입장, 채널 줄, 메뉴, 화면 바꾸기 */
 (() => {
   const iconCache = new Map();
+  // 주소의 # 뒤를 풀어 돌려줌. 잘못된 %(예: #%)는 빈 글로(오류로 화면이 멈추지 않게, 12/10 레드팀 M1)
+  const hashNow = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } };
   const app = {
     state: {},
     leave: [],
@@ -13973,7 +14011,7 @@ const ST = (() => {
             if (isObj(lk) || isObj(ln)) app.saveLook(p, isObj(lk) ? lk : null, ln).catch((err) => console.error(err));
           }
         }
-        const hs = decodeURIComponent(location.hash.slice(1)) || 'channel';
+        const hs = hashNow() || 'channel';
         if (hs === 'me' || hs === 'look' || hs === 'channel') route({ keep: true });
       });
       window.addEventListener('thug:me', drawDiag);
@@ -13990,7 +14028,7 @@ const ST = (() => {
           if (sw !== 'wait') route(sw ? {} : { keep: true });
           return;
         }
-        const hs = decodeURIComponent(location.hash.slice(1));
+        const hs = hashNow();
         // 리그 메달·클랜전 세트가 바뀌면 칭호도 다시 셈(칭호 목록 화면이면 다시 그림)
         app._mm = null;
         app.clearIcons(); // 다른 사람의 공유 꾸미기가 새로 보이게
@@ -14000,7 +14038,7 @@ const ST = (() => {
       // 승부 예측을 새로 받음(picks.js): 칭호 '족집게'를 다시 셈. 칭호 목록·소식지·프로필이면 다시 그림(리그는 league.js가 스스로)
       window.addEventListener('thug:picks', () => {
         if (typeof TT !== 'undefined') { try { TT.refresh(app); } catch (e) { console.error(e); } }
-        const hs = decodeURIComponent(location.hash.slice(1));
+        const hs = hashNow();
         if (hs === 'news' || hs === 'titles' || hs.startsWith('titles--') || hs.startsWith('p--')) route({ keep: true });
       });
     }
@@ -14013,7 +14051,7 @@ const ST = (() => {
   // 가려던 화면은 app.state.meBack에 두었다가 '나중에 하기'·'보려던 화면으로'에서 그리로 보냄.
   // 본인 확인 링크(#key=)·운영진 화면으로 들어왔거나 연결이 없으면 가로채지 않음. 돌려줌: 바꿨으면 true('wait'는 hashchange가 그림)
   function meFirst() {
-    const hs0 = decodeURIComponent(location.hash.slice(1));
+    const hs0 = hashNow();
     if (!(LIVE && typeof ME !== 'undefined' && ME.can()) || LIVE.offline || LIVE.linkIn) return false;
     if (hs0 === 'me' || hs0 === 'admin') return false;
     if (LIVE.who.state !== 'none' || LIVE.hasKey() || store.get('thug.meLater', false)) return false;
@@ -14059,7 +14097,7 @@ const ST = (() => {
   // 지금 보는 프로필이 내 것이면 aria-current만(아래 메뉴는 그대로 '서열')
   function markMeBtn() {
     if (!meBtn) return;
-    const pid = myPid(), hs = decodeURIComponent(location.hash.slice(1));
+    const pid = myPid(), hs = hashNow();
     if (pid && hs === 'p--' + pid) meBtn.setAttribute('aria-current', 'page'); else meBtn.removeAttribute('aria-current');
   }
 
@@ -14102,13 +14140,20 @@ const ST = (() => {
     store.del('thug.entered'); location.hash = ''; location.reload();
   }
 
+  // 화면 그리기. 한 화면이 오류를 내도 빈 화면으로 멈추지 않고 채널을 그림(12/10 레드팀 M1)
   function route(opt = {}) {
+    try { routeIn(opt); } catch (e) {
+      console.error(e);
+      try { document.getElementById('view').replaceChildren(V.channel(app)); document.body.dataset.view = 'channel'; } catch (e2) { console.error(e2); }
+    }
+  }
+  function routeIn(opt) {
     for (const fn of app.leave.splice(0)) { try { fn(); } catch { /* 이미 멈춤 */ } }
     app._mm = null;
     app.mounted.length = 0;
     // 칭호: 리그 메달·클랜전·운영진 고침을 반영해 화면마다 한 번 다시 셈(titles.js가 없으면 건너뜀)
     if (typeof TT !== 'undefined') { try { TT.refresh(app); } catch (e) { console.error(e); } }
-    const hs = decodeURIComponent(location.hash.slice(1)) || 'channel';
+    const hs = hashNow() || 'channel';
     if (hs !== 'me') app.state.meFirst = false; // 처음 화면의 본인 확인 모습은 그 화면에 있는 동안만
     // 리그·클랜전·운영진 화면에 들어올 때 클랜 기록이 2분 넘게 묵었으면 새로 받음(받으면 thug:club)
     if (LIVE && !opt.keep && !LIVE.offline && /^(league|war|admin|weekly|news|awards)/.test(hs) && Date.now() - LIVE.clubAt > 120e3) LIVE.refreshClub();
@@ -14179,11 +14224,13 @@ const ST = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "0c6155925c"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "dacf843600"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
   'use strict';
+  // 다른 사이트가 이 사이트를 틀(iframe) 안에 넣어 겹쳐 누르게 하는 것을 막음: 틀 안이면 화면을 숨김(12/10 레드팀 S-11)
+  try { if (window.top !== window.self) document.documentElement.hidden = true; } catch { document.documentElement.hidden = true; }
   const C = window.THUG_CFG || {};
   const PASS = 'thug.pass', CACHE = 'thug.bundle', CLUB = 'thug.club', ADMIN = 'thug.admin';
   const KEY = 'thug.key', WHO = 'thug.who'; // 5단계: 이 기기 열쇠(본인 확인), 마지막으로 확인한 본인 상태
@@ -14204,29 +14251,9 @@ const ST = (() => {
     try { history.replaceState(null, '', location.pathname + location.search); } catch { location.hash = ''; }
   })();
 
-  // 주소 이전(2026-11-25): 옛 주소(kare1718.github.io/thug-clan)의 '옮겨 가는 쪽'이 이 기기 저장을 실어 보냄.
-  // #move=<base64url JSON {v:1, d:{키: 저장 글}}>&to=<화면>. 정해 둔 키만 받고, 이 주소에 이미 있는 것은 덮지 않음
-  // (운영진 통행증은 옮기지 않음 → 운영 암호를 새 주소에서 한 번 다시 넣음)
-  (() => {
-    const m = /^#move=([^&]*)(?:&to=([^&]{0,300}))?/.exec(location.hash);
-    if (!m) return;
-    let to = 'channel';
-    try { const t = decodeURIComponent(m[2] || ''); if (/^[A-Za-z0-9_.~-]{1,200}$/.test(t)) to = t; } catch { /* 그대로 채널 */ }
-    try {
-      if (!/^[A-Za-z0-9_-]{1,400000}$/.test(m[1])) throw new Error('move');
-      const b = atob(m[1].replace(/-/g, '+').replace(/_/g, '/'));
-      const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(b, (ch) => ch.charCodeAt(0))));
-      const okKey = (k) => k === PASS || k === 'thug.leagues' || k === 'thug.me' || /^thug\.(line|look2)\.[A-Za-z0-9_-]{1,64}$/.test(k);
-      if (o && o.v === 1 && o.d && typeof o.d === 'object') {
-        for (const [k, v] of Object.entries(o.d)) {
-          if (!okKey(k) || typeof v !== 'string' || v.length > 200000) continue;
-          try { JSON.parse(v); } catch { continue; }
-          try { if (localStorage.getItem(k) == null) localStorage.setItem(k, v); } catch { /* 저장 막힌 기기 */ }
-        }
-      }
-    } catch { /* 망가진 주소는 무시하고 그냥 연다 */ }
-    try { history.replaceState(null, '', location.pathname + location.search + '#' + to); } catch { location.hash = to; }
-  })();
+  // 옛 주소 이전용 #move= 처리는 지움(이사는 11/25에 끝남. 남의 기기에 저장값을 심는 길이 되어 12/10 레드팀 M2로 지움).
+  // #move=로 들어오면 그 글은 주소에서 지우고 채널로
+  if (/^#move=/.test(location.hash)) { try { history.replaceState(null, '', location.pathname + location.search); } catch { location.hash = ''; } }
 
   async function call(fn, body, ms = 15000) {
     const ctl = new AbortController();
@@ -14602,13 +14629,15 @@ const ST = (() => {
   }
 
   let started = false;
+  let people = []; // 링크 확인 창에 이름을 원래 글자(대소문자)로 쓰려고
   function start(bundle, offline) {
     if (started) return;
     started = true;
     live.offline = !!offline;
     document.getElementById('snapshot').textContent = JSON.stringify(bundle);
+    people = bundle && Array.isArray(bundle.persons) ? bundle.persons : [];
     gate.hidden = true;
-    window.__thugStart();
+    try { window.__thugStart(); } catch (e) { console.error(e); } // 화면 시작이 오류를 내도 본인 확인·운영진 자료 받기는 이어 감(12/10 레드팀 M1)
     afterStart();
   }
 
@@ -14629,7 +14658,29 @@ const ST = (() => {
     let r = null;
     if (tok) { try { r = await call('thug_me', { p_token: tok, p_key: k }); } catch { r = null; } }
     if (r && r.ok && r.state === 'ok') {
-      put(KEY, { key: k });
+      // 이미 다른 아이디로 확인된 기기면 묻고 바꿈(12/10 레드팀 S-13). 링크를 열 때는 아직 이 기기 열쇠를 확인하기 전이라 여기서 물어봄
+      const curKey = keyOf();
+      if (curKey && curKey !== k) {
+        let c = null;
+        try { c = await call('thug_me', { p_token: tok, p_key: curKey }); } catch { c = null; }
+        const nm = (n) => { const l = String(n).toLowerCase(); const p = people.find((x) => x && [x.name, ...(x.aliases || [])].some((a) => String(a).toLowerCase() === l)); return p ? (String(p.name).toLowerCase() === l ? p.name : (p.aliases || []).find((a) => String(a).toLowerCase() === l) || p.name) : String(n); };
+        if (c && c.ok && c.state === 'ok' && c.name && String(c.name).toLowerCase() !== String(r.name).toLowerCase()
+          && !window.confirm(`이 기기는 ${nm(c.name)}(으)로 확인돼 있습니다. 링크의 ${nm(r.name)}(으)로 바꿀까요?`)) {
+          notice('링크를 쓰지 않았습니다');
+          live.refreshMe();
+          return;
+        }
+      }
+      // 링크는 한 번만(12/10 레드팀 M3): 링크 열쇠로 이 기기 전용 새 열쇠를 받고 링크 열쇠는 끊음.
+      // 새 열쇠를 못 받으면(연결·한 이름 8개 한도) 지금처럼 링크 열쇠를 그대로 씀
+      let use = k, m = null;
+      try { m = await call('thug_key_more', { p_token: tok, p_key: k }); } catch { m = null; }
+      if (m && m.ok && okKey(m.key)) {
+        use = m.key.toLowerCase();
+        put(KEY, { key: use });
+        try { await call('thug_key_drop', { p_token: tok, p_key: k }, 5000); } catch { /* 링크 열쇠는 남음(이 기기는 새 열쇠) */ }
+      } else if (m && m.reason === 'many') notice('이 아이디로 확인된 기기가 많아 링크를 그대로 씁니다');
+      put(KEY, { key: use });
       meAt = Date.now();
       setWho({ state: 'ok', name: r.name, code: null, role: r.role, prefs: r.prefs, alts: r.alts }, { link: true });
       location.hash = 'me';
