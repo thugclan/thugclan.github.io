@@ -3633,6 +3633,8 @@ const DB = (() => {
     act30: 10, attendDays: 14, attend: 7, night: 0.4, morning: 0.4, weekend: 0.6,
     rookie: 30, backIn: 7, backGap: 14, hunt: 5, huntRate: 0.6, mapPool: 20, mapMin: 5, mapRate: 0.6,
     fastLo: 120, fastHi: 360, fast: 3, longS: 1500, long: 2, apmLen: 300, addict: 10, social: 5, bestStreak: 4, ladderNl: 5, war: 3,
+    // 12/11 원장님 "칭호 겹치는 사람이 너무 많음": 조건만 채우면 받는 칭호(실력·종족·활동, 리그·클랜전 빼고)는 많아야 cap명(숫자가 큰 순)
+    cap: 5,
   };
   const TITLE_GROUPS = ['실력', '등급', '종족', '활동', '리그·클랜전', '특수'];
   const COL = ' · 모은 경기 기준';
@@ -3715,15 +3717,16 @@ const DB = (() => {
   def({ id: 'long-win', k: '광물 다 캠', w: 60, d: '25분 넘는 긴 경기 승리가 가장 많음', rule: `25분 넘게 걸려 이긴 판 수 1위(${TC.long}번 이상${COL})`, pick: () => tops(ranked, (p) => col(p).long, { min: TC.long }), why: (v) => `25분 넘는 승리 ${v}번` });
   def({ id: 'fast-avg', k: '속전속결', w: 58, d: '경기를 가장 빨리 끝냄(평균)', rule: `평균 경기 시간이 가장 짧음(${CFG.minGames}판 이상 · 전체 기록)`, pick: () => tops(enough, (p) => p.len, { asc: true }), why: (v) => `평균 ${fmt.len(v)}` });
   def({ id: 'slow-avg', k: '장기전 장인', w: 58, d: '경기를 가장 길게 끌고 감(평균)', rule: `평균 경기 시간이 가장 긺(${CFG.minGames}판 이상 · 전체 기록)`, pick: () => tops(enough, (p) => p.len), why: (v) => `평균 ${fmt.len(v)}` });
-  def({ id: 'rival', k: '라이벌', w: 55, d: '맞대결이 팽팽한 상대가 있음', rule: `한 상대와 내전 ${CFG.rivalMin}판 이상 · 승률 40~60%${COL}`, pick: () => every(ranked, (p) => { const rs = relations(p.id).filter((r) => r.type === 'rival'); return rs.length ? rs : null; }, () => true), why: (rs) => rs.map((r) => `${byId.get(r.id).short} 상대 ${r.w}승 ${r.l}패`).join(' · '), sortV: (rs) => rs.length });
-  def({ id: 'peak', k: '최고점 찍는 중', w: 54, d: '래더 점수가 지금 최고 기록', rule: '래더 현재 점수가 최고 점수와 같음(가장 낮던 점수보다 오른 사람)', pick: () => every(ranked, (p) => (p.mmr ? p.mmr.cur.v : null), (v, p) => v >= p.mmr.max.v && v > p.mmr.min.v), why: ladWhy });
+  def({ id: 'rival', capped: true, capBy: '팽팽한 상대가 많은 순', k: '라이벌', w: 55, d: '맞대결이 팽팽한 상대가 있음', rule: `한 상대와 내전 ${CFG.rivalMin}판 이상 · 승률 40~60%${COL}`, pick: () => every(ranked, (p) => { const rs = relations(p.id).filter((r) => r.type === 'rival'); return rs.length ? rs : null; }, () => true), why: (rs) => rs.map((r) => `${byId.get(r.id).short} 상대 ${r.w}승 ${r.l}패`).join(' · '), sortV: (rs) => rs.length + rs.reduce((t, r) => t + r.w + r.l, 0) / 1e4 });
+  def({ id: 'peak', capped: true, capBy: '래더 점수가 높은 순', k: '최고점 찍는 중', w: 54, d: '래더 점수가 지금 최고 기록', rule: '래더 현재 점수가 최고 점수와 같음(가장 낮던 점수보다 오른 사람)', pick: () => every(ranked, (p) => (p.mmr ? p.mmr.cur.v : null), (v, p) => v >= p.mmr.max.v && v > p.mmr.min.v), why: ladWhy });
   // 맵 지박령: 모은 경기에서 많이 나온 맵마다
   const mapCount = new Map();
   for (const g of games) { const mk = mapName(g.map); if (mk) mapCount.set(mk, (mapCount.get(mk) || 0) + 1); }
   for (const [mk] of [...mapCount].filter(([, n]) => n >= TC.mapPool).sort((a, b) => b[1] - a[1])) {
     const slug = /^[\x20-\x7e]+$/.test(mk) ? mk.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') : '';
-    def({ id: 'map-' + (slug || UT.hash(mk).toString(36)), k: `${mk} 지박령`, w: 66, d: `${mk}에서 가장 많이 이김`, rule: `${mk} 이긴 판 수 1위(${TC.mapMin}판 이상 · 승률 ${fmt.pct(TC.mapRate)} 이상 · 같으면 승률이 높은 쪽${COL})`,
-      pick: () => tops(ranked, (p) => { const e = col(p).maps.get(mk); return e && e.w + e.l >= TC.mapMin && e.w / (e.w + e.l) >= TC.mapRate ? e.w : null; }, { tie: (p) => { const e = col(p).maps.get(mk); return e.w / (e.w + e.l); } }),
+    def({ id: 'map-' + (slug || UT.hash(mk).toString(36)), k: `${mk} 지박령`, w: 66, d: `${mk}에서 가장 많이 이김`, rule: `${mk} 이긴 판 수 1위(${TC.mapMin}판 이상 · 승률 ${fmt.pct(TC.mapRate)} 이상 · 같으면 승률이 높은 쪽 · 지박령은 한 사람에 하나라 이미 다른 맵 지박령이면 다음 사람${COL})`,
+      mapOne: true, sortV: (v, p) => { const e = col(p).maps.get(mk); return v + e.w / (e.w + e.l) / 2; },
+      pick: () => every(ranked, (p) => { const e = col(p).maps.get(mk); return e && e.w + e.l >= TC.mapMin && e.w / (e.w + e.l) >= TC.mapRate ? e.w : null; }, () => true),
       why: (v, p) => { const e = col(p).maps.get(mk); return `${mk} ${e.w}승 ${e.l}패`; } });
   }
   // 등급별 1·2·3등(12/11 바꿈, 옛 '래더 티어별 1·2·3등'): 서열 대상 가운데 종합 점수 등급이 같은 사람끼리 종합 점수 순(같은 점수는 같은 등수, 1·1·3처럼).
@@ -3731,16 +3734,16 @@ const DB = (() => {
   const gradePlace = () => {
     const m = new Map();
     for (let g = 1; g <= 6; g++) {
-      const s = power.filter((p) => p.mix.g === g);
+      const s = power.filter((p) => p.mix.g === g && p !== power[0]); // 본좌(서열 1위)는 빼고 셈(12/11 오후)
       s.forEach((p, i) => m.set(p.id, i && s[i - 1].mix.v === p.mix.v ? m.get(s[i - 1].id) : i + 1));
     }
     return m;
   };
   const mixWhy = (v, p) => `종합 ${p.mix.v}점 · ${p.mix.name}`;
   for (let g = 6; g >= 1; g--) {
-    for (const place of [1, 2, 3]) {
+    for (const place of [1]) { // 12/11 오후: 1등만(2·3등은 겹침이 많아 뺌). 본좌(서열 1위)는 빼고 셈(본좌가 킹이면 킹 1등은 서열 2위 킹)
       def({ id: `grade-${g}-${place}`, k: `${gradeName(g)} ${place}등`, group: '등급', tier: g, place, w: 74 - place * 8 - (6 - g), d: `${gradeName(g)} 등급 안에서 종합 점수 ${place}등`,
-        rule: `종합 점수 등급이 ${gradeName(g)}인 서열 대상 가운데 종합 점수 ${place}등(${PRtxt} · 같은 점수는 같은 등수)`,
+        rule: `종합 점수 등급이 ${gradeName(g)}인 서열 대상 가운데 종합 점수 ${place}등(${PRtxt} · 같은 점수는 같은 등수 · 본좌는 빼고 셈)`,
         pick: () => { const gp = gradePlace(); return every(power, (p) => (p.mix.g === g && gp.get(p.id) === place ? p.mix.v : null), () => true); }, why: mixWhy });
     }
   }
@@ -3755,20 +3758,20 @@ const DB = (() => {
       pick: () => tops(ranked, (p) => { const [w, l] = p.vsR[r]; return w + l >= TC.hunt && w / (w + l) >= TC.huntRate ? w / (w + l) : null; }, { tie: (p) => p.vsR[r][0] + p.vsR[r][1] }),
       why: (v, p) => `${RACE[r].label} 상대 ${p.vsR[r][0]}승 ${p.vsR[r][1]}패(${fmt.pct(v)})` });
   }
-  def({ id: 'random', k: '랜덤 장인', group: '종족', w: 56, d: '3종족을 고루 씀', rule: `3종족을 모두 ${CFG.randomPct}% 이상 씀(${CFG.minGames}판 이상 · 전체 기록)`, pick: () => every(enough, (p) => (p.main === 'R' ? p.games : null), () => true), why: (v, p) => `테란 ${p.race.T}% · 저그 ${p.race.Z}% · 토스 ${p.race.P}%` });
-  def({ id: 'all-race', k: '종족 불문', group: '종족', w: 52, d: '3종족으로 다 이겨 봄', rule: '테란·저그·프로토스로 각각 이긴 판이 있음(모은 경기 기준)', pick: () => every(ranked, (p) => col(p).raceWin, (v) => v.T > 0 && v.Z > 0 && v.P > 0), why: (v) => `테란 ${v.T}승 · 저그 ${v.Z}승 · 토스 ${v.P}승`, sortV: (v) => Math.min(v.T, v.Z, v.P) });
+  def({ id: 'random', capped: true, capBy: '판이 많은 순', k: '랜덤 장인', group: '종족', w: 56, d: '3종족을 고루 씀', rule: `3종족을 모두 ${CFG.randomPct}% 이상 씀(${CFG.minGames}판 이상 · 전체 기록)`, pick: () => every(enough, (p) => (p.main === 'R' ? p.games : null), () => true), why: (v, p) => `테란 ${p.race.T}% · 저그 ${p.race.Z}% · 토스 ${p.race.P}%` });
+  def({ id: 'all-race', capped: true, capBy: '가장 적은 종족 승 수가 많은 순', k: '종족 불문', group: '종족', w: 52, d: '3종족으로 다 이겨 봄', rule: '테란·저그·프로토스로 각각 이긴 판이 있음(모은 경기 기준)', pick: () => every(ranked, (p) => col(p).raceWin, (v) => v.T > 0 && v.Z > 0 && v.P > 0), why: (v) => `테란 ${v.T}승 · 저그 ${v.Z}승 · 토스 ${v.P}승`, sortV: (v, p) => Math.min(v.T, v.Z, v.P) + p.w / 1e6 });
   // 활동
   def({ id: 'active', k: '활동왕', group: '활동', w: 77, d: '최근 30일 경기를 가장 많이 함', rule: `최근 30일 판 수 1위(${TC.act30}판 이상${COL})`, pick: () => tops(ranked, (p) => col(p).n30, { min: TC.act30 }), why: (v) => `최근 30일 ${v}판` });
   def({ id: 'games', k: '판수왕', group: '활동', w: 78, d: '경기를 가장 많이 함(전체 기록)', rule: '판 수 1위(전체 기록)', pick: () => tops(ranked, (p) => p.games, { min: 1 }), why: (v) => `${fmt.num(v)}판` });
-  def({ id: 'attend', k: '개근상', group: '활동', w: 65, d: '꾸준히 들어와 경기함', rule: `최근 ${TC.attendDays}일 가운데 ${TC.attend}일 이상 경기${COL}`, pick: () => every(ranked, (p) => col(p).days.size, (v) => v >= TC.attend), why: (v) => `${TC.attendDays}일 중 ${v}일 경기` });
+  def({ id: 'attend', capped: true, capBy: '경기한 날이 많은 순', k: '개근상', group: '활동', w: 65, d: '꾸준히 들어와 경기함', rule: `최근 ${TC.attendDays}일 가운데 ${TC.attend}일 이상 경기${COL}`, pick: () => every(ranked, (p) => col(p).days.size, (v) => v >= TC.attend), why: (v) => `${TC.attendDays}일 중 ${v}일 경기`, sortV: (v, p) => v + col(p).n / 1e4 });
   def({ id: 'internal-addict', k: '내전 중독', group: '활동', w: 63, d: '내전을 가장 많이 함', rule: `내전 판 수 1위(${TC.addict}판 이상${COL})`, pick: () => tops(ranked, (p) => (p.elo ? p.elo.n : null), { min: TC.addict }), why: (v) => `내전 ${v}판` });
   def({ id: 'social', k: '인맥왕', group: '활동', w: 61, d: '가장 많은 클랜원과 내전함', rule: `내전 상대 수 1위(${TC.social}명 이상${COL})`, pick: () => tops(ranked, (p) => col(p).opps.size, { min: TC.social }), why: (v) => `내전 상대 ${v}명` });
-  def({ id: 'ladder-addict', k: '래더 중독', group: '활동', w: 50, d: '거의 래더만 함', rule: `래더 경기 비율 ${100 - TC.ladderNl}% 이상(${CFG.minGames}판 이상 · 전체 기록)`, pick: () => every(enough, (p) => p.nl, (v) => v <= TC.ladderNl), why: (v) => `래더 ${100 - v}%` });
-  def({ id: 'rookie', k: '신병', group: '활동', w: 45, d: '최근에 경기를 시작함', rule: `첫 경기 기록이 ${TC.rookie}일 안(전체 기록)`, pick: () => every(ranked, (p) => (p.first ? Math.floor((NOW - Date.parse(p.first + 'T12:00:00+09:00')) / DAY) : null), (v) => v >= 0 && v < TC.rookie), why: (v, p) => `첫 경기 ${fmt.date(p.first)}`, sortV: (v) => -v });
-  def({ id: 'comeback', k: '귀환자', group: '활동', w: 44, d: '오래 쉬다 돌아옴', rule: `${TC.backGap}일 넘게 쉬다 최근 ${TC.backIn}일 안에 다시 경기${COL}`, pick: () => every(ranked, (p) => col(p).back, (v) => v > 0), why: (v) => `${v}일 쉬고 돌아옴` });
-  def({ id: 'night-owl', k: '올빼미', group: '활동', w: 42, d: '새벽에 자주 함', rule: `0~6시 경기가 ${fmt.pct(TC.night)} 이상(${TC.col}판 이상${COL})`, pick: () => every(colEnough, (p) => share(p, 'night'), (v) => v >= TC.night), why: (v, p) => `새벽 경기 ${fmt.pct(v)}(${col(p).n}판 중 ${col(p).night}판)` });
-  def({ id: 'early-bird', k: '아침형 인간', group: '활동', w: 42, d: '오전에 자주 함', rule: `6~12시 경기가 ${fmt.pct(TC.morning)} 이상(${TC.col}판 이상${COL})`, pick: () => every(colEnough, (p) => share(p, 'morn'), (v) => v >= TC.morning), why: (v, p) => `오전 경기 ${fmt.pct(v)}(${col(p).n}판 중 ${col(p).morn}판)` });
-  def({ id: 'weekend', k: '주말 전사', group: '활동', w: 42, d: '주말에 몰아서 함', rule: `토·일 경기가 ${fmt.pct(TC.weekend)} 이상(${TC.col}판 이상${COL})`, pick: () => every(colEnough, (p) => share(p, 'wkend'), (v) => v >= TC.weekend), why: (v, p) => `주말 경기 ${fmt.pct(v)}(${col(p).n}판 중 ${col(p).wkend}판)` });
+  def({ id: 'ladder-addict', capped: true, capBy: '래더 비율이 높은 순', k: '래더 중독', group: '활동', w: 50, d: '거의 래더만 함', rule: `래더 경기 비율 ${100 - TC.ladderNl}% 이상(${CFG.minGames}판 이상 · 전체 기록)`, pick: () => every(enough, (p) => p.nl, (v) => v <= TC.ladderNl), why: (v) => `래더 ${100 - v}%`, sortV: (v, p) => -v + p.games / 1e7 });
+  def({ id: 'rookie', capped: true, capBy: '가장 최근에 시작한 순', k: '신병', group: '활동', w: 45, d: '최근에 경기를 시작함', rule: `첫 경기 기록이 ${TC.rookie}일 안(전체 기록)`, pick: () => every(ranked, (p) => (p.first ? Math.floor((NOW - Date.parse(p.first + 'T12:00:00+09:00')) / DAY) : null), (v) => v >= 0 && v < TC.rookie), why: (v, p) => `첫 경기 ${fmt.date(p.first)}`, sortV: (v) => -v });
+  def({ id: 'comeback', capped: true, capBy: '오래 쉰 순', k: '귀환자', group: '활동', w: 44, d: '오래 쉬다 돌아옴', rule: `${TC.backGap}일 넘게 쉬다 최근 ${TC.backIn}일 안에 다시 경기${COL}`, pick: () => every(ranked, (p) => col(p).back, (v) => v > 0), why: (v) => `${v}일 쉬고 돌아옴` });
+  def({ id: 'night-owl', capped: true, capBy: '비율이 높은 순', k: '올빼미', group: '활동', w: 42, d: '새벽에 자주 함', rule: `0~6시 경기가 ${fmt.pct(TC.night)} 이상(${TC.col}판 이상${COL})`, pick: () => every(colEnough, (p) => share(p, 'night'), (v) => v >= TC.night), why: (v, p) => `새벽 경기 ${fmt.pct(v)}(${col(p).n}판 중 ${col(p).night}판)`, sortV: (v, p) => v + col(p).n / 1e6 });
+  def({ id: 'early-bird', capped: true, capBy: '비율이 높은 순', k: '아침형 인간', group: '활동', w: 42, d: '오전에 자주 함', rule: `6~12시 경기가 ${fmt.pct(TC.morning)} 이상(${TC.col}판 이상${COL})`, pick: () => every(colEnough, (p) => share(p, 'morn'), (v) => v >= TC.morning), why: (v, p) => `오전 경기 ${fmt.pct(v)}(${col(p).n}판 중 ${col(p).morn}판)`, sortV: (v, p) => v + col(p).n / 1e6 });
+  def({ id: 'weekend', capped: true, capBy: '비율이 높은 순', k: '주말 전사', group: '활동', w: 42, d: '주말에 몰아서 함', rule: `토·일 경기가 ${fmt.pct(TC.weekend)} 이상(${TC.col}판 이상${COL})`, pick: () => every(colEnough, (p) => share(p, 'wkend'), (v) => v >= TC.weekend), why: (v, p) => `주말 경기 ${fmt.pct(v)}(${col(p).n}판 중 ${col(p).wkend}판)`, sortV: (v, p) => v + col(p).n / 1e6 });
   // 리그·클랜전(late: refreshTitles가 LG·CL에서 받은 값으로)
   const golds = (p) => (late.medals[p.id] || []).filter((m) => m.kind === 'gold');
   const warOf = (p) => late.war.find((e) => e.p && e.p.id === p.id) || null;
@@ -3807,14 +3810,17 @@ const DB = (() => {
     const rows = new Map(overRows(over).map((r) => [r.id, r]));
     const out = [];
     const holdersOf = (x) => {
-      const hs = x.pick().map((e) => ({ p: e.p, v: e.v, why: x.why(e.v, e.p), sv: x.sortV ? x.sortV(e.v) : e.v }));
+      const hs = x.pick().map((e) => ({ p: e.p, v: e.v, why: x.why(e.v, e.p), sv: x.sortV ? x.sortV(e.v, e.p) : e.v }));
       hs.sort((a, b) => (Number.isFinite(b.sv) && Number.isFinite(a.sv) ? b.sv - a.sv : 0) || a.p.name.localeCompare(b.p.name, 'en', { sensitivity: 'base' }));
       return hs.map(({ p, v, why }) => ({ p, v, why, hand: false }));
     };
+    const mapGot = new Set(); // 맵 지박령은 한 사람에게 하나(12/11): 많이 나온 맵부터, 이미 받은 사람은 다음 사람에게
     for (const x of TDEFS) {
       let holders = [];
       try { holders = holdersOf(x); } catch (e) { console.error('칭호 계산', x.id, e); }
-      out.push({ id: x.id, k: x.k, d: x.d, k0: x.k, d0: x.d, rule: x.rule, group: x.group, w: x.w, late: !!x.late, special: false, off: false, tier: x.tier, place: x.place, holders });
+      if (x.mapOne) { const h1 = holders.find((y) => !mapGot.has(y.p.id)); holders = h1 ? [h1] : []; if (h1) mapGot.add(h1.p.id); }
+      else if (x.capped && holders.length > TC.cap) holders = holders.slice(0, TC.cap);
+      out.push({ id: x.id, k: x.k, d: x.d, k0: x.k, d0: x.d, rule: x.capped ? `${x.rule} · 많아야 ${TC.cap}명(${x.capBy})` : x.rule, group: x.group, w: x.w, late: !!x.late, special: false, off: false, tier: x.tier, place: x.place, holders });
     }
     for (const r of rows.values()) {
       if (out.some((t) => t.id === r.id) || !cut(r.k, 20)) continue;
@@ -3864,8 +3870,8 @@ const DB = (() => {
       if (t.off) continue;
       for (const x of t.holders) (mine.get(x.p.id) || mine.set(x.p.id, []).get(x.p.id)).push({ id: t.id, k: t.k, d: t.d, rule: t.rule, why: x.why, group: t.group, w: t.w, n: t.holders.length, hand: x.hand });
     }
-    // 보이는 순서: 무게가 큰 것, 같으면 받은 사람이 적은 것
-    for (const p of persons) p.titles = (mine.get(p.id) || []).sort((a, b) => b.w - a.w || a.n - b.n || a.k.localeCompare(b.k, 'ko'));
+    // 보이는 순서(12/11 오후 바꿈): 받은 사람이 적은(귀한) 것 먼저, 같으면 무게가 큰 것. 서열 줄은 첫 칭호 하나만 보임
+    for (const p of persons) p.titles = (mine.get(p.id) || []).sort((a, b) => a.n - b.n || b.w - a.w || a.k.localeCompare(b.k, 'ko'));
     return TITLES;
   }
   // 클랜전 세트 → 대회 점수 기록(우리 선수가 사람과 이어진 세트만, 강퇴자 빼고)
@@ -5711,7 +5717,7 @@ const V = (() => {
             nm(p, [h('span', { class: 'mx-v dup' }, h('span', null, `래더 ${m.lad == null ? '없음' : m.lad}`), ' · ', h('span', null, `내전 ${m.elo == null ? '없음' : m.elo}`),
               m.bonus.pt ? [' · ', h('span', { class: 'mx-b' }, `대회 +${m.bonus.pt}`)] : null,
               m.absent.pt ? [' · ', h('span', { class: 'mx-a' }, `내전 부족 -${m.absent.pt}`)] : null),
-              p.titles.length && typeof TT !== 'undefined' ? h('span', { class: 'mx-tt' }, TT.short(p, 2)) : null], false, { grade: false }),
+              p.titles.length && typeof TT !== 'undefined' ? h('span', { class: 'mx-tt' }, TT.short(p, 1)) : null], false, { grade: false }),
             h('span', { class: 'sc mx-sc' }, h('b', null, m.v), mtier(p)),
             h('span', { class: 'd-only sc c-dim' }, m.lad == null ? '-' : m.lad),
             h('span', { class: 'd-only sc c-dim' }, m.elo == null ? '-' : `${m.elo}(${m.eloN}판)`),
@@ -5748,7 +5754,7 @@ const V = (() => {
         const row = (p, sub) => h('a', { class: 'row' + (p.away ? ' away' : ''), href: '#p--' + p.id },
           h('span', { class: 'rk' + (p.ladderRank && p.ladderRank <= 3 ? ' top' : '') }, p.ladderRank || '-'),
           app.icon(p, 24),
-          nm(p, sub || (p.titles.length && typeof TT !== 'undefined' ? TT.short(p, 2) : null) || `${fmt.num(p.games)}판 · 승률 ${fmt.pct(p.winRate)}`, sub ? false : !p.titles.length),
+          nm(p, sub || (p.titles.length && typeof TT !== 'undefined' ? TT.short(p, 1) : null) || `${fmt.num(p.games)}판 · 승률 ${fmt.pct(p.winRate)}`, sub ? false : !p.titles.length),
           h('span', { class: 'sc' }, p.mmr ? [tier(p.mmr.cur), h('b', null, p.mmr.cur.v)] : h('span', { class: 'c-dim' }, '-')),
           h('span', { class: 'd-only sc c-dim' }, p.mmr ? `${p.mmr.max.t} ${p.mmr.max.v}` : '-'),
           h('span', { class: 'd-only rate' }, wbar(p.w, p.l), h('small', null, `${fmt.pct(p.winRate)} · ${fmt.num(p.w)}승 ${fmt.num(p.l)}패`)),
@@ -14570,7 +14576,7 @@ const ST = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "aa2b1335ba"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "b991acdaf5"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
