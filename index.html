@@ -2301,9 +2301,10 @@ span.md-wrap > canvas.md {
 .ch-stage { position: relative; display: block; overflow: hidden; line-height: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .ch-stage:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
 .ch-img { position: absolute; display: block; max-width: none; user-select: none; -webkit-user-drag: none; pointer-events: none; }
-.ch-img[hidden] { display: none; }
+.ch-number { position:absolute; background-size:100% 100%; pointer-events:none; }
+.ch-img[hidden], .ch-img[hidden] + .ch-number { display: none; }
 .ch-base { position: absolute; left: 8px; right: 8px; bottom: calc(6px * var(--z, 1)); height: max(2px, calc(4px * var(--z, 1))); background: var(--gc, var(--sub)); }
-.ch-stage.away .ch-img { filter: grayscale(0.6) brightness(0.8); }
+.ch-stage.away .ch-img, .ch-stage.away .ch-number { filter: grayscale(0.6) brightness(0.8); }
 .ch-bdg { display: inline-flex; align-items: center; gap: 4px; flex: none; line-height: 0; }
 .ch-bdg canvas { display: block; flex: none; image-rendering: pixelated; image-rendering: crisp-edges; }
 .ch-bdg canvas.ch-md { width: 16px; height: 16px; }
@@ -5124,7 +5125,7 @@ const IC = (() => {
   return { draw };
 })();
 
-const THUG_CHARS = {"px":2,"stage":{"w":182,"h":200,"base":10},"chars":{"terran":{"name":"테란","s":0.95,"kb":100.1,"q":90,"f":[{"src":"terran_0.webp?v=019f1a06","w":113.5,"h":145.0,"x":35.3,"lift":0.0},{"src":"terran_1.webp?v=05daeb83","w":127.0,"h":139.0,"x":31.4,"lift":0.0},{"src":"terran_2.webp?v=0f6cac8b","w":142.5,"h":129.5,"x":14.1,"lift":0.0},{"src":"terran_3.webp?v=dc9f9b0a","w":166.0,"h":134.0,"x":10.0,"lift":0.0},{"src":"terran_4.webp?v=d8e0aa14","w":122.0,"h":112.5,"x":29.1,"lift":0.0},{"src":"terran_5.webp?v=c1b4ffa6","w":112.5,"h":149.5,"x":35.1,"lift":0.0}]},"zerg":{"name":"저그","s":1.05,"kb":90.0,"q":90,"f":[{"src":"zerg_0.webp?v=52c655f0","w":150.5,"h":101.5,"x":7.9,"lift":0.0},{"src":"zerg_1.webp?v=5b68d5f1","w":147.5,"h":88.5,"x":9.6,"lift":0.0},{"src":"zerg_2.webp?v=04d35305","w":167.5,"h":96.5,"x":6,"lift":0.0},{"src":"zerg_3.webp?v=0222f3b1","w":158.0,"h":139.5,"x":6,"lift":17.3},{"src":"zerg_4.webp?v=fcb44683","w":151.5,"h":149.5,"x":13.3,"lift":0.0},{"src":"zerg_5.webp?v=97cb455a","w":122.0,"h":93.0,"x":30.4,"lift":0.0}]},"protoss":{"name":"프로토스","s":1.04,"kb":113.4,"q":90,"f":[{"src":"protoss_0.webp?v=57bb2d52","w":127.5,"h":149.5,"x":26.3,"lift":0.0},{"src":"protoss_1.webp?v=d299c2c0","w":111.0,"h":146.0,"x":36.0,"lift":0.0},{"src":"protoss_2.webp?v=bb0e9351","w":113.5,"h":138.5,"x":33.7,"lift":0.0},{"src":"protoss_3.webp?v=48b9c8c9","w":112.0,"h":145.0,"x":34.1,"lift":13.7},{"src":"protoss_4.webp?v=debbdb0a","w":98.5,"h":165.5,"x":46.3,"lift":0.0},{"src":"protoss_5.webp?v=3442c78c","w":137.5,"h":138.5,"x":22.6,"lift":0.0}]},"bb10":{"name":"강백호 10번","s":1.0,"kb":108.5,"q":90,"f":[{"src":"bb10_0.webp?v=dbfe08ea","w":96.0,"h":160.5,"x":39.9,"lift":0.0},{"src":"bb10_1.webp?v=4b79f46f","w":169.5,"h":128.0,"x":6.5,"lift":0.0},{"src":"bb10_2.webp?v=ef736357","w":142.5,"h":133.5,"x":22.4,"lift":0.0},{"src":"bb10_3.webp?v=bff33513","w":73.0,"h":164.5,"x":51.5,"lift":13.2},{"src":"bb10_4.webp?v=9a17c72b","w":137.5,"h":167.5,"x":24.7,"lift":9.9},{"src":"bb10_5.webp?v=b17ab175","w":120.0,"h":161.5,"x":27.5,"lift":11.9}]},"bb11":{"name":"서태웅 11번","s":1.0,"kb":82.2,"q":90,"f":[{"src":"bb11_0.webp?v=2a472dde","w":60.5,"h":157.5,"x":60.5,"lift":0.0},{"src":"bb11_1.webp?v=b9e98d13","w":131.5,"h":124.5,"x":18.8,"lift":0.0},{"src":"bb11_2.webp?v=63602f21","w":122.0,"h":139.5,"x":25.6,"lift":0.0},{"src":"bb11_3.webp?v=889c6ba7","w":149.0,"h":147.0,"x":21.2,"lift":0.0},{"src":"bb11_4.webp?v=15ed5dd0","w":109.5,"h":170.5,"x":36.1,"lift":13.2},{"src":"bb11_5.webp?v=bd2eedbe","w":62.0,"h":166.5,"x":59.3,"lift":0.0}]},"bb14":{"name":"정대만 14번","s":0.99,"kb":73.4,"q":90,"f":[{"src":"bb14_0.webp?v=8ad5aa61","w":69.5,"h":154.5,"x":57.1,"lift":0.0},{"src":"bb14_1.webp?v=6b9e60d1","w":80.5,"h":136.5,"x":50.0,"lift":0.0},{"src":"bb14_2.webp?v=e1bddc0b","w":105.0,"h":133.5,"x":41.3,"lift":0.0},{"src":"bb14_3.webp?v=67d70954","w":35.0,"h":166.5,"x":73.7,"lift":14.4},{"src":"bb14_4.webp?v=06a28780","w":77.5,"h":154.5,"x":52.2,"lift":0.0},{"src":"bb14_5.webp?v=e12bb73c","w":88.0,"h":131.5,"x":47.3,"lift":0.0}]},"coach":{"name":"안선생님","s":0.84,"kb":83.0,"q":90,"f":[{"src":"coach_0.webp?v=0013ad45","w":89.0,"h":133.0,"x":44.9,"lift":0.0},{"src":"coach_1.webp?v=a552c11b","w":105.0,"h":132.0,"x":41.2,"lift":0.0},{"src":"coach_2.webp?v=c5cebfe7","w":92.0,"h":133.0,"x":44.8,"lift":0.0},{"src":"coach_3.webp?v=fe80f686","w":96.5,"h":132.0,"x":47.1,"lift":0.0},{"src":"coach_4.webp?v=da76f5d0","w":88.0,"h":133.0,"x":47.4,"lift":0.0},{"src":"coach_5.webp?v=15922b85","w":88.0,"h":132.0,"x":49.0,"lift":0.0}]},"girl":{"name":"채소연","s":0.83,"kb":53.4,"q":90,"f":[{"src":"girl_0.webp?v=91f736f1","w":43.0,"h":131.5,"x":70.5,"lift":0.0},{"src":"girl_1.webp?v=a860aecf","w":65.0,"h":133.0,"x":60.1,"lift":0.0},{"src":"girl_2.webp?v=bb79cace","w":82.5,"h":130.0,"x":46.0,"lift":0.0},{"src":"girl_3.webp?v=991b3bfa","w":108.0,"h":128.0,"x":43.8,"lift":0.0},{"src":"girl_4.webp?v=c70206b1","w":72.5,"h":130.5,"x":55.1,"lift":0.0},{"src":"girl_5.webp?v=900052b9","w":58.5,"h":135.0,"x":58.1,"lift":0.0}]}},"v":"03e338b1"};
+const THUG_CHARS = {"stage":{"w":182,"h":200,"base":10},"chars":{"zerg":{"name":"저그","f":[{"src":"mini_zerg_0.png?v=abb3af6450","action":"대기","tile":[-41,-8,256],"w":170.0,"h":140.0,"x":3.0,"lift":0.0},{"src":"mini_zerg_1.png?v=1811ba20a8","action":"냄새 맡기","tile":[-45,0,256],"w":162.0,"h":122.0,"x":3.0,"lift":0.0},{"src":"mini_zerg_2.png?v=32aa5326d1","action":"달리기","tile":[-23,24,226],"w":174.797,"h":104.172,"x":3.484,"lift":0.031},{"src":"mini_zerg_3.png?v=43997e5652","action":"도약","tile":[-41,-38,256],"w":168.0,"h":168.0,"x":3.0,"lift":16.0},{"src":"mini_zerg_4.png?v=ce2c08be37","action":"포효","tile":[-35,-26,256],"w":160.0,"h":174.0,"x":13.0,"lift":0.0},{"src":"mini_zerg_5.png?v=a0628fa892","action":"웅크려 자기","tile":[-37,-6,256],"w":150.0,"h":134.0,"x":17.0,"lift":0.0}]},"protoss":{"name":"프로토스","f":[{"src":"mini_protoss_0.png?v=91e21c69b3","action":"사이오닉 검 켜기","tile":[-36,-20,256],"w":152.0,"h":162.0,"x":16.0,"lift":0.0},{"src":"mini_protoss_1.png?v=e972047549","action":"걷기","tile":[-47,-22,256],"w":134.0,"h":166.0,"x":15.0,"lift":0.0},{"src":"mini_protoss_2.png?v=08991e6ba7","action":"달리기","tile":[-43,-16,256],"w":164.0,"h":154.0,"x":3.0,"lift":0.0},{"src":"mini_protoss_3.png?v=be30770d6d","action":"점프","tile":[-35,-36,256],"w":144.0,"h":156.0,"x":21.0,"lift":20.0},{"src":"mini_protoss_4.png?v=e843bf8588","action":"인사","tile":[-42,-18,256],"w":134.0,"h":158.0,"x":20.0,"lift":0.0},{"src":"mini_protoss_5.png?v=539cc39b74","action":"명상","tile":[-38,-18,256],"w":154.0,"h":158.0,"x":14.0,"lift":0.0}]},"terran":{"name":"테란","f":[{"src":"mini_terran_0.png?v=dd99e7b4ea","action":"대기","tile":[-42,-16,256],"w":138.0,"h":156.0,"x":18.0,"lift":0.0},{"src":"mini_terran_1.png?v=5d6c2080bc","action":"행군","tile":[-37,-16,256],"w":146.0,"h":156.0,"x":19.0,"lift":0.0},{"src":"mini_terran_2.png?v=5f1ba4e618","action":"달리기","tile":[-38,-16,256],"w":164.0,"h":154.0,"x":8.0,"lift":0.0},{"src":"mini_terran_3.png?v=fb85fd050b","action":"사격","tile":[-21,13,224],"w":175.0,"h":129.5,"x":3.5,"lift":0.25},{"src":"mini_terran_4.png?v=80b4dca6d5","action":"웅크리기","tile":[-33,0,256],"w":154.0,"h":122.0,"x":19.0,"lift":0.0},{"src":"mini_terran_5.png?v=38eaa40439","action":"경례","tile":[-32,-22,256],"w":158.0,"h":166.0,"x":18.0,"lift":0.0}]},"bb11":{"name":"서태웅 11번","f":[{"src":"mini_bb11_0.png?v=0b9282f977","action":"공 들고 서기","tile":[-36,-24,256],"w":104.0,"h":172.0,"x":40.0,"lift":0.0,"number":[63,70,73,79]},{"src":"mini_bb11_1.png?v=e3ef1958b9","action":"낮은 드리블","tile":[-38,-20,256],"w":136.0,"h":162.0,"x":22.0,"lift":0.0,"number":[61,75,70,81]},{"src":"mini_bb11_2.png?v=ac672097df","action":"돌파 드리블","tile":[-41,-20,256],"w":124.0,"h":162.0,"x":25.0,"lift":0.0,"number":[58,73,68,80]},{"src":"mini_bb11_3.png?v=ab750e3102","action":"체스트 패스","tile":[-27,-22,256],"w":154.0,"h":168.0,"x":25.0,"lift":0.0,"number":[53,73,62,81]},{"src":"mini_bb11_4.png?v=3affed81e2","action":"레이업","tile":[-29,-33,250],"w":128.906,"h":171.875,"x":31.547,"lift":12.062,"number":[62,67,71,75]},{"src":"mini_bb11_5.png?v=7db06920b4","action":"팔짱 끼기","tile":[-40,-24,256],"w":102.0,"h":170.0,"x":38.0,"lift":0.0,"number":[62,78,73,81]}]},"bb10":{"name":"강백호 10번","f":[{"src":"mini_bb10_0.png?v=266624b0fd","action":"허리에 손 얹기","tile":[-40,-24,256],"w":104.0,"h":172.0,"x":36.0,"lift":0.0,"number":[63,74,75,83]},{"src":"mini_bb10_1.png?v=7becf7a896","action":"수비 자세","tile":[-38,-18,256],"w":154.0,"h":158.0,"x":14.0,"lift":0.0,"number":[60,78,71,86]},{"src":"mini_bb10_2.png?v=5354ac61c5","action":"박스아웃","tile":[-41,-20,256],"w":140.0,"h":162.0,"x":17.0,"lift":0.0,"number":[52,70,67,81]},{"src":"mini_bb10_3.png?v=2143b569c6","action":"리바운드","tile":[-36,-33,251],"w":82.359,"h":172.562,"x":48.32,"lift":11.219,"number":[63,72,75,80]},{"src":"mini_bb10_4.png?v=52d30b05c0","action":"덩크","tile":[-25,-38,256],"w":148.0,"h":168.0,"x":29.0,"lift":16.0,"number":[54,70,66,80]},{"src":"mini_bb10_5.png?v=8b49a38e2a","action":"승리 점프","tile":[-36,-34,256],"w":118.0,"h":154.0,"x":34.0,"lift":18.0,"number":[62,68,74,77]}]},"bb14":{"name":"정대만 14번","f":[{"src":"mini_bb14_0.png?v=eea5dafa9e","action":"손끝으로 공 돌리기","tile":[-43,-24,256],"w":108.0,"h":172.0,"x":31.0,"lift":0.0,"number":[66,70,78,80]},{"src":"mini_bb14_1.png?v=4d51b4af38","action":"패스 받기","tile":[-40,-22,256],"w":122.0,"h":168.0,"x":28.0,"lift":0.0,"number":[59,77,70,82]},{"src":"mini_bb14_2.png?v=9995f3bd90","action":"공 잡고 기회 보기","tile":[-38,-18,256],"w":126.0,"h":160.0,"x":28.0,"lift":0.0,"number":[59,70,70,80]},{"src":"mini_bb14_3.png?v=659504f551","action":"3점 슛","tile":[-33,-30,244],"w":83.875,"h":173.469,"x":47.062,"lift":10.312,"number":[66,68,76,77]},{"src":"mini_bb14_4.png?v=1bde50917e","action":"슛 팔로스루","tile":[-41,-24,256],"w":118.0,"h":170.0,"x":29.0,"lift":0.0,"number":[61,63,71,72]},{"src":"mini_bb14_5.png?v=7ea5fc1095","action":"숨 고르기","tile":[-40,-18,256],"w":118.0,"h":158.0,"x":30.0,"lift":0.0,"number":[64,68,75,75]}]},"coach":{"name":"안선생님","f":[{"src":"mini_coach_0.png?v=0e93ba1049","action":"뒷짐 지기","tile":[-41,-18,256],"w":106.0,"h":158.0,"x":35.0,"lift":0.0},{"src":"mini_coach_1.png?v=e58fee5eb1","action":"걷기","tile":[-36,-18,256],"w":128.0,"h":160.0,"x":28.0,"lift":0.0},{"src":"mini_coach_2.png?v=c25ba53aec","action":"안경 고쳐 쓰기","tile":[-34,-18,256],"w":120.0,"h":158.0,"x":34.0,"lift":0.0},{"src":"mini_coach_3.png?v=89efe6f4d4","action":"작전판 설명","tile":[-32,-20,256],"w":132.0,"h":162.0,"x":30.0,"lift":0.0},{"src":"mini_coach_4.png?v=110e90be4a","action":"타임아웃 신호","tile":[-36,-20,256],"w":110.0,"h":164.0,"x":38.0,"lift":0.0},{"src":"mini_coach_5.png?v=fd2631985e","action":"박수","tile":[-35,-20,256],"w":112.0,"h":162.0,"x":37.0,"lift":0.0}]},"girl":{"name":"채소연","f":[{"src":"mini_girl_0.png?v=ca5b3d835b","action":"공 안고 서기","tile":[-43,-20,256],"w":98.0,"h":162.0,"x":37.0,"lift":0.0},{"src":"mini_girl_1.png?v=2b3f3b7d89","action":"손 흔들기","tile":[-43,-18,256],"w":114.0,"h":160.0,"x":29.0,"lift":0.0},{"src":"mini_girl_2.png?v=61846603d8","action":"공 들고 달리기","tile":[-40,-18,256],"w":124.0,"h":160.0,"x":26.0,"lift":0.0},{"src":"mini_girl_3.png?v=04dedc2b57","action":"바운드 패스","tile":[-27,-18,256],"w":144.0,"h":158.0,"x":29.0,"lift":0.0},{"src":"mini_girl_4.png?v=da4fca84eb","action":"응원하기","tile":[-40,-20,256],"w":106.0,"h":162.0,"x":36.0,"lift":0.0},{"src":"mini_girl_5.png?v=b8d2590af6","action":"박수","tile":[-39,-20,256],"w":104.0,"h":164.0,"x":37.0,"lift":0.0}]}},"v":"2571a1727e"};
 /* THUG 클랜 — 캐릭터 온몸 그림(2026-12-04, 전역 CH). 클랜 마스터 결정(12/4):
    - 프로필·꾸미기(와 맞대결)의 큰 그림은 캐릭터 온몸 그림. 누르면 동작 1~5가 차례로 움직였다가 서기(0)로 돌아옴.
      목록의 작은 얼굴과 등급 테두리는 초상(portraits.*.js) 그대로.
@@ -5135,8 +5136,8 @@ const THUG_CHARS = {"px":2,"stage":{"w":182,"h":200,"base":10},"chars":{"terran"
      id = 'chr-' + 이름(소문자)의 해시 16자리(CH.idOf), data = { chr: 캐릭터 id, name: 이름 소문자 }. k 칸이 없어
      옛 화면의 model.js fillTitles·titleadmin.js는 이 줄을 칭호로 읽지 않고 건너뜀. 새 화면은 isRow로 명시적으로 뺌.
      읽을 때는 id가 아니라 data.name(그 사람의 대표 이름·다른 아이디 어느 것이든)으로 찾음. '기본'으로 되돌리면 줄을 지움(null).
-   그림: art/chars_20261204/web_sprites.py가 assets/chars/에 만든 webp와 manifest(build_site.py가 THUG_CHARS로 넣음).
-   크기·발 자리·캐릭터별 배율은 그 스크립트 한곳. 서기 그림만 먼저 받고 나머지는 처음 누를 때 받음. */
+   그림: assets/chars의 투명 PNG 8종, 각 6동작. 실제 몸의 범위와 원본 타일 위치는 manifest.json에 둡니다.
+   첫 동작만 먼저 받고 나머지는 처음 누를 때 받습니다. */
 const CH = (() => {
   'use strict';
   const M = typeof THUG_CHARS !== 'undefined' && THUG_CHARS && THUG_CHARS.chars ? THUG_CHARS : null;
@@ -5262,6 +5263,21 @@ const CH = (() => {
   // o: { zoom(무대 배율, 기본 1), flip(왼쪽 보기), wrap(무대 → 바깥 틀, 예: views의 comm), fallback(그림을 못 받으면 대신 놓을 것, 예: 옛 초상) }
   // 등급은 발밑 받침 줄의 색(.g0~.g6의 --gc). 자리 비움은 흐리게
   // 돌려주는 것: wrap(무대) 또는 무대. 그림이 없는 판(THUG_CHARS 없음)이면 fallback()
+  // 여백까지 포함한 PNG의 좌표. 작은 대결은 발밑 중앙, 큰 그림은 무대 왼쪽 위가 원점입니다.
+  function position(im, f, z, flip, small) {
+    const S = M.stage;
+    const [x,y,w] = f.tile || [f.x, S.h - S.base - f.h - f.lift, f.w];
+    const left = (flip ? S.w - x - w : x) - (small ? S.w / 2 : 0);
+    const top = y - (small ? S.h - S.base : 0);
+    im.style.left = left * z + 'px';
+    im.style.top = top * z + 'px';
+    im.style.width = w * z + 'px';
+    im.style.height = (f.tile ? w : f.h) * z + 'px';
+    if (flip) im.style.transform = 'scaleX(-1)';
+    if (f.tile && !small && z === 1) im.style.imageRendering = 'pixelated';
+    if (f.action) im.dataset.action = f.action;
+  }
+
   function stage(app, p, o = {}) {
     const cid = of(p);
     const C = ok() && M.chars[cid];
@@ -5281,12 +5297,21 @@ const CH = (() => {
       im.alt = '';
       im.decoding = 'async';
       im.draggable = false;
-      const left = flip ? S.w - f.x - f.w : f.x;
-      im.style.cssText = `left:${(left * z).toFixed(1)}px;bottom:${((S.base + f.lift) * z).toFixed(1)}px;width:${(f.w * z).toFixed(1)}px;height:${(f.h * z).toFixed(1)}px`
-        + (flip ? ';transform:scaleX(-1)' : '');
+      position(im, f, z, flip, false);
       im.hidden = n !== 0;
       im.src = 'assets/chars/' + f.src;
       box.append(im);
+      // 맞대결 오른쪽은 왼쪽을 보되 유니폼 숫자는 원본 방향으로 읽히게 합니다.
+      if (flip && f.number) {
+        const [l,t,r,b] = f.number, [x,y,size] = f.tile;
+        const number = h('span', {class:'ch-number','aria-hidden':'true'});
+        number.style.left = (S.w - x - (l + r) * size / 128) * z + 'px';
+        number.style.top = y * z + 'px';
+        number.style.width = number.style.height = size * z + 'px';
+        number.style.backgroundImage = 'url("' + im.src + '")';
+        number.style.clipPath = 'inset(' + [t,128-r,128-b,l].map(v=>v*100/128+'%').join(' ') + ')';
+        box.append(number);
+      }
       imgs[n] = im;
       return im;
     };
@@ -5368,7 +5393,7 @@ const CH = (() => {
   };
   const TICK = 200, LOOP = 12;
   const PLAN = ['s', 's', 's', 'h', 'h', 'd', 'd', 'd', 'd', 'd', 'd', 'd']; // 마주 섬 3장 → 한 대 2장 → 쓰러짐 7장
-  const DUEL = { w: 64, h: 32, z: 0.165, base: 1 }; // 캐릭터 키 25px쯤(가장 높이 뛰는 그림도 칸 안)
+  const DUEL = { w: 64, h: 32, z: 0.16, base: 1 }; // 캐릭터 키 25px쯤(가장 높이 뛰는 그림도 칸 안)
   const SOLO = { w: 64, h: 64, base: 3 };
 
   // 그림 하나를 같은 박자로 넘기는 시계 하나. 화면에서 빠진 그림은 다음 박자에 놓음. 탭이 숨으면 쉼(움직임 줄이기 설정은 보지 않음)
@@ -5401,9 +5426,7 @@ const CH = (() => {
       im.alt = '';
       im.decoding = 'async';
       im.draggable = false;
-      const left = flip ? CX - f.x - f.w : f.x - CX;
-      im.style.cssText = `left:${(left * z).toFixed(1)}px;top:${(-(f.h + f.lift) * z).toFixed(1)}px;width:${(f.w * z).toFixed(1)}px;height:${(f.h * z).toFixed(1)}px`
-        + (flip ? ';transform:scaleX(-1)' : '');
+      position(im, f, z, flip, true);
       im.hidden = true;
       im.src = 'assets/chars/' + f.src;
       box.append(im);
@@ -15494,7 +15517,7 @@ const ST = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "bf1864f51f"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "fbb35da4a4"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
