@@ -2675,7 +2675,7 @@ const fmt = (() => {
     days(d) { return d === 0 ? '오늘' : d === 1 ? '어제' : `${d}일 전`; },
     active(d) { return d === 0 ? '오늘 경기' : `${d}일 전`; },
     len(s) { const m = Math.floor(s / 60), r = s % 60; return `${m}:${String(r).padStart(2, '0')}`; },
-    lenKo(s) { return `${Math.round(s / 60)}분`; },
+    lenKo(s) { return s > 0 && s < 60 ? Math.round(s) + '초' : s > 0 ? Math.round(s / 60) + '분' : '시간 미상'; },
     pct(x) { return Math.round(x * 100) + '%'; },
     num(n) { return Number(n).toLocaleString('ko-KR'); },
   };
@@ -15421,7 +15421,7 @@ const ST = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "098c52cc94"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "69831fa948"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
@@ -15960,6 +15960,7 @@ const ST = (() => {
     live.offline = !!offline;
     live.showingAt = bundle.meta.fetchedAt;
     dataAt = Date.now();
+    if (!offline && location.protocol === 'https:') void checkBuild();
     document.getElementById('snapshot').textContent = JSON.stringify(bundle);
     people = bundle && Array.isArray(bundle.persons) ? bundle.persons : [];
     gate.hidden = true;
