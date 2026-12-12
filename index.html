@@ -1162,7 +1162,7 @@ select.field option { background: #0a1530; color: var(--tx); }
 .fresh-info a { display:inline-block; margin:4px 0 0; }
 
 .member-refresh { display:flex; gap:8px 12px; align-items:center; background:rgba(30,71,116,.22); padding:10px 14px; border-bottom:1px solid var(--edge-dim); }
-.member-refresh-status { min-width:0; line-height:1.55; color:var(--sub); font:var(--f-s); line-height:1.55; overflow-wrap:anywhere; word-break:keep-all; }
+.member-refresh-status { min-width:0; color:var(--sub); font:var(--f-s); line-height:1.55; overflow-wrap:anywhere; word-break:keep-all; }
 .member-refresh-btn { min-height:40px; min-width:104px; flex-shrink:0; }
 .member-refresh-btn:disabled { opacity:1; color:var(--sub); background:#101d33; border-color:var(--edge-dim); }
 @media(max-width:420px){.member-refresh{padding:10px;gap:9px;} .member-refresh-btn { min-width:96px; }}
@@ -5985,7 +5985,7 @@ const V = (() => {
       h('div', {class:'fresh-times'},
         h('span', null, '최근 경기 ', h('b',null,first ? played(first) : '없음')),
         person && ladder && ladder !== first ? h('span', null, '최근 래더 ', h('b',null,played(ladder))) : null,
-        h('span', null, stamp ? '점수 확인 ' + fmt.when(Date.parse(stamp)) : '명단 확인 ' + fmt.when(roster)),
+        h('span', {class:'score-checked-at'}, stamp ? '점수 확인 ' + fmt.when(Date.parse(stamp)) : '명단 확인 ' + fmt.when(roster)),
         reason ? h('span', {class:'fresh-warn'}, reason) : null),
       check,
       h('div', {class:'fresh-info'},
@@ -6507,18 +6507,26 @@ const V = (() => {
       if (!alive) return;
       const wait = Math.max(0,Math.ceil((until-Date.now())/1000));
       button.disabled = busy || pending() || wait>0 || LIVE.offline;
-      button.textContent = pending() ? current.state==='queued' ? '요청 접수' : '조회 중'
+      const buttonText = pending() ? current.state==='queued' ? '요청 접수' : '조회 중'
         : wait ? Math.floor(wait/60)+'분 '+String(wait%60).padStart(2,'0')+'초 후' : '내 래더 갱신';
+      if (button.textContent!==buttonText) button.textContent=buttonText;
       const hint = {queued:'갱신을 요청했습니다. 이 화면을 닫아도 됩니다.',running:'한국 서버 점수와 최근 경기를 확인하고 있습니다.',
         same:'확인한 점수와 전적이 그대로입니다.',updated:'새 기록을 반영했습니다.',
         delayed:'새 기록을 확인하지 못해 기존 점수를 유지했습니다.',failed:'조회에 실패했습니다. 잠시 후 다시 시도해 주세요.',
         expired:'요청 시간이 지났습니다. 다시 요청해 주세요.',denied:'이 아이디의 본인 확인 상태를 확인해 주세요.'};
       const at=Date.parse(current?.done || current?.at);
-      status.textContent = LIVE.offline ? '연결이 돌아오면 갱신할 수 있습니다.'
+      const message = LIVE.offline ? '연결이 돌아오면 갱신할 수 있습니다.'
         : misses ? '요청 상태를 확인하지 못했습니다. 잠시 후 다시 확인합니다.'
         : current?.state==='updated' && LIVE.newData ? '새 전적 보기를 누르면 점수가 바뀝니다.'
         : hint[current?.state] && (pending() || wait || current.state==='expired') ? label+(Number.isFinite(at)?fmt.hm(at)+' · ':'')+hint[current.state]
         : base;
+      if (status.textContent!==message) status.textContent=message;
+      if (current?.state==='same' && current.done && (p.mmr?.alias || p.name).toLowerCase()===name &&
+          at>Date.parse(p.mmr?.checkedAt || DB.S.meta.rosterAt || DB.S.meta.fetchedAt)) {
+        const stamp=block.closest('.pf')?.querySelector('.score-checked-at');
+        const checked='점수 확인 '+fmt.when(at);
+        if (stamp && stamp.textContent!==checked) stamp.textContent=checked;
+      }
     }
     async function ask(submit) {
       if (busy || !alive || LIVE.offline || ME.nameLc()!==name) return;
@@ -15486,7 +15494,7 @@ const ST = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "9094e20f53"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "bf1864f51f"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
