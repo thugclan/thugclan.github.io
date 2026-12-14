@@ -3942,17 +3942,24 @@ const MD = (() => {
    입력 경기는 한 덩어리처럼 새 것부터(시각 내림차순) 주면 사이트 model.js의 내전 점수와 똑같이 나온다
    (같은 시각 경기의 차례까지 같게 하려고 model.js처럼 시각 오름차순 안정 정렬을 씀). */
 (function (root) {
-  // 내전 점수 기준. model.js CFG와 같은 값이어야 함(바꾸면 둘 다)
-  const CFG = { eloStart: 1000, kNew: 40, kStd: 24, kNewN: 10, upset: 150, tz: 9 };
+  // 전적 화면과 연간 결산이 함께 쓰는 내전 점수와 이변 기준.
+  const CFG = { eloStart: 1000, kNew: 40, kStd: 24, kNewN: 10, upset: 150, upsetMin: 5, upsetWindow: 10, tz: 9 };
   // 시상식 기준(원장님 12/5: 성장상은 내전 점수로, 래더 최고점 부문은 뺌)
   const AW = { rateMin: 20, rateOpp: 5, runOpp: 3, growMin: 20, top: 3 }; // 12/6 원장님: 승률은 상대 5명 이상, 연승은 그 연승 안에 상대 3명 이상
 
   const kstDate = (time) => new Date(time + CFG.tz * 3600e3); // getUTC*로 읽으면 한국 시각
   const dayOf = (time) => kstDate(time).toISOString().slice(0, 10);
 
-  // 내전 점수를 시간 차례로 처음부터 계산. 경기마다 g.before([A, B] 점수), g.upset(150점 이상 낮은 쪽이 이김)을 붙여 돌려줌
+  const upsetRule = '경기 직전 내전 점수가 상대보다 ' + CFG.upset + '점 이상 낮은 사람이 이긴 경기. '
+    + '이전 맞대결이 ' + CFG.upsetMin + '판 이상이면 최근 ' + CFG.upsetWindow + '판까지의 승률이 50% 미만이어야 합니다.';
+
+  function isUpset(gap, priorWins, priorGames) {
+    return gap >= CFG.upset && (priorGames < CFG.upsetMin || priorWins * 2 < priorGames);
+  }
+
+  // 오래된 경기부터 처리한다. 승패 미확정 경기는 맞대결 기록과 점수에서 모두 제외한다.
   function eloRun(list) {
-    const elo = new Map();
+    const elo = new Map(), recent = new Map();
     const fresh = () => ({ r: CFG.eloStart, n: 0, w: 0, l: 0 });
     const out = [];
     for (const g of list) {
@@ -3964,10 +3971,20 @@ const MD = (() => {
       const ka = ea.n < CFG.kNewN ? CFG.kNew : CFG.kStd, kb = eb.n < CFG.kNewN ? CFG.kNew : CFG.kStd;
       const da = Math.round(ka * (sa - expA)), db = Math.round(kb * ((1 - sa) - (1 - expA)));
       const before = [ea.r, eb.r];
+      // 아이디 순서가 바뀌어도 같은 두 사람의 직전 맞대결만 센다. 이번 승리는 판정 뒤에 추가한다.
+      const key = A.id < B.id ? A.id + '|' + B.id : B.id + '|' + A.id;
+      const history = recent.get(key) || [];
+      const winnerId = g.p[g.winner].id;
+      const gap = before[1 - g.winner] - before[g.winner];
+      const upset = isUpset(gap, history.filter(id => id === winnerId).length, history.length);
+      history.push(winnerId);
+      if (history.length > CFG.upsetWindow) history.shift();
+      recent.set(key, history);
+
       ea.r += da; eb.r += db; ea.n++; eb.n++;
       if (sa) { ea.w++; eb.l++; } else { eb.w++; ea.l++; }
       elo.set(A.id, ea); elo.set(B.id, eb);
-      out.push({ g, before, after: [ea.r, eb.r], n: [ea.n, eb.n], upset: before[g.winner] + CFG.upset <= before[1 - g.winner] });
+      out.push({ g, before, after: [ea.r, eb.r], n: [ea.n, eb.n], delta: [da, db], upset });
     }
     return { elo, steps: out };
   }
@@ -4115,7 +4132,7 @@ const MD = (() => {
     const list = [
       { k: 'irate', label: '무결점', rule: `내전 승률 1위(내전 ${o.rateMin}판 이상이고 상대한 클랜원이 ${o.rateOpp}명 이상)`, rows: per((i) => (i.n >= o.rateMin && (i.no || 0) >= o.rateOpp ? i.w / i.n : null), 0), sub: (x) => `${x.e.i.w}승 ${x.e.i.l}패 · 상대 ${x.e.i.no}명` },
       { k: 'streak', label: '멈추지 않는 자', rule: `내전 최장 연승(그 연승 안에 서로 다른 상대가 ${o.runOpp}명 이상)`, rows: per((i) => i.bd || null, 2), sub: (x) => `${x.v}연승` },
-      { k: 'giant', label: '거인 사냥꾼', rule: `내전 점수가 ${CFG.upset}점 이상 높은 상대를 이긴 횟수 1위`, rows: per((i) => i.up), sub: (x) => `${x.v}번` },
+      { k: 'giant', label: '거인 사냥꾼', rule: '이변 승리 횟수 1위. ' + upsetRule, rows: per((i) => i.up), sub: (x) => `${x.v}번` },
       { k: 'grow', label: '대기만성', rule: `내전 점수가 가장 많이 오른 클랜원(내전 ${o.growMin}판 이상 · 처음 10판을 마친 점수에서 올해 마지막 점수까지)`,
         rows: per((i) => (i.n >= o.growMin && i.e && i.e.g != null ? i.e.g : null)), sub: (x) => `${x.e.i.e.b} → ${x.e.i.e.e}` },
       ...[['T', '강철 사령관'], ['Z', '군단의 군주'], ['P', '황금 함대장']].map(([r, nm]) => ({ k: 'race' + r, label: nm, rule: `${RN[r]} 내전 승수 1위`, rows: per((i) => (i.r[r] ? i.r[r][0] : null)), sub: (x) => `${RN[r]} ${x.e.i.r[r][0]}승 ${x.e.i.r[r][1]}패` })),
@@ -4132,16 +4149,17 @@ const MD = (() => {
     return list;
   }
 
-  const YS = { CFG, AW, build, awards, eloRun };
+  const YS = { CFG, AW, build, awards, eloRun, isUpset, upsetRule };
   if (typeof module === 'object' && module && module.exports) module.exports = YS;
   else root.YS = YS;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 /* THUG 클랜 — 기록 계산: 서열, 내전 점수(ELO), 천적·숙적, 칭호, 자동 대사 */
 function buildRecords(S, basisOnly = false) {
+  const season = typeof YS !== 'undefined' ? YS : require('./yearsum.js');
   // 기준 숫자(정식판에서는 운영진 화면에서 바꿈)
   const CFG = {
-    randomPct: 20, eloStart: 1000, kNew: 40, kStd: 24, kNewN: 10, ranked: 3, upset: 150,
+    randomPct: 20, ...season.CFG, ranked: 3,
     activeDays: 7, restDays: 14, relMin: 3, rivalMin: 5, minGames: 30, teasing: false,
     // 맞대결 종합 예상: 요소별 가중치(쓸 수 없는 요소는 빼고 나머지를 합 1로 다시 나눔)
     pred: { wL: 0.35, wE: 0.25, wH: 0.35, wF: 0.10, half: 30, cK: 3, formN: 10, formMin: 5, fLo: 0.1, fHi: 0.9 },
@@ -4265,23 +4283,13 @@ function buildRecords(S, basisOnly = false) {
   // 주간 소식 '래더 최다승': 그 주 처음(t)부터 기록이 다 모였는지. t 뒤에 경기한 정식·테스터 모두
   const ladWeekFull = (t) => ranked.every((p) => !p.last || Date.parse(p.last + 'T23:59:59+09:00') < t || hasFrom(p, t));
 
-  // 내전 점수(ELO): 시간순으로 처음부터 다시 계산
-  const elo = new Map();
-  const fresh = () => ({ r: CFG.eloStart, n: 0, w: 0, l: 0 });
+  // 내전 점수와 이변은 연간 결산과 동일하게 판정한다.
   const internalGames = games.filter((g) => g.internal);
   const scoredGames = internalGames.filter((g) => g.winner >= 0);
-  for (const g of scoredGames.slice().sort((a, b) => a.time - b.time)) {
-    const [A, B] = g.p;
-    const ea = elo.get(A.id) || fresh(), eb = elo.get(B.id) || fresh();
-    const expA = 1 / (1 + 10 ** ((eb.r - ea.r) / 400));
-    const sa = g.winner === 0 ? 1 : 0;
-    const ka = ea.n < CFG.kNewN ? CFG.kNew : CFG.kStd, kb = eb.n < CFG.kNewN ? CFG.kNew : CFG.kStd;
-    const da = Math.round(ka * (sa - expA)), db = Math.round(kb * ((1 - sa) - (1 - expA)));
-    g.elo = { before: [ea.r, eb.r], delta: [da, db] };
-    g.upset = g.elo.before[g.winner] + CFG.upset <= g.elo.before[1 - g.winner];
-    ea.r += da; eb.r += db; ea.n++; eb.n++;
-    if (sa) { ea.w++; eb.l++; } else { eb.w++; ea.l++; }
-    elo.set(A.id, ea); elo.set(B.id, eb);
+  const { elo, steps } = season.eloRun(scoredGames.slice().sort((a, b) => a.time - b.time));
+  for (const { g, before, delta, upset } of steps) {
+    g.elo = { before, delta };
+    g.upset = upset;
   }
   // 내전 점수는 모든 내전으로 계산하되, 서열에는 정식·테스터만
   const eloRank = [...elo.entries()].filter(([id]) => byId.get(id).ranked).map(([id, e]) => ({ id, ...e })).sort((a, b) => b.r - a.r);
@@ -4371,6 +4379,28 @@ function buildRecords(S, basisOnly = false) {
     return o;
   })();
   if (basisOnly) return mixBase;
+
+  // 서버에 종전 기준의 연간 요약이 남아 있어도 전체 내전이 있는 묶음은 즉시 바로잡는다.
+  // 외부 경기까지 필요한 나머지 결산과 원본, 확정된 시상 기록은 건드리지 않는다.
+  if (S.year?.v === 1 && S.year.p) {
+    const wins = new Map();
+    let total = 0;
+    for (const g of scoredGames) {
+      if (new Date(g.time + season.CFG.tz * 3600e3).getUTCFullYear() !== S.year.y) continue;
+      total++;
+      if (!g.upset) continue;
+      const id = g.p[g.winner].id;
+      wins.set(id, (wins.get(id) || 0) + 1);
+    }
+    if (total === S.year.nI) {
+      const p = { ...S.year.p };
+      for (const [id, row] of Object.entries(p)) {
+        const up = wins.get(id) || 0;
+        if (row.i && row.i.up !== up) p[id] = { ...row, i: { ...row.i, up } };
+      }
+      S = { ...S, year: { ...S.year, p } };
+    }
+  }
   const gradeName = (g) => GR.names[g] || GR.names[1];
   // 종합 점수 → 등급(1~6)과 등급 안 티어(1~3, 1티어가 가장 높음. 갓은 티어 없음)
   const gradeOf = (v) => {
@@ -4604,7 +4634,7 @@ function buildRecords(S, basisOnly = false) {
     { k: 'eloRate', group: '내전(모은 경기)', label: '내전 승률', sample: true, cond: `내전 ${CFG.boardElo}전 이상`, ok: (p) => !!p.elo && p.elo.n >= CFG.boardElo, val: (p) => p.elo.w / p.elo.n, tie: (p) => p.elo.n, show: (v) => fmt.pct(v), sub: (p) => `${pctS(p.elo.w, p.elo.l)} · 내전 점수 ${p.elo.r}` },
     { k: 'eloWins', group: '내전(모은 경기)', label: '내전 다승', sample: true, cond: '내전 1승 이상', ok: (p) => !!p.elo && p.elo.w > 0, val: (p) => p.elo.w, show: (v) => `${v}승`, sub: (p) => `내전 ${p.elo.n}판 · ${pctS(p.elo.w, p.elo.l)}` },
     { k: 'streak', group: '내전(모은 경기)', label: '내전 연승', sample: true, cond: '지금 내전 1연승 이상(가장 최근 경기부터)', ok: (p) => p.streak > 0, val: (p) => p.streak, show: (v) => `${v}연승`, sub: (p) => `모은 경기 최고 ${p.bestStreak}연승` },
-    { k: 'upsets', group: '내전(모은 경기)', label: '이변 횟수', sample: true, cond: `내전 점수가 ${CFG.upset}점 이상 높은 상대를 내전에서 1번 이상 이김`, ok: (p) => p.upsets > 0, val: (p) => p.upsets, show: (v) => `${v}번`, sub: (p) => (p.elo ? `내전 ${p.elo.n}판` : '') },
+    { k: 'upsets', group: '내전(모은 경기)', label: '이변 횟수', sample: true, cond: season.upsetRule, ok: (p) => p.upsets > 0, val: (p) => p.upsets, show: (v) => `${v}번`, sub: (p) => (p.elo ? `내전 ${p.elo.n}판` : '') },
     vsBoard('T'), vsBoard('Z'), vsBoard('P'),
   ];
   const board = (k) => {
@@ -4703,7 +4733,7 @@ function buildRecords(S, basisOnly = false) {
   def({ id: 'apm', k: 'APM 1위', w: 80, d: '손이 가장 빠름(평균)', rule: `평균 APM 1위(${CFG.minGames}판 이상 · 전체 기록)`, pick: () => tops(enough, (p) => p.apm), why: (v) => `평균 APM ${v}` });
   def({ id: 'streak-best', k: '연승왕', w: 76, d: '내전 최고 연승 기록 1위', rule: `내전 최고 연승 1위(${TC.bestStreak}연승 이상${COL})`, pick: () => tops(ranked, (p) => p.bestStreak, { min: TC.bestStreak }), why: (v) => `최고 ${v}연승` });
   def({ id: 'streak-now', k: '연승 중', w: 75, d: '지금 내전 연승이 가장 김', rule: `지금 이어지는 내전 연승 1위(3연승 이상${COL})`, pick: () => tops(ranked, (p) => p.streak, { min: 3 }), why: (v) => `${v}연승 중` });
-  def({ id: 'giant', k: '거인 사냥꾼', w: 72, d: '나보다 강한 상대를 가장 많이 잡음', rule: `내전 점수가 ${CFG.upset}점 이상 높은 상대를 이긴 판 수 1위(1번 이상${COL})`, pick: () => tops(ranked, (p) => p.upsets, { min: 1 }), why: (v) => `강한 상대 잡은 판 ${v}번` });
+  def({ id: 'giant', k: '거인 사냥꾼', w: 72, d: '내전에서 이변을 가장 많이 일으킨 사람', rule: '이변 승리 횟수 1위(1회 이상' + COL + '). ' + season.upsetRule, pick: () => tops(ranked, (p) => p.upsets, { min: 1 }), why: (v) => `이변 승리 ${v}번` });
   def({ id: 'apm-peak', k: '광속 손', w: 64, d: '한 판 APM 최고 기록', rule: `한 판 APM 1위(5분 넘게 걸린 판${COL})`, pick: () => tops(ranked, (p) => (col(p).apm ? col(p).apm.v : null)), why: (v, p) => `한 판 APM ${v}(${fmt.day(col(p).apm.t)} · ${col(p).apm.map})` });
   def({ id: 'fast-win', k: '6분 컷', w: 62, d: '6분 안에 끝낸 승리가 가장 많음', rule: `2~6분 사이에 이긴 판 수 1위(${TC.fast}번 이상 · 2분 안에 끝난 판은 뺌${COL})`, pick: () => tops(ranked, (p) => col(p).fast, { min: TC.fast }), why: (v) => `6분 안 승리 ${v}번` });
   def({ id: 'long-win', k: '광물 다 캠', w: 60, d: '25분 넘는 긴 경기 승리가 가장 많음', rule: `25분 넘게 걸려 이긴 판 수 1위(${TC.long}번 이상${COL})`, pick: () => tops(ranked, (p) => col(p).long, { min: TC.long }), why: (v) => `25분 넘는 승리 ${v}번` });
@@ -14563,7 +14593,7 @@ const TA = (() => {
    기사 = { k: 종류, s: 점수, t: 일이 난 시각, title, sub, href, who: [사람 id], pic: 사람 | 'clan' }
    종류와 점수(큰 제목은 점수가 가장 높은 것):
      war 클랜전(최근 3일 안 경기일, 100~108) · league 리그(우승 95, 결승 대진 80, 4강 70, 그 밖 대진 55, 결과 50, 개막 45, 풀리그 진행 45)
-     upset 이변(래더 또는 내전 점수가 150점 넘게 낮은 쪽이 이긴 내전, 80~) · top 래더 1위(30~40, 기간 끝이 지금일 때만)
+     upset 이변(내전 점수와 이전 맞대결 기준, 80~) · top 래더 1위(30~40, 기간 끝이 지금일 때만)
      peak 래더 최고점 경신(62~) · streak 내전·래더 3연승 이상(56~) · grind 많이 한 사람(하루 8판 이상, 44~)
      rival 오래 붙은 두 사람(내전 6판 이상, 승률 35~65%)의 맞대결(52~) · pick 승부 예측 마감(46, picks.js: 라운드 마감 시각이 지났고 찍은 사람이 있을 때)
    래더 티어 오름·새 1위는 만들지 않음: 지난 래더 점수 기록이 없음(아래 '래더 점수' 주석)
@@ -14571,7 +14601,6 @@ const TA = (() => {
    제목 틀: 종류마다 2~3가지. 고른 차례대로 '날짜 + 종류'로 정한 자리에서 돌려 씀(같은 날이면 늘 같은 제목, 무작위 아님) */
 const NS = (() => {
   const DAY = DB.DAY, KST = 9 * 3600e3, HOUR = 3600e3;
-  const UPSET = DB.CFG.upset; // 이변 기준 점수 차(model.js와 같음)
   // 이름은 앞의 thug_를 떼고 씀. 떼면 숫자만 남는 아이디(thug_14123)는 '14판'처럼 숫자와 헷갈려 그대로 둠
   const strip = (n) => { const s0 = String(n == null ? '' : n), s = s0.replace(/^thug_/i, ''); return !s || /^\d+$/.test(s) ? s0 : s; };
   const nm = (p) => (p ? (/^\d+$/.test(p.short) ? p.name : p.short) : '?');
@@ -14613,7 +14642,7 @@ const NS = (() => {
     open: [(v) => `${v.lg} ${v.rd} 대진`, (v) => `${v.lg} 개막과 ${v.rd} 대진 공개`],
     adv: [(v) => `${v.w}의 ${v.lg} ${v.next} 진출`, (v) => `${v.lg} ${v.rd}에서 ${v.w} 승리`],
     rr: [(v) => `${v.lg} ${v.done}/${v.total}경기 진행`, (v) => `${v.lg} ${v.done}경기 치러`],
-    upset: [(v) => `${jo(v.w, '이/가')} ${v.l}에게 ${v.ww}승`],
+    upset: [(v) => `${v.w}, ${v.l} 상대로 이변`],
 
     top: [(v) => `본좌 ${v.p} 종합 ${v.v}점으로 서열 1위`, (v) => `서열 1위는 종합 ${v.v}점의 ${v.p}`],
     peak: [(v) => `${v.p} 래더 최고점 ${v.v}점 경신`, (v) => `${v.p} 래더 ${v.v}점으로 최고 기록`, (v) => `최고점 ${v.v}점 찍은 ${v.p}`],
@@ -14734,21 +14763,15 @@ const NS = (() => {
     return art('league', 45, Math.max(...tin), T.rr, { lg: name, done: pr.done, total: pr.total }, sub, '#league--' + lg.id, [], 'clan');
   }
 
-  // 이변: 기간 안 내전에서 점수가 150점 넘게 낮은 쪽이 이김.
-  //   내전 점수(그 경기 직전, 전적 화면의 '이변' 표시와 같음)를 먼저 봄. 래더 점수는 지금 점수밖에 없어 최근 3일 안 경기에만,
-  //   그리고 내전 점수로는 이긴 쪽이 150점 넘게 앞섰던 판은 빼고 씀(래더와 내전 실력이 다른 사람이 날마다 '이변'으로 나오지 않게)
+  // 전적·결산과 동일한 경기별 판정을 쓴다. 현재 래더 점수로 과거 결과를 재분류하지 않는다.
   function upsets(W, out, taken) {
     const pairs = new Map();
     for (const g of DB.games) {
       if (!g.internal || g.winner < 0 || !inW(W, g.time)) continue;
       const Wp = DB.byId.get(g.p[g.winner].id), Lp = DB.byId.get(g.p[1 - g.winner].id);
       if (!ok(Wp) || !Lp) continue;
-      const lw = ladNow(Wp), ll = ladNow(Lp);
-      const eW = g.elo ? g.elo.before[g.winner] : null, eL = g.elo ? g.elo.before[1 - g.winner] : null;
-      let hit = null;
-      if (g.upset && g.elo) hit = { by: 'elo', wv: eW, lv: eL };
-      else if (lw && ll && ll.v - lw.v > UPSET && g.time >= DB.NOW - 3 * DAY && !(g.elo && eW - eL > UPSET)) hit = { by: 'lad', wv: lw.v, lv: ll.v };
-      if (!hit) continue;
+      if (!g.upset || !g.elo) continue;
+      const hit = { wv: g.elo.before[g.winner], lv: g.elo.before[1 - g.winner] };
       const key = Wp.id + '>' + Lp.id;
       const e = pairs.get(key);
       if (!e || g.time > e.t) pairs.set(key, { W: Wp, L: Lp, t: g.time, hit });
@@ -14757,7 +14780,8 @@ const NS = (() => {
       const between = DB.games.filter((g) => g.internal && g.winner >= 0 && inW(W, g.time) && g.p.some((x) => x.id === e.W.id) && g.p.some((x) => x.id === e.L.id));
       const ww = between.filter((g) => g.p[g.winner].id === e.W.id).length, n = between.length;
       const d = e.hit.lv - e.hit.wv;
-      const sub = `내전 ${n}전 ${ww}승 · ${e.hit.by === 'lad' ? '현재 래더' : '대결 직전 내전'} 점수 차 ${d}점`; // 래더는 지금 점수뿐(경기 때 점수 기록 없음)
+      const count = between.filter(g => g.upset && g.p[g.winner].id === e.W.id).length;
+      const sub = `내전 ${n}전 ${ww}승 중 이변 ${count}번 · 대결 직전 내전 점수 차 ${d}점`;
       const s = 80 + Math.min(15, Math.floor(d / 20)) + (ww * 2 >= n ? 5 : -15);
       out.push(art('upset', s, e.t, T.upset, { w: nm(e.W), l: nm(e.L), lv: e.hit.lv, d, ww }, sub, `#duel--${e.W.id}--${e.L.id}`, [e.W.id, e.L.id], e.W));
       taken.add(pairKey(e.W.id, e.L.id));
@@ -14887,7 +14911,7 @@ const NS = (() => {
       kinds.set(a.k, (kinds.get(a.k) || 0) + 1);
       out.push(a);
     }
-    // 제목: 고른 차례대로 같은 종류 안에서 틀을 돌려 씀(래더·내전 이변처럼 틀 묶음이 둘이어도 종류가 같으면 이어서). 시작 자리는 날짜와 종류로 정함
+    // 제목: 고른 차례대로 같은 종류 안에서 틀을 돌려 씀( 틀 묶음이 둘이어도 종류가 같으면 이어서). 시작 자리는 날짜와 종류로 정함
     const seed = fmt.dayKey(end - 1);
     const used = new Map();
     for (const a of out) {
@@ -15451,7 +15475,7 @@ const RCP = (() => {
         cell('승패', wl(i.w, i.l), `승률 ${rateTxt(i.w, i.l)}`),
         cell('최장 연승', i.bs ? `${i.bs}연승` : '-'),
         cell('내전 점수', i.e && i.e.s != null ? `${i.e.s} → ${i.e.e}` : '-', i.e && i.e.hi != null ? `올해 최고 ${i.e.hi}` : ''),
-        cell('이변 승', `${i.up || 0}번`, `${CFG_UPSET()}점 이상 높은 상대를 이김`),
+        cell('이변 승', `${i.up || 0}번`, YS.upsetRule),
         cell('주 종족', d.race ? raceName(d.race.r) : '-', d.race ? `1:1 ${fmt.pct(d.race.share)} · ${d.race.n}판` : ''))
         : h('p', { class: 'note' }, '올해 내전 기록 없음')));
     if (i) {
@@ -15476,7 +15500,6 @@ const RCP = (() => {
       h('a', { class: 'btn', href: '#p--' + encodeURIComponent(p.id) }, '프로필로')));
     return h('div', { class: 'stack rc' }, ...kids);
   }
-  const CFG_UPSET = () => (DB.CFG && DB.CFG.upset) || 150;
 
   const api = { view, data, has, href, year };
   if (typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.THUG_RCP = api;
@@ -16393,7 +16416,7 @@ const ST = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "e22b79054c"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "71bb486335"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
