@@ -3381,6 +3381,109 @@ a.aw-nm:hover { color: #fff; text-decoration: underline; text-underline-offset: 
  .chan .chan-in:has(> .inst-btn:not([hidden]))>.btn {padding-inline:4px}
 }
 
+/* 프로필의 도트 업적과 명경기 전시 */
+.hf-wrap {display:grid;gap:16px;min-width:0}
+.hf-wrap .hf-block {scroll-margin-top:16px;min-width:0;overflow:hidden}
+.hf-block .pnl-h {display:flex;gap:9px;flex-wrap:wrap;padding-block:6px}
+.hf-block h2 {font:var(--f-l)}
+.hf-block .hf-count {font:var(--f-sb);color:var(--sys);font-variant-numeric:tabular-nums}
+.hf-block .pnl-h button {margin-left:auto}
+.hf-in {display:grid;gap:12px;min-width:0;padding:14px}
+.hf-tiles {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.hf-badge {min-height:98px;padding:10px 2px;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;border:none;cursor:pointer;color:var(--tx);background:var(--control,#11264a);border-radius:var(--sm,5px);font:var(--f-sb);line-height:1.46}
+.hf-badge[aria-pressed=true],.hf-badge:hover {background:var(--first,#224582);box-shadow:inset 0 0 0 2px var(--link)}
+.hf-badge .hf-pixel {width:36px;height:36px;image-rendering:pixelated;margin-bottom:4px;filter:drop-shadow(0 2px 0 #06143836)}
+.hf-badge.locked .hf-pixel{filter:grayscale(1);opacity:.48}
+.hf-badge small,.hf-explain small,.hf-game p,.hf-row small {font:var(--f-s);color:var(--sub);line-height:1.45}
+.hf-badge small {font-variant-numeric:tabular-nums}
+.hf-explain{background:var(--in,#08152a);color:var(--tx);display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 12px;padding:10px 12px;font:var(--f-s);border-radius:8px}
+.hf-explain strong {font-weight:700;color:var(--link)}
+.hf-explain small {margin-left:auto}
+.hf-levels summary {display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;font:var(--f-sb);cursor:pointer}
+.hf-levels summary strong{color:var(--strong,var(--tx))}
+.hf-levels summary strong::after{content:'  ▾';color:var(--link)}
+.hf-levels[open] summary strong::after {content:'  ▴'}
+.hf-levels progress {width:100%;grid-column:1/-1;height:9px;border:none;appearance:none;background:var(--control,#233e63);border-radius:6px;overflow:hidden;accent-color:var(--sys)}
+.hf-levels progress::-webkit-progress-bar {background:var(--control,#233e63)}
+.hf-levels progress::-webkit-progress-value {background:var(--sys);border-radius:6px}
+.hf-levels .hf-next{grid-column:1/-1;font:var(--f-s);color:var(--sub)}
+.hf-levels ol {list-style:none;margin:9px 0 0;padding:0}
+.hf-levels li{display:grid;grid-template-columns:52px 1fr auto;gap:7px;align-items:center;font:var(--f-s);color:var(--sub);padding:5px}
+.hf-levels .earned {color:var(--tx);background:var(--control,#14284e)}
+.hf-levels .earned span:last-child {color:var(--sys)}
+.hf-game {text-align:center;padding:12px;background:var(--in,#08162e);border-radius:10px;min-width:0}
+.hf-game h3{font:var(--f-l);color:var(--strong,var(--tx));padding-top:5px}
+.hf-when {font:var(--f-s);color:var(--sub)}
+.hf-versus {display:grid;align-items:center;gap:8px;grid-template-columns:1fr auto 1fr;font:var(--f-sb)}
+.hf-versus b {font:var(--f-l)}
+.hf-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.hf-stage{isolation:isolate;display:grid;place-items:center;overflow:hidden;position:relative;height:111px;background:var(--pixelSky) 40% bottom / auto 120px no-repeat,radial-gradient(ellipse at 50% 90%,#284786,#0a1936);border-radius:6px;margin:9px 0 5px}
+.hf-stage .ch-vs{margin:0;transform:scale(3);image-rendering:pixelated}
+.hf-dialog {width:min(94vw,560px);max-width:none;max-height:min(90dvh,760px);padding:18px;background:var(--pnl);color:var(--tx);border:none;box-shadow:0 18px 68px #030b2470;border-radius:13px}
+.hf-dialog[open]{display:flex;flex-direction:column;gap:10px}
+.hf-dialog::backdrop {background:#020a1bc9}
+.hf-dialog h2 {font:var(--f-l)}
+.hf-search {display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:8px}
+.hf-dialog .field {min-width:0;min-height:40px}
+.hf-dialog .hf-actions {margin-top:0}
+.hf-dialog .hf-actions .btn {flex:1;min-height:42px}
+.hf-status {font:var(--f-sb);color:var(--sys)}
+.hf-results {min-height:85px;height:43dvh;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px}
+.hf-results>* {flex-shrink:0}
+.hf-selected{display:flex;gap:5px;flex-wrap:wrap}
+.hf-selected:empty{display:none}
+.hf-remove,.hf-row{font:var(--f-s);padding:6px 9px;cursor:pointer;background:var(--control,#193564);color:var(--tx);border:0;border-radius:6px}
+.hf-remove {background:var(--sel,#2655a1);color:var(--sel-text,#fff);max-width:100%;min-height:34px}
+.hf-row {display:grid;grid-template-columns:20px minmax(0,1fr) 20px;align-items:center;gap:7px;text-align:left;width:100%;padding:9px}
+.hf-row strong{font:var(--f-sb)}
+.hf-row small,.hf-row em{display:block}
+.hf-row em{font:var(--f-s);color:var(--link)}
+.hf-row::after{content:'+';font:700 17px Pre,sans-serif;text-align:center}
+.hf-row[aria-pressed=true]::after{content:'✓';color:var(--sys)}
+.hf-row[aria-pressed=true]{background:var(--first,#294977);box-shadow:inset 0 0 0 2px var(--link)}
+.hf-dialog .note {margin:0;font:var(--f-s);line-height:1.4;color:var(--sub)}
+:root .pf .prof-b .say.hf-speech{isolation:isolate;position:relative;margin-top:14px;border-radius:14px;padding:9px 14px;background:var(--quick,#18346a);box-shadow:none}
+.hf-speech::before{content:'';position:absolute;top:-6px;left:21px;width:14px;height:14px;transform:rotate(45deg);background:inherit;z-index:-1}
+:root .pf .hf-speech .say-k {color:var(--qtext,#ffde87)}
+:root .pf .pnl.prof.hf-night .prof-heading{background:var(--pixelSky) center bottom/auto 100%,linear-gradient(107deg,#132952,#244681 56%,#122049);padding:11px 16px;min-height:70px;align-items:center;isolation:isolate}
+:root .pf .hf-night .prof-heading .prof-name{color:#fff8de}
+.ch-stage.hf-world {background:var(--pixelSky) 41% bottom / auto 100% no-repeat,linear-gradient(#0a1541,#254d95);isolation:isolate}
+.ch-stage .hf-orbit{position:absolute;left:17%;right:17%;bottom:4%;height:13%;pointer-events:none;background:radial-gradient(ellipse,#ffe884a0 8%,#ffcd4640 46%,transparent 70%);z-index:2}
+.ch-stage .hf-orbit::before,.ch-stage .hf-orbit::after {content:'';position:absolute;left:9%;top:30%;width:4px;height:4px;background:#ffe677;box-shadow:14px -5px #fff0aa,78px 5px #ffdc65,93px -8px #fff7d1,5px 9px #61ccff,54px 8px #fff}
+.ch-stage .hf-orbit::after{left:15%;top:12%;opacity:.65}
+.hf-aura .ch-img,.hf-aura .ch-number,.hf-legend .ch-img,.hf-legend .ch-number{z-index:1}
+.hf-aura::before{content:'';position:absolute;inset:4% 0 0;border-radius:50%;background:radial-gradient(ellipse at center,#79f6ff25 35%,#69eaff9c 49%,#4375ff4f 58%,transparent 70%);pointer-events:none}
+.hf-burst {position:absolute;left:50%;top:52%;pointer-events:none;z-index:3;display:none}
+.hf-burst i{position:absolute;width:5px;height:8px;background:#ffdb62;transform:rotate(var(--angle)) translateY(-63px)}
+.hf-burst i:nth-child(3n){background:#8bfff6}
+.hf-burst i:nth-child(3n+1){background:#ff8975}
+.hf-win>.hf-burst,.hf-special>.hf-burst{display:block}
+.hf-legend .hf-pixel{position:absolute;top:0;left:39%;width:22%;height:auto;z-index:2;image-rendering:pixelated;pointer-events:none}
+.hf-wings{position:absolute;inset:18% 0 15%;background:linear-gradient(#ffeb9e,#e99921 45%,#fff4ba 70%,#ffb120);clip-path:polygon(0 5%,48% 44%,52% 44%,100% 5%,97% 29%,86% 39%,95% 37%,90% 54%,77% 62%,89% 61%,80% 75%,61% 86%,50% 98%,39% 86%,20% 75%,11% 61%,23% 62%,10% 54%,5% 37%,14% 39%,3% 29%)}
+@media(prefers-reduced-motion:no-preference) {
+ .hf-orbit::before{animation:hf-spark 1.8s ease-in-out infinite}
+ .hf-aura::before{animation:hf-pulse 2.8s ease-in-out infinite}
+ .hf-win>.hf-burst i {animation:hf-pop .75s ease-out var(--delay) both}
+ .hf-special>.hf-burst i{animation:hf-finale 2.4s ease-out var(--delay) infinite}
+}
+@keyframes hf-spark{0%,100%{opacity:.2}50%{transform:translateY(-9px);opacity:1}}
+@keyframes hf-pulse{0%,100%{opacity:.64;transform:scale(.91)}50%{opacity:1;transform:scale(1.04)}}
+@keyframes hf-pop{0%{transform:rotate(var(--angle)) translateY(-23px);opacity:0}15%{opacity:1}100%{transform:rotate(var(--angle)) translateY(-95px);opacity:0}}
+@keyframes hf-finale{0%,47%{transform:rotate(var(--angle)) translateY(-20px);opacity:0}53%{opacity:1}87%,100%{transform:rotate(var(--angle)) translateY(-85px);opacity:0}}
+@media(max-width:520px){
+ .hf-block .pnl-h{padding:6px 10px;gap:6px}
+ .hf-in{padding:10px}
+ .hf-badge {font-size:12px}
+ .hf-badge small {font-size:11px}
+ .hf-dialog {padding:12px;gap:8px}
+ .hf-dialog .field{font-size:14px}
+ .hf-search {grid-template-columns:minmax(0,1fr) 84px}
+ .hf-row {padding:8px 6px;gap:4px}
+ .hf-dialog .hf-results {height:39dvh}
+ .hf-block .pnl-h .btn.sm{padding-inline:7px}
+}
+@media(max-height:520px){.hf-dialog[open]{display:block;overflow:auto}.hf-dialog[open]>*{margin-block:7px}.hf-dialog .hf-results{height:42dvh}}
+
 </style>
 <div class="sky" aria-hidden="true"></div>
 <div id="gate" class="gate" hidden>
@@ -6201,6 +6304,7 @@ const CH = (() => {
         imgs[cur].hidden = true;
         im.hidden = false;
         cur = n;
+        box.classList.toggle('hf-win', n === ACT[cid]?.win);
         break;
       }
       schedule();
@@ -6488,6 +6592,384 @@ const SB = (() => {
   }
 
   return { PREFIX, idOf, isRow, hidden, of, has, put, panel, nameOk, typeName };
+})();
+
+/* 수집기와 사이트가 공유하는 업적 계산. 일자와 단계만 공개하고 계정별 보관함은 수집기에 둔다. */
+const THUG_HONORS = (() => {
+  const DAY = 86400000;
+  const day = time => new Date(time + 9 * 3600000).toISOString().slice(0,10);
+  const badges = [
+    ['first','첫 발자국','내전 첫 승'],
+    ['break','인간 승리','한 상대에게 내리 5판 이상 진 뒤 첫 승리'],
+    ['rival','천적 극복','5판 이상 붙어 승률이 20% 이하였던 상대에게 승리'],
+    ['tour','도장 깨기','서로 다른 클랜원 20명에게 승리'],
+    ['races','삼족 정복','한국 시간 하루에 테란·저그·프로토스를 상대로 1대1 승리'],
+    ['hundred','백전노장','내전 100판'],
+    ['thousand','천판의 사나이','내전 1,000판'],
+    ['peak','한계 돌파','수집한 일별 래더 최고 점수 경신'],
+    ['back','다시 돌아왔다','1대1 경기를 30일 이상 쉰 뒤 첫 승리'],
+  ];
+  const levels = [[30,'전용 말풍선'],[100,'발밑 별빛'],[200,'별밤 프로필 배경'],[300,'캐릭터 오라'],[500,'승리 세리머니'],[1000,'전설의 왕관과 날개']];
+  function calculate(people, games, log = {}, ledger = null, asOf = null) {
+    const rows = new Map();
+    for (const p of people) {
+      if (p.hidden) continue;
+      const key = p.acc ? 'account:' + p.acc : 'name:' + p.name.toLowerCase();
+      const old = ledger?.[key];
+      const badges = { ...old?.badges };
+      const give = (k, date) => { if (!badges[k] || date < badges[k]) badges[k] = date; };
+      const daily = new Map();
+      // 대표 명의 공개 아이디만 사용한다. 부캐 원문과 일별 원자료는 내보내지 않는다.
+      for (const a of (p.aliases || [p.name])) {
+        for (const [date, value] of Object.entries(log[a.toLowerCase()] || {})) {
+          const match = /^[A-Z]?(\d+)$/.exec(String(value));
+          if (match) daily.set(date, Math.max(daily.get(date) || 0, Number(match[1])));
+        }
+      }
+      let high = 0;
+      for (const date of [...daily.keys()].sort()) {
+        const now = daily.get(date);
+        if (high && now > high) give('peak',date);
+        high = Math.max(high, now);
+      }
+      // 같은 날 수동 갱신한 공개 아이디 점수도 지난 관측 최고치와 비교한다.
+      const previous = old?.high || 0;
+      const observed = Math.max(0, ...(p.ladderIds || []).map(a => a.cur?.v || 0));
+      if (asOf && Math.max(previous, high) && (observed > Math.max(previous, high) || (previous && high > previous))) {
+        give('peak', day(Date.parse(asOf)));
+      }
+      high = Math.max(previous, high, observed);
+      rows.set(p.id, { key, badges, give, high, n:0, rivals:new Map(), beaten:new Set(), races:new Set(), last:0, back:false });
+    }
+    const result = new Map();
+    for (const g of games.slice().sort((a,b) => a.t < b.t ? -1 : a.t > b.t ? 1 : 0)) {
+      if (g.p?.length !== 2 || g.p[0].id === g.p[1].id) continue;
+      const time = Date.parse(g.t);
+      if (!Number.isFinite(time)) continue;
+      const date = day(time);
+      const winner = g.p.findIndex(x => x.w === 1);
+      for (let i=0; i<2; i++) {
+        const r = rows.get(g.p[i].id);
+        if (!r) continue;
+        if (r.last && time - r.last >= 30 * DAY) r.back = true;
+        r.last = time;
+        if (winner < 0) continue;
+        if (winner === i && r.back) { r.give('back',date); r.back = false; }
+        const foe = g.p[1-i];
+        const member = rows.has(foe.id);
+        if (member) {
+          r.n++;
+          if (r.n === 100) r.give('hundred',date);
+          if (r.n === 1000) r.give('thousand',date);
+        }
+        const opponent = member ? foe.id : foe.n ? 'external:' + foe.n.toLowerCase() : null;
+        if (!opponent) continue;
+        const pair = r.rivals.get(opponent) || { n:0, w:0, lost:0 };
+        if (i === winner) {
+          if (member) r.give('first',date);
+          if (pair.lost >= 5) r.give('break',date);
+          if (pair.n >= 5 && pair.w * 5 <= pair.n) r.give('rival',date);
+          if (member) r.beaten.add(foe.id);
+          if (r.beaten.size >= 20) r.give('tour',date);
+          if (r.date !== date) { r.date=date; r.races.clear(); }
+          if (['T','Z','P'].includes(foe.r)) r.races.add(foe.r);
+          if (r.races.size === 3) r.give('races',date);
+          pair.w++; pair.lost=0;
+        } else pair.lost++;
+        pair.n++;
+        r.rivals.set(opponent,pair);
+      }
+    }
+    for (const [id,r] of rows) {
+      const n = Math.max(r.n, ledger?.[r.key]?.n || 0);
+      const entry = { n, badges:r.badges };
+      if (ledger) ledger[r.key] = { ...entry, high:r.high };
+      result.set(id,entry);
+    }
+    return result;
+  }
+  return { badges, levels, calculate, day };
+})();
+if (typeof module === 'object' && module.exports) module.exports = THUG_HONORS;
+
+/* THUG 프로필 업적, 내전 보상, 명경기 전시. 공유 정보에는 경기 식별자만 저장한다. */
+const HALL = (() => {
+  const {badges, levels, calculate, day} = THUG_HONORS;
+  let fallback, fallbackGames;
+  function earned(p) {
+    if (p.honors?.badges) return p.honors;
+    if (fallbackGames !== DB.games) { fallback = calculate(DB.all, DB.games); fallbackGames = DB.games; }
+    return fallback.get(p.id) || { n:0, badges:{} };
+  }
+  const level = p => earned(p).n;
+  const button = (text, cls, fn) => h('button',{type:'button',class:cls,onclick:fn},text);
+  const shortDate = d => d.slice(2).replaceAll('-','.');
+  const stamp = t => day(t).replaceAll('-','.') + ' ' + new Date(t+32400000).toISOString().slice(11,16);
+  // 각 업적의 16칸 도트 원본. 외곽과 밝은 면을 한 픽셀씩 그린다.
+  function pixel(id) {
+    const canvas=h('canvas',{width:16,height:16,class:'hf-pixel','aria-hidden':'true'});
+    const c=canvas.getContext('2d');
+    const rect=(x,y,w,d,f)=>{c.fillStyle=f;c.fillRect(x,y,w,d)};
+    const bar=rect;
+    const light='#fff4c8',gold='#ffbe3b',burn='#d66c22',blue='#63cbff',azure='#3073d5',red='#fa5548',green='#65e297',ink='#142648',white='#f5fcff';
+    const star=(x,y,f)=>{bar(x-1,y,3,1,f);bar(x,y-1,1,3,f)};
+    const gem=(x,y,f,lo)=>{bar(x+1,y,4,6,lo);bar(x,y+1,6,4,lo);bar(x+1,y,4,4,f);bar(x,y+1,5,2,f);bar(x+1,y+1,2,1,white)};
+    function wing(left) {
+      for(let j=0;j<5;j++){
+        const x=left?j:14-j;
+        bar(x,3+j,2,5,azure);bar(x,2+j,2,4,blue);bar(x,2+j,1,2,white);
+      }
+    }
+    switch(id){
+      case 'first':
+        bar(3,1,2,13,light);bar(4,2,6,6,red);bar(9,3,5,6,burn);bar(12,3,2,2,red);bar(12,7,2,2,red);
+        star(7,5,light);bar(1,13,10,2,azure);bar(2,12,5,1,blue);break;
+      case 'break':
+        for(let j=0;j<4;j++){bar(3+j,1+j*3,6-j,4,gold);bar(2+j,3+j*3,4,2,burn)}
+        bar(6,2,5,5,gold);bar(5,7,5,5,red);bar(7,10,2,4,light);bar(11,4,2,8,red);bar(10,7,4,5,gold);bar(4,12,9,2,burn);star(4,4,white);break;
+      case 'rival':
+        wing(1);wing(0);bar(4,4,8,7,burn);bar(5,4,6,8,gold);bar(6,12,4,2,burn);bar(7,13,2,2,gold);star(7,7,light);bar(6,2,4,2,red);break;
+      case 'tour':
+        for(let j=0;j<3;j++){bar(2+j*4,6-j*2,4,8+j%2,azure);bar(2+j*4,6-j*2,3,6,blue)}
+        bar(1,13,14,2,ink);bar(3,11,10,3,gold);bar(6,7,4,5,red);star(7,6,white);star(12,2,gold);break;
+      case 'races':
+        gem(5,1,gold,burn);gem(1,8,green,'#158463');gem(9,8,'#c397ff','#793abe');break;
+      case 'hundred':
+        bar(3,1,4,6,azure);bar(9,1,4,6,red);bar(5,4,6,4,blue);bar(3,7,10,6,burn);bar(5,5,6,10,burn);bar(4,7,8,5,gold);bar(5,6,6,7,gold);star(7,9,white);bar(9,8,1,3,light);break;
+      case 'thousand':
+        bar(1,3,14,3,burn);bar(2,6,12,2,gold);bar(4,2,8,7,gold);bar(3,1,10,2,light);
+        bar(5,9,6,1,burn);bar(7,9,2,4,gold);bar(4,12,8,2,light);bar(3,14,10,1,burn);star(8,5,white);break;
+      case 'peak':
+        for(let j=0;j<4;j++){bar(1+4*j,12-2*j,2,3+2*j,azure);bar(1+4*j,12-2*j,2,2,blue)}
+        for(let j=0;j<5;j++)bar(2+j*2,8-j,3,2,green);
+        bar(9,2,5,2,green);bar(12,2,2,5,green);star(4,3,light);break;
+      case 'back':
+        bar(3,2,9,2,green);bar(1,4,3,6,green);bar(11,3,3,4,green);bar(3,10,3,2,green);bar(5,12,7,2,green);
+        bar(9,6,7,2,gold);bar(10,8,5,1,gold);bar(11,9,3,1,gold);star(7,7,white);break;
+      case 'legend':
+        bar(1,3,2,8,gold);bar(13,3,2,8,gold);bar(3,6,10,5,burn);bar(2,8,12,4,gold);bar(6,4,4,5,gold);bar(7,2,2,3,light);
+        bar(2,12,12,2,light);bar(7,8,2,3,red);bar(4,9,1,2,blue);bar(11,9,1,2,blue);break;
+    }
+    return canvas;
+  }
+
+  function decorate(box,p) {
+    const n=level(p);
+    if(n>=100) box.append(h('span',{class:'hf-orbit','aria-hidden':'true'}));
+    if(n>=200) box.classList.add('hf-world');
+    if(n>=300) box.classList.add('hf-aura');
+    if(n>=500) box.append(burst());
+    if(n>=1000) {
+      box.classList.add('hf-legend');
+      box.append(pixel('legend'),h('span',{class:'hf-wings','aria-hidden':'true'}));
+    }
+  }
+  function burst(){
+    return h('span',{class:'hf-burst','aria-hidden':'true'},Array.from({length:12},(_,i)=>
+      h('i',{style:'--angle:'+i*30+'deg;--delay:'+(i%3)*55+'ms'})));
+  }
+
+  function collection(p){
+    const stats=earned(p), got=stats.badges, n=stats.n;
+    const count=badges.filter(([k])=>got[k]).length;
+    const next=levels.find(([at])=>at>n);
+    const explain=h('div',{class:'hf-explain',role:'status'});
+    const tiles=h('div',{class:'hf-tiles'});
+    const focus=[...badges].filter(([k])=>got[k]).sort((a,b)=>got[b[0]].localeCompare(got[a[0]]))[0]||badges[0];
+    function select(k){
+      const [,title,rule]=badges.find(([id])=>id===k);
+      for(const b of tiles.children)b.setAttribute('aria-pressed',String(b.dataset.badge===k));
+      explain.replaceChildren(h('strong',null,title),h('span',null,rule),
+        h('small',null,got[k]?got[k].replaceAll('-','.')+' 획득':'아직 달성하지 못했습니다.'));
+    }
+    for(const [key,title] of badges) {
+      const b=button([], 'hf-badge'+(got[key]?'':' locked'),()=>select(key));
+      b.dataset.badge=key;
+      b.setAttribute('aria-label',title+(got[key]?' 획득':' 미획득'));
+      b.append(pixel(key),h('span',null,title),h('small',null,got[key]?shortDate(got[key]):'미획득'));
+      tiles.append(b);
+    }
+    select(focus[0]);
+    const growth=h('details',{class:'hf-levels'},h('summary',null,
+      h('strong',null,'캐릭터 성장'),h('span',null,'내전 '+fmt.num(n)+'판'),
+      h('progress',{max:next?.[0]||1000,value:Math.min(n,1000),'aria-label':'다음 보상까지 내전 판수'}),
+      h('span',{class:'hf-next'},next?next[1]+'까지 '+fmt.num(next[0]-n)+'판':'전설의 왕관과 날개 획득')),
+      h('ol',null,levels.map(([at,title])=>h('li',{class:at<=n?'earned':''},
+        h('b',null,fmt.num(at)+'판'),h('span',null,title),h('span',null,at<=n?'사용 중':fmt.num(at-n)+'판 남음')))),
+      h('p',{class:'note'},'승패가 정해진 내전을 셉니다. 한 번 받은 보상은 계속 쓸 수 있습니다.'));
+    return h('section',{id:'pf-honors',class:'pnl hf-block'},
+      h('div',{class:'pnl-h'},h('h2',null,'개인 업적'),h('span',{class:'hf-count'},count+' / '+badges.length)),
+      h('div',{class:'hf-in'},tiles,explain,growth));
+  }
+
+  // 목록 순번이 달라져도 보존된다. 원래 아이디·방 제목은 공유 설정에 포함하지 않는다.
+  function keyOf(g) {
+    return Math.floor(g.time/1000).toString(36)+'-'+UT.hash(String(g.map)).toString(36);
+  }
+  function records(p){
+    const result=[], history=new Map();
+    for(const g of (DB.byPerson.get(p.id)||[]).slice().reverse()){
+      if(g.winner<0||g.p.length!==2||g.p[0].id===g.p[1].id)continue;
+      const side=g.p[0].id===p.id?0:1, won=side===g.winner, other=g.p[1-side];
+      const opp=DB.byId.get(other.id);
+      const name=opp?opp.name:other.n;
+      const pair=other.id || ('ext:'+String(name).toLowerCase());
+      const h2=history.get(pair)||{n:0,w:0,loss:0};
+      let headline=won?'승리한 경기':'기억에 남는 경기';
+      if(won&&h2.n>0&&!h2.w)headline=(h2.n+1)+'번째 맞대결, 드디어 첫 승';
+      else if(won&&h2.loss>=5)headline=h2.loss+'연패 끝에 거둔 승리';
+      else if(won&&g.upset)headline='내전 점수 '+(g.elo.before[1-side]-g.elo.before[side])+'점 차를 넘어선 승리';
+      else if(won&&h2.n>=5&&h2.w*5<=h2.n)headline='천적을 꺾은 날';
+      else if(won&&!h2.n)headline='기록상 첫 맞대결 승리';
+      const desc=h2.n?'직전 상대 전적 '+h2.w+'승 '+(h2.n-h2.w)+'패':(g.walkover?'부전승':(g.lad?'래더':'1대1')+' · '+fmt.lenKo(g.len));
+      result.push({id:keyOf(g),p,g,side,won,other,name,headline,desc,comeback:won&&h2.loss>=5,kind:g.lad?'래더':g.internal?'내전':'일반전'});
+      h2.n++; if(won){h2.w++;h2.loss=0;}else h2.loss++;
+      history.set(pair,h2);
+    }
+    return result.reverse();
+  }
+  function keys(app,p) {
+    const saved=app.featured(p);
+    return Array.isArray(saved)?[...new Set(saved.filter(x=>typeof x==='string'&&/^[0-9a-z]+-[0-9a-z]+$/.test(x)))].slice(0,3):[];
+  }
+  function gallery(app,p,mine){
+    const saved=keys(app,p), matches=saved.length?records(p):[];
+    const picks=saved.map(id=>matches.find(r=>r.id===id)).filter(Boolean);
+    const edit=mine?button(picks.length?'전시 편집':'경기 고르기','btn sm',e=>editor(app,p,e.currentTarget)):null;
+    const rows=picks.map(r=>{
+      const scene=typeof CH !== 'undefined' ? CH.duel(r.g.p[r.side],r.other,r.won) : null;
+      const winner=DB.byId.get(r.g.p[r.g.winner].id);
+      return h('article',{class:'hf-game'},h('div',{class:'hf-when'},r.kind+' · '+stamp(r.g.time)+' · '+(r.g.map||'맵 미상')),
+        h('div',{class:'hf-stage'+(winner&&level(winner)>=500?' hf-special':'')},scene,scene?burst():null),
+        h('div',{class:'hf-versus'},h('strong',null,p.name),h('b',{class:r.won?'w':'l'},r.won?'승':'패'),h('strong',null,r.name)),
+        h('h3',null,r.headline),h('p',null,r.desc),
+        h('div',{class:'hf-actions'},r.other.id?h('a',{class:'btn sm',href:'#duel--'+p.id+'--'+r.other.id},'맞대결'):null,
+          button('카드 공유','btn sm',e=>CD.open('match',r,app,e.currentTarget))));
+    });
+    return h('section',{id:'pf-showcase',class:'pnl hf-block'},
+      h('div',{class:'pnl-h'},h('h2',null,'명경기 전시관'),h('span',{class:'hf-count'},picks.length+' / 3'),edit),
+      h('div',{class:'hf-in'},rows.length?rows:h('p',{class:'note'},mine?'기억에 남는 경기를 세 판까지 골라 보세요. 전시한 경기는 클랜원에게 보입니다.':'아직 전시한 경기가 없습니다.'),
+        mine&&picks.length<saved.length?h('p',{class:'note'},'기록에 없는 경기는 표시되지 않습니다. 전시 편집에서 다시 고를 수 있습니다.'):null));
+  }
+  function editor(app,p,from) {
+    const list=records(p), find=id=>list.find(r=>r.id===id);
+    const original=keys(app,p);
+    const selected=original.filter(find);
+    const dialog=h('dialog',{class:'hf-dialog','aria-labelledby':'hf-title'});
+    const close=()=>{if(dialog.isConnected){dialog.close();dialog.remove();if(from?.isConnected)from.focus({preventScroll:true});}};
+    const search=h('input',{class:'field',type:'search',placeholder:'상대 이름, 맵, 날짜로 찾기','aria-label':'상대 이름, 맵, 날짜로 찾기'});
+    const scope=h('select',{class:'field','aria-label':'경기 종류'},['전체','내전','래더','일반전','승리','이변','연패 탈출'].map(t=>h('option',{value:t},t)));
+    const live=h('p',{class:'hf-status',role:'status'});
+    const chosen=h('div',{class:'hf-selected'});
+    const area=h('div',{class:'hf-results'});
+    const save=button('전시 저장','btn hot',async()=>{
+      const before=selected.slice();
+      save.disabled=true;live.textContent='전시를 저장하고 있습니다.';
+      const res=await app.saveFeatured(p,before,original);
+      if(res?.ok){close();app.toast(before.length?'명경기를 전시했습니다.':'전시를 비웠습니다.');}
+      else {save.disabled=false;live.textContent=res?.reason==='key'?'본인 확인 후 다시 시도해 주세요.':res?.reason==='conflict'?'다른 기기에서 설정이 바뀌었습니다. 다시 열어 확인해 주세요.':'전시를 저장하지 못했습니다. 연결 상태를 확인한 뒤 다시 시도해 주세요.';}
+    });
+    function refresh(){
+      chosen.replaceChildren(...selected.map((id,i)=>{
+        const r=find(id);
+        const b=button((i+1)+'. '+r.name+' ×','hf-remove',()=>toggle(id));
+        b.setAttribute('aria-label',r.name+' '+stamp(r.g.time)+' 전시에서 빼기');return b;
+      }));
+      for(const b of area.querySelectorAll('[data-pick]'))b.setAttribute('aria-pressed',String(selected.includes(b.dataset.pick)));
+      live.textContent=selected.length+' / 3 선택 · 고른 순서대로 전시됩니다.';
+    }
+    function toggle(id){
+      if(save.disabled)return;
+      const i=selected.indexOf(id);
+      if(i>=0)selected.splice(i,1);
+      else if(selected.length===3){live.textContent='세 판을 모두 골랐습니다. 위에서 한 판을 빼고 다시 골라 주세요.';return;}
+      else selected.push(id);
+      refresh();
+    }
+    function draw(){
+      const q=search.value.trim().toLowerCase().replace(/[-/]/g,'.'), f=scope.value;
+      const found=list.filter(r=>(!q||(r.name+' '+r.g.map+' '+stamp(r.g.time)).toLowerCase().replace(/[-/]/g,'.').includes(q))&&
+        (f==='전체'||f===r.kind||(f==='연패 탈출'&&r.comeback)||(f==='승리'&&r.won)||(f==='이변'&&r.g.upset&&r.won)));
+      area.replaceChildren();area.scrollTop=0;let shown=0;
+      const more=button('더 보기','btn sm',()=>{more.remove();append();});
+      function append(){
+        for(const r of found.slice(shown,shown+25)){
+          const b=button([h('span',{class:r.won?'w':'l'},r.won?'승':'패'),h('span',null,h('strong',null,r.name),
+            h('small',null,r.kind+' · '+stamp(r.g.time)+' · '+(r.g.map||'맵 미상')),
+            r.won&&r.headline!=='승리한 경기'?h('em',null,r.headline):null)],'hf-row',()=>toggle(r.id));
+          b.dataset.pick=r.id;b.setAttribute('aria-pressed',String(selected.includes(r.id)));area.append(b);
+        }
+        shown+=25;if(shown<found.length)area.append(more);
+      }
+      append();
+      if(!found.length)area.append(h('p',{class:'note'},'조건에 맞는 경기가 없습니다.'));
+    }
+    search.oninput=draw;scope.onchange=draw;
+    dialog.append(h('h2',{id:'hf-title'},'명경기 고르기'),h('div',{class:'hf-search'},search,scope),chosen,live,area,
+      h('p',{class:'note'},'승패가 확인된 경기만 전시할 수 있습니다. 외부 상대와의 경기는 전적 목록에 남아 있는 동안 표시됩니다.'),
+      h('div',{class:'hf-actions'},button('취소','btn',close),save));
+    dialog.addEventListener('cancel',e=>{e.preventDefault();close()});
+    document.body.append(dialog);app.onLeave(close);draw();refresh();dialog.showModal();
+  }
+  function profile(app,p,mine){
+    return h('div',{class:'hf-wrap'},collection(p),gallery(app,p,mine));
+  }
+
+  async function card(r,app) {
+    const c=document.createElement('canvas');c.width=1080;c.height=1200;
+    const x=c.getContext('2d');
+    const players=[r.g.p[r.side],r.other];
+    async function sprite(player,win){
+      if(typeof CH==='undefined'||!CH.ok())return null;
+      const id=CH.ofPlayer(player);
+      const frame=THUG_CHARS.chars[id]?.f[win?CH.ACT[id].win:0];
+      if(!frame)return null;
+      const im=new Image();im.src='assets/chars/'+frame.src;
+      try{await im.decode();return {im,frame};}catch{return null;}
+    }
+    const art=await Promise.all(players.map((o,i)=>sprite(o,i===0?r.won:!r.won)));
+    await document.fonts.ready;
+    const bg=x.createLinearGradient(0,0,0,1200);
+    bg.addColorStop(0,'#101e3e');bg.addColorStop(.5,'#254786');bg.addColorStop(.8,'#10224b');bg.addColorStop(1,'#081328');
+    x.fillStyle=bg;x.fillRect(0,0,1080,1200);
+    const text=(s,cx,y,size,width,color='#fff',weight=800)=>{
+      x.textAlign='center';x.textBaseline='middle';x.fillStyle=color;
+      do{x.font=weight+' '+size+'px Pre, sans-serif';size-=2;}while(size>18&&x.measureText(s).width>width);
+      x.fillText(s,cx,y,width);
+    };
+    for(let i=0;i<165;i++){x.fillStyle=i%5?'#729ad2':'#fff0c6';x.fillRect(23+i*151%1030,12+i*i*29%750,i%5?3:6,i%5?3:6);}
+    for(let j=0;j<33;j++){
+      const y=660-(j*j*41%120);x.fillStyle='#132d58';x.fillRect(j*34,y,32,750-y);
+      x.fillStyle='#4972a6';for(let v=y+10;v<710;v+=18)x.fillRect(j*34+7,v,5,5);
+    }
+    x.fillStyle='#101d37';x.fillRect(0,718,1080,482);
+    x.fillStyle='#ffcf57';x.fillRect(335,56,410,68);
+    text('THUG   명경기 전시관',540,91,35,390,'#15203b');
+    text(r.headline,540,206,64,980,'#fff8db',900);
+    text(stamp(r.g.time)+'   ·   '+r.kind,540,292,32,980,'#c8ddff',600);
+    text('VS',540,514,70,126,'#95b7f4',900);
+    for(let i=0;i<2;i++){
+      const a=i?805:275, win=i===0?r.won:!r.won;
+      const sprite=art[i], who=i?r.name:r.p.name;
+      x.fillStyle=win?'#ffd772':'#668ab9';x.beginPath();x.ellipse(a,672,155,20,0,0,Math.PI*2);x.fill();
+      if(sprite){
+        const {im,frame:f}=sprite;
+        const ratio=Math.min(344/f.w,304/f.h), w=f.w*ratio, h=f.h*ratio;
+        const [left,top,size]=f.tile || [f.x,THUG_CHARS.stage.h-THUG_CHARS.stage.base-f.h-f.lift,f.w];
+        const scale=im.naturalWidth/size;
+        const sx=(f.x-left)*scale, sy=(THUG_CHARS.stage.h-THUG_CHARS.stage.base-f.h-f.lift-top)*scale;
+        x.imageSmoothingEnabled=false;
+        x.drawImage(im,sx,sy,f.w*scale,f.h*scale,Math.round(a-w/2),Math.round(674-h),w,h);
+      }else text(players[i].r||'R',a,530,96,180);
+      text(who,a,794,47,482,win?'#ffdb77':'#ebf0ff');
+      text(win?'승리':'패배',a,871,35,300,win?'#ffdb77':'#b5c8e4');
+    }
+    text(r.desc,540,976,47,980,'#fff');
+    text((r.g.map||'맵 미상')+(r.desc.includes(' · ')?'':'   ·   '+fmt.lenKo(r.g.len)),540,1050,35,990,'#c6d9fa',600);
+    text('THUG CLAN',540,1143,27,720,'#7f9ec9');
+    return c;
+  }
+  return {profile,level,decorate,card};
 })();
 
 /* THUG 클랜 — 화면: 채널(홈), 서열, 전적, 프로필, 맞대결, 꾸미기 */
@@ -7185,7 +7667,7 @@ const V = (() => {
     h('span', { class: 'ch-cap-n' }, o.nameEl || h('span', null, p.name), CH.badges(app, p, o.look)),
     h('span', { class: 'ch-cap-r' }, o.grade === false ? null : gradeTag(p), o.tier === false || !p.mmr ? null : tier(p.mmr.cur))];
   const charFig = (app, p, o, fallback) => (hasCH()
-    ? CH.stage(app, p, { zoom: o.zoom, flip: o.flip, fallback, wrap: (box) => { const f = comm(box, p, charCap(app, p, o)); f.classList.add('ch-on'); return f; } })
+    ? CH.stage(app, p, { zoom: o.zoom, flip: o.flip, fallback, wrap: (box) => { const f = comm(box, p, charCap(app, p, o)); f.classList.add('ch-on'); HALL.decorate(box,p); return f; } })
     : fallback());
 
   // 등급 표시: 칸 6개 중 등급만큼 채움
@@ -7484,14 +7966,14 @@ const V = (() => {
       const node = document.getElementById(id);
       if (node) { node.tabIndex = -1; node.focus({ preventScroll: true }); node.scrollIntoView({ block: 'start' }); }
     } }, text);
-    const head = h('section', { class: 'pnl prof', 'aria-label': `${p.name} 프로필` },
+    const head = h('section', { class: 'pnl prof' + (HALL.level(p) >= 200 ? ' hf-night' : ''), 'aria-label': `${p.name} 프로필` },
       h('div', { class: 'pnl-h' }, h('h2', null, '프로필'),
         h('div', { class: 'pnl-r' }, mine ? h('a', { class: 'more pf-account', href: '#me' }, '본인 확인·계정 관리') : null,
           h('span', { class: 'pnl-sub' }, p.mix ? `종합 ${p.mix.v}점` : '점수 없음'))),
       h('div', { class: 'prof-heading' }, h('h1', { class: 'prof-name' }, p.name), gradeTag(p)),
       h('nav', { class: 'pf-links', 'aria-label': '프로필 바로가기' },
         mine ? jump('pf-record', '내 전적') : null,
-        jump('score', '종합 점수'), jump('pf-recent', '최근 경기'), jump('pf-opponents', '상대 전적'), graph ? jump('pf-graph', '그래프') : null),
+        jump('pf-honors', '업적'), jump('pf-showcase', '명경기'), jump('score', '종합 점수'), jump('pf-recent', '최근 경기'), jump('pf-opponents', '상대 전적'), graph ? jump('pf-graph', '그래프') : null),
       mine && LIVE ? ownRefresh(app,p) : null,
       h('div', { class: 'prof-b' },
         charFig(app, p, { grade: false }, () => comm(app.portrait(p, { scale: 4 }), p)),
@@ -7502,7 +7984,7 @@ const V = (() => {
           accountLadder(p),
           // 부캐(12/7): 본인이 합치기를 켠 부캐 수만(이름은 한 덩어리에 없음, 수집기가 대표 이름으로 합침)
           p.alts > 0 ? h('p', { class: 'prof-alias prof-alts' }, `부캐 ${p.alts}개 포함`, h('span', { class: 'c-dim' }, ' · 승패는 합산하고 이름은 공개하지 않습니다.')) : null,
-          h('p', { class: 'say' }, h('span', { class: 'say-k' }, '한마디'), h('span', { class: 'say-t' }, app.lineOf(p))),
+          h('p', { class: HALL.level(p) >= 30 ? 'say hf-speech' : 'say' }, h('span', { class: 'say-k' }, '한마디'), h('span', { class: 'say-t' }, app.lineOf(p))),
           h('div', { class: 'btns' },
             foe ? h('a', { class: 'btn', href: `#duel--${p.id}--${foe}` }, '맞대결 보기') : null,
             // 본인 확인된 기기에서는 꾸미기가 그 사람으로 고정되므로 내 프로필에만
@@ -7592,6 +8074,7 @@ const V = (() => {
       h('div', { class: 'pf-l' }, head, freshness(app,p),
         p.out ? h('p', { class: 'note prof-guest prof-out' }, '강퇴 · 서열·명단·맞대결에서 빠짐 (지난 기록만 남음)')
           : p.ranked === false ? h('p', { class: 'note prof-guest' }, `${p.clsName} · 서열·리그·메달 제외 (명단·맞대결에는 보임)`) : null,
+        HALL.profile(app, p, mine),
         medalPanel,
         cwPanel),
       h('div', { class: 'pf-r' },
@@ -13803,6 +14286,7 @@ const CD = (() => {
   /* ================= 미리 보기 창 ================= */
   let openNow = null;
   function resolve(kind, arg) {
+    if (kind === 'match') return arg?.g && arg.p ? arg : null;
     if (kind === 'profile') return typeof arg === 'string' ? DB.byId.get(arg) || null : arg || null;
     if (kind === 'league') return typeof arg === 'string' ? leagues().find((x) => x.id === arg) || null : arg || null;
     if (kind === 'war') { if (arg && typeof arg === 'object') return arg; if (!hasCL()) return null; return (CL.byWar ? CL.byWar(arg) : CL.wars().find((w) => w.id === arg)) || null; }
@@ -13811,10 +14295,11 @@ const CD = (() => {
     if (kind === 'awards') return typeof AWD !== 'undefined' ? { y: (arg && arg.y) || (typeof arg === 'number' ? arg : AWD.YEAR()) } : null;
     return null;
   }
-  const DRAW = { profile, league, war, weekly, recap, awards: awardsCard };
-  const TITLE = { profile: '전적 카드', league: '리그 결과 카드', war: '클랜전 카드', weekly: '주간 소식 카드', recap: '연간 결산 카드', awards: 'THUG 어워드 카드' };
+  const DRAW = { match: (v,app) => HALL.card(v,app), profile, league, war, weekly, recap, awards: awardsCard };
+  const TITLE = { match: '명경기 카드', profile: '전적 카드', league: '리그 결과 카드', war: '클랜전 카드', weekly: '주간 소식 카드', recap: '연간 결산 카드', awards: 'THUG 어워드 카드' };
   const slug = (s) => String(s || '').replace(/[^\w가-힣-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'card';
   function fileName(kind, v) {
+    if (kind === 'match') return 'THUG_' + slug(v.p.name) + '_명경기_' + v.id + '.png';
     if (kind === 'profile') return `THUG_${slug(v.name)}.png`;
     if (kind === 'league') return `THUG_리그_${slug(v.name)}.png`;
     if (kind === 'war') return `THUG_클랜전_${v.on}_${slug(v.opp)}.png`;
@@ -15892,6 +16377,12 @@ const ST = (() => {
       const k = app.medalKind(p, look);
       return k && typeof MD !== 'undefined' ? MD.wrap(el, k, where) : el;
     },
+    featured: p => sharedOf(p)?.look?.showcase,
+    async saveFeatured(p, keys, expected) {
+      if (!isMine(p) || !Array.isArray(keys) || keys.length > 3) return {ok:false,reason:'key'};
+      try { return await saveProfile(p, null, null, keys, expected); }
+      catch { return {ok:false,reason:'net'}; }
+    },
     linesOf: (p) => { const s = sharedOf(p); return linesClean(s && isObj(s.lines) ? s.lines : store.get('thug.line.' + p.id, null)); },
     lineOf: (p) => app.linesOf(p).say || DB.autoLine(p),
     // 꾸미기 저장: 본인 확인된 본인이면 창고(모두에게 보임)와 이 기기에, 아니면 이 기기에만.
@@ -15964,7 +16455,7 @@ const ST = (() => {
   // 꾸미기 공유본(LIVE.club.looks, 0003 창고일 때만). 그 사람의 이름·다른 이름 가운데 있는 것
   function isObj(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
   // 꾸미기 줄의 look에 꾸미기가 있는가(클랜전 표 'vote' 칸만 있으면 꾸미기 없음, 12/10)
-  const realLook = (lk) => isObj(lk) && Object.keys(lk).some((k) => k !== 'vote');
+  const realLook = (lk) => isObj(lk) && Object.keys(lk).some((k) => k !== 'vote' && k !== 'showcase');
   // 창고에 올라간 내 줄의 클랜전 표(없으면 null)
   function myVotes() {
     const n = typeof ME !== 'undefined' ? ME.nameLc() : null;
@@ -15985,13 +16476,26 @@ const ST = (() => {
   }
   const isMine = (p) => { if (typeof ME === 'undefined' || ME.state() !== 'ok') return false; const m = ME.person(); return !!m && m.id === p.id; };
   // 기존 저장소는 쓰기 직전의 표를 병합합니다. 분리 저장소에는 꾸미기만 보냅니다.
-  async function saveProfile(p, look, lines) {
+  async function saveProfile(p, look, lines, showcase, expected) {
     const n = ME.nameLc();
     if (LIVE.offline || !(await LIVE.refreshClub({ silent: true }))) return null;
     if (!isMine(p) || n !== ME.nameLc()) return { ok: false, reason: 'key' };
     const votes = LIVE.club.separateVotes ? null : myVotes();
-    const clean = look ? { ...look } : null;
-    if (clean) delete clean.vote;
+    // 명경기와 꾸미기는 같은 본인 행이다. 어느 쪽을 저장하든 최신의 다른 필드를 보존한다.
+    const previous = LIVE.club.looks[n];
+    const base = previous?.look;
+    const keys = showcase === undefined ? base?.showcase : showcase;
+    if (showcase !== undefined) {
+      const current = Array.isArray(base?.showcase) ? base.showcase : [];
+      if (JSON.stringify(current) !== JSON.stringify(expected)) return {ok:false, reason:'conflict'};
+      look = base;
+      lines = previous?.lines || null;
+    }
+    let clean = { ...(look || {}) };
+    delete clean.showcase;
+    delete clean.vote;
+    if (Array.isArray(keys) && keys.length) clean.showcase = keys.slice(0,3);
+    if (!Object.keys(clean).length) clean = null;
     const result = await LIVE.meCall('thug_look_put', { p_look: votes ? { ...clean, vote: votes } : clean, p_lines: lines });
     if (!result || !result.ok) return result;
     if (!(await LIVE.refreshClub())) return null;
@@ -16166,6 +16670,7 @@ const ST = (() => {
         if (hs === 'war' || hs.startsWith('war--') || hs === 'weekly' || hs.startsWith('weekly--') || hs === 'news' || hs === 'titles' || hs.startsWith('titles--') || hs === 'awards' || /^y\d{4}--/.test(hs)) route({ keep: true });
         // 12/11: 대회 점수가 바뀌면 종합 점수·서열·등급과 본좌·등급 칭호도 바뀜 → 서열·프로필·채널도 다시 그림(글을 넣는 중이면 건너뜀)
         else if (hs === 'rank' || hs.startsWith('p--') || hs === 'channel' || hs === '') {
+          if (refreshProfileWhenReady(hs)) return;
           const ae = document.activeElement;
           if (!(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))) route({ keep: true });
         }
@@ -16174,6 +16679,7 @@ const ST = (() => {
       window.addEventListener('thug:picks', () => {
         if (typeof TT !== 'undefined') { try { TT.refresh(app); } catch (e) { console.error(e); } }
         const hs = hashNow();
+        if (refreshProfileWhenReady(hs)) return;
         if (hs === 'news' || hs === 'titles' || hs.startsWith('titles--') || hs.startsWith('p--')) route({ keep: true });
         if (hs === 'channel' || !hs) showParticipation(document.querySelector('.lobby'));
       });
@@ -16313,7 +16819,24 @@ const ST = (() => {
       league ? h('a', {href:league.href}, league.name + ' · 예측 ' + league.count + '경기') : null);
     root.insertBefore(row,root.querySelector('.nw-band,.lobby-sw,.lobby-grid'));
   }
+  // 클랜 기록·예측 자동 갱신으로 명경기 선택창이나 공유 중인 카드를 닫지 않는다.
+  let pendingProfile = null;
+  function refreshProfileWhenReady(hs) {
+    if (!hs.startsWith('p--') || !document.querySelector('.hf-dialog[open], .cd-ov')) return false;
+    if (!pendingProfile) {
+      const observer = new MutationObserver(() => {
+        if (document.querySelector('.hf-dialog[open], .cd-ov')) return;
+        observer.disconnect();
+        pendingProfile = null;
+        if (hashNow() === hs) route({ keep: true });
+      });
+      observer.observe(document.body, {childList:true});
+      pendingProfile = observer;
+    }
+    return true;
+  }
   function routeIn(opt) {
+    if (pendingProfile) { pendingProfile.disconnect(); pendingProfile = null; }
     if (!opt.keep && LIVE && !LIVE.offline && /^(games|rank|p--.+|channel)$/.test(hashNow() || 'channel')) {
       queueMicrotask(() => LIVE.applyData());
     }
@@ -16416,7 +16939,7 @@ const ST = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "71bb486335"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "1e82c5447c"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
