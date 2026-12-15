@@ -3491,6 +3491,40 @@ a.aw-nm:hover { color: #fff; text-decoration: underline; text-underline-offset: 
 .hf-suggestion strong{color:var(--sys);font:var(--f-sb)}
 .hf-suggestion small{color:var(--sub);font:var(--f-s)}
 
+/* 업적 달성 기준. 목록의 칸과 반응 버튼은 움직이지 않는다. */
+.hf-tip {
+  position:fixed;z-index:65;pointer-events:none;
+  width:max-content;max-width:min(268px,calc(100vw - 24px));
+  display:grid;gap:6px;padding:12px 15px;border-radius:11px;
+  background:var(--in,#061126);color:var(--strong,#f8faff);
+  box-shadow:0 5px 22px #03091452,0 1px 4px #03091433;
+  text-align:left;word-break:keep-all;overflow-wrap:anywhere;
+  font:500 14px/1.45 Pre,'Malgun Gothic',sans-serif;letter-spacing:-.02em;
+  opacity:0;transform:translateY(3px);
+  transition:opacity 100ms ease-out,transform 110ms ease-out;
+}
+.hf-tip[hidden]{display:none}
+.hf-tip[data-side=down]{transform:translateY(-3px)}
+.hf-tip.open{opacity:1;transform:none}
+.hf-tip::before{content:'';position:absolute;left:var(--hf-anchor);bottom:-5px;width:11px;height:11px;transform:translateX(-50%) rotate(45deg);background:inherit}
+.hf-tip[data-side=down]::before{bottom:auto;top:-5px}
+.hf-tip-heading{display:flex;gap:7px;align-items:center;color:var(--sys);font-weight:800;font-size:15px}
+.hf-tip-heading .hf-pixel{width:23px;height:23px;image-rendering:pixelated}
+.hf-tip-state{color:var(--sub);font-size:12px;font-variant-numeric:tabular-nums}
+:root:is([data-skin=island],[data-skin=magazine]) .hf-tip{background:var(--pnl);box-shadow:0 5px 24px #0d203c30,0 2px 6px #0b193516}
+.hf-badge:focus-visible,.cr-earned:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.cr-badges li:has(.cr-earned){padding:0}
+.cr-earned{width:100%;border:0;border-radius:inherit;display:flex;align-items:center;gap:10px;color:inherit;background:transparent;font:inherit;padding:8px;cursor:help}
+@media(prefers-reduced-motion:reduce){.hf-tip,.hf-tip[data-side=down]{transition:none;transform:none}}
+
+.hf-tiles .hf-coffee {grid-column:1/-1;min-height:60px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;padding:8px 14px;text-align:left}
+.hf-coffee .hf-pixel {margin:0}
+.hf-coffee.locked .hf-pixel{filter:none;opacity:.72}
+.hf-coffee:not(.locked) {background:var(--quick,#293554);color:var(--qtext,#ffe098)}
+.hf-grant{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font:var(--f-s)}
+.hf-grant p{width:100%;text-align:center}
+.hf-grant .note:empty{display:none}
+
 /* 프로필 기록과 축하 */
 .cr-panel .pnl-h{justify-content:space-between;gap:10px}
 .cr-panel-in{padding:8px 14px 14px;display:grid;gap:8px;min-width:0}
@@ -6872,9 +6906,82 @@ if (typeof module === 'object' && module.exports) module.exports = THUG_HONORS;
 
 /* THUG 프로필 업적, 내전 보상, 명경기 전시. 공유 정보에는 경기 식별자만 저장한다. */
 const HALL = (() => {
-  const {badges, levels, calculate, day} = THUG_HONORS;
+  const {levels, calculate, day} = THUG_HONORS;
+  // 방장 수여 업적은 서버가 본인 키로만 쓰기를 허용하는 방장의 꾸미기 행에서만 읽는다.
+  // 수집기 자동 업적, 다른 회원의 꾸미기, 프로필 초기화와 분리한다.
+  const coffeeKey='coffee';
+  const coffeeRule='커피빵 경기에서 활약한 클랜원에게 방장이 직접 수여합니다.';
+  const roster=()=>LIVE?.club?.looks?.[LIVE?.club?.master]?.look?.coffee || '';
+  function isHost(){
+    const master=LIVE?.club?.master;
+    return !!master&&typeof ME!=='undefined'&&ME.state()==='ok'&&ME.nameLc()===master&&LIVE.who.role==='master';
+  }
+  // 수상자별 공개 ID 지문 10자리 + 한국 날짜 3자리. 명단만 저장하고 이름은 다시 찾는다.
+  const coffeeId=p=>CH.hash('coffee:'+p.id).slice(0,10);
+  function parseCoffee(raw){
+    const grants=new Map();
+    if(typeof raw!=='string'||raw.length>2000||raw.length%13)return grants;
+    for(let n=0;n<raw.length;n+=13){
+      const chunk=raw.slice(n,n+13),d=parseInt(chunk.slice(10),36);
+      if(/^[0-9a-f]{10}[0-9a-z]{3}$/.test(chunk)&&d>=19000&&d<=Math.floor((Date.now()+32400000)/86400000)+1)
+        grants.set(chunk.slice(0,10),d);
+    }
+    return grants;
+  }
+  function coffeeDay(p,raw=roster()){
+    if(!raw||!p)return null;
+    const d=parseCoffee(raw).get(coffeeId(p));
+    return d?new Date(d*86400000).toISOString().slice(0,10):null;
+  }
+  function changeCoffee(raw,request) {
+    if(!isHost())return {ok:false,reason:'key'};
+    const recipient=DB.byId.get(request.id);
+    if(!recipient||recipient.out)return {ok:false,reason:'missing'};
+    const grants=parseCoffee(raw),id=coffeeId(recipient);
+    if(grants.size*13!==raw.length || coffeeDay(recipient,raw)!==request.expected)
+      return {ok:false,reason:'conflict'};
+    if(request.expected)grants.delete(id);
+    else grants.set(id,Math.floor((Date.now()+32400000)/86400000));
+    return {ok:true,packed:[...grants].map(([key,d])=>key+d.toString(36).padStart(3,'0')).join('')};
+  }
+
+  function grantControls(app,p,when){
+    if(!isHost()||p.out)return null;
+    const pending=h('div',{class:'hf-grant'});
+    const action=when?'수여 취소':'수여';
+    const status=h('p',{class:'note',role:'status'});
+    const control=button('커피빵 에이스 '+action,'btn sm hf-grant-open',()=>{
+      hideBadgeTip();
+      const question=when?p.name+' 님에게 수여한 업적을 취소할까요?':p.name+' 님에게 커피빵 에이스를 수여할까요?';
+      const back=button('돌아가기','btn sm',()=>{pending.replaceChildren(control,status);status.textContent='';control.focus({preventScroll:true});});
+      const confirm=button(action+'하기','btn sm hot hf-grant-confirm',async()=>{
+        confirm.disabled=back.disabled=true;status.textContent='저장하고 있습니다.';
+        const res=await app.saveCoffee(p,when||null);
+        if(res?.ok){
+          app.toast(p.name+' 님 · 커피빵 에이스 '+(when?'수여를 취소했습니다.':'수여를 완료했습니다.'));
+        }else{
+          const msg={key:'방장 본인으로 인증해야 합니다.',conflict:'수여 내역이 바뀌었습니다. 프로필을 다시 열어 주세요.',missing:'이 회원을 확인할 수 없습니다.',size:'저장 공간이 부족합니다. 수여 내역을 바꾸지 못했습니다.'};
+          confirm.disabled=back.disabled=false;
+          status.textContent=msg[res?.reason]||'저장 결과를 확인하지 못했습니다. 프로필을 다시 열어 확인해 주세요.';
+        }
+      });
+      pending.replaceChildren(h('p',null,question),back,confirm,status);
+      back.focus({preventScroll:true});
+    });
+    pending.append(control,status);
+    return pending;
+  }
+
+
+  const badges=[...THUG_HONORS.badges,[coffeeKey,'커피빵 에이스',coffeeRule]];
+  const badgeName=k=>badges.find(([key])=>key===k)?.[1]||'업적';
   let fallback, fallbackGames;
-  function earned(p) {
+  function earned(p){
+    const info=autoEarned(p),when=coffeeDay(p);
+    if(!when)return info;
+    return {...info,badges:{...info.badges,coffee:when}};
+  }
+  function autoEarned(p) {
     if (p.honors?.badges) return p.honors;
     if (fallbackGames !== DB.games) { fallback = calculate(DB.all, DB.games); fallbackGames = DB.games; }
     return fallback.get(p.id) || { n:0, badges:{} };
@@ -6899,6 +7006,13 @@ const HALL = (() => {
       }
     }
     switch(id){
+      case 'coffee':
+        bar(1,14,14,1,burn);bar(2,13,12,1,light);
+        bar(11,6,4,5,gold);bar(12,7,2,3,ink);
+        bar(2,5,10,6,gold);bar(3,10,8,3,burn);bar(3,6,7,5,'#ffce77');
+        bar(2,4,10,2,light);bar(3,5,8,1,'#793823');
+        bar(4,1,1,2,blue);bar(5,0,1,1,white);bar(8,1,1,2,white);bar(9,0,1,1,blue);
+        star(7,9,white);bar(6,9,3,1,white);break;
       case 'first':
         bar(3,1,2,13,light);bar(4,2,6,6,red);bar(9,3,5,6,burn);bar(12,3,2,2,red);bar(12,7,2,2,red);
         star(7,5,light);bar(1,13,10,2,azure);bar(2,12,5,1,blue);break;
@@ -6947,7 +7061,128 @@ const HALL = (() => {
       h('i',{style:'--angle:'+i*30+'deg;--delay:'+(i%3)*55+'ms'})));
   }
 
+  // 선택한 업적(반응 대상)은 그대로 두고 포인터·키보드로 다른 업적의 기준만 미리 본다.
+  let tipId=0, activeTip=null, showTimer, hideTimer, fadeTimer, scrollingUntil=0;
+  function hideBadgeTip(fade=false) {
+    clearTimeout(showTimer);clearTimeout(hideTimer);clearTimeout(fadeTimer);
+    const item=activeTip;
+    if(!item)return;
+    const {target,tip}=item;
+    const finish=()=>{
+      if(activeTip!==item)return;
+      item.abort.abort();
+      tip.hidden=true;
+      if(target.isConnected)target.append(tip);else tip.remove();
+      activeTip=null;
+    };
+    tip.classList.remove('open');
+    if(fade&&!UT.reduced)fadeTimer=setTimeout(finish,115);
+    else finish();
+  }
+  function showBadgeTip(target,tip,mode) {
+    hideBadgeTip();
+    if(!target.isConnected)return;
+    const abort=new AbortController();
+    const signal=abort.signal;
+    activeTip={target,tip,mode,abort};
+    // 프로필 칸은 overflow/clip-path가 있으므로 열린 동안에만 문서 바로 아래에 둔다.
+    document.body.append(tip);
+    tip.hidden=false;
+    const r=target.getBoundingClientRect();
+    const width=document.documentElement.clientWidth, height=window.innerHeight;
+    const nav=document.querySelector('.nav')?.getBoundingClientRect();
+    const bottom=nav&&nav.bottom>=height-1?nav.top:height;
+    const top=nav&&nav.top<=1?Math.max(0,nav.bottom):0;
+    const w=tip.offsetWidth,h=tip.offsetHeight,mid=r.left+r.width/2;
+    const left=Math.max(10,Math.min(width-w-10,mid-w/2));
+    const above=r.top-top,below=bottom-r.bottom;
+    const down=above<h+17&&below>above;
+    const y=down?r.bottom+10:r.top-h-10;
+    tip.dataset.side=down?'down':'up';
+    tip.style.left=Math.round(left)+'px';
+    tip.style.top=Math.round(Math.max(6,Math.min(height-h-6,y)))+'px';
+    tip.style.setProperty('--hf-anchor',Math.max(16,Math.min(w-16,mid-left))+'px');
+    // 먼저 배치한 뒤 투명도만 바꿔 첫 프레임이 화면 밖에서 튀지 않게 한다.
+    tip.getBoundingClientRect();
+    tip.classList.add('open');
+    const dismiss=()=>hideBadgeTip();
+    window.addEventListener('resize',dismiss,{signal});
+    const moving=()=>{scrollingUntil=performance.now()+260;dismiss();};
+    window.addEventListener('scroll',moving,{capture:true,signal});
+    window.addEventListener('wheel',moving,{capture:true,passive:true,signal});
+    window.addEventListener('blur',dismiss,{signal});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss();},{signal});
+    document.addEventListener('pointerdown',e=>{if(!target.contains(e.target))dismiss();},{capture:true,signal});
+    // 말풍선은 다른 업적을 가로막지 않는다. 마우스를 설명 위에 두면 읽는 동안 유지한다.
+    if(mode==='hover')document.addEventListener('pointermove',e=>{
+      if(target.contains(e.target)||!tip.classList.contains('open'))return;
+      const b=tip.getBoundingClientRect();
+      if(e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom){
+        clearTimeout(hideTimer);hideTimer=null;
+      }else if(!hideTimer)hideTimer=setTimeout(()=>hideBadgeTip(true),100);
+    },{signal});
+  }
+  function badgeTip(target,p,key){
+    const [,title,rule]=badges.find(([k])=>k===key);
+    const stats=earned(p),when=stats.badges[key];
+    let status=when?when.replaceAll('-','.')+' 획득':'미획득';
+    const goal=key==='hundred'?100:key==='thousand'?1000:0;
+    if(!when&&goal&&stats.n<goal)status=fmt.num(stats.n)+'판 달성 · '+fmt.num(goal-stats.n)+'판 남음';
+    if(!when&&key==='tour'){
+      const opponents=new Set((DB.byPerson.get(p.id)||[]).filter(g=>g.internal&&g.winner>=0&&g.p[g.winner].id===p.id).map(g=>g.p[1-g.winner].id));
+      if(opponents.size<20)status=opponents.size+'명에게 승리 · '+(20-opponents.size)+'명 남음';
+    }
+    const tip=h('span',{class:'hf-tip',id:'hf-tip-'+(++tipId),role:'tooltip',hidden:true},
+      h('span',{class:'hf-tip-heading','aria-hidden':'true'},pixel(key),title),
+      h('span',{class:'hf-tip-rule'},rule),h('span',{class:'hf-tip-state'},status));
+    target.setAttribute('aria-describedby',tip.id);
+    target.append(tip);
+    let touch=false;
+    let deferred=false;
+    function hover(){
+      deferred=false;
+      clearTimeout(hideTimer);clearTimeout(showTimer);
+      const immediate=!!activeTip;
+      if(activeTip?.target===target&&tip.classList.contains('open'))return;
+      if(immediate)hideBadgeTip();
+      showTimer=setTimeout(()=>showBadgeTip(target,tip,'hover'),immediate?35:135);
+    }
+    target.addEventListener('pointerenter',e=>{
+      if(e.pointerType==='touch')return;
+      if(performance.now()<scrollingUntil){deferred=true;return;}
+      hover();
+    });
+    target.addEventListener('pointermove',e=>{
+      if(deferred&&(e.movementX||e.movementY)&&e.pointerType!=='touch')hover();
+    });
+    target.addEventListener('pointerleave',e=>{
+      deferred=false;
+      if(e.pointerType==='touch')return;
+      clearTimeout(showTimer);
+      if(activeTip?.target===target&&activeTip.mode==='hover'){
+        clearTimeout(hideTimer);hideTimer=setTimeout(()=>hideBadgeTip(true),100);
+      }
+    });
+    target.addEventListener('pointerdown',e=>{touch=e.pointerType==='touch';});
+    target.addEventListener('focus',()=>{
+      if(target.matches(':focus-visible'))showBadgeTip(target,tip,'keyboard');
+    });
+    target.addEventListener('blur',()=>{
+      if(activeTip?.target===target&&activeTip.mode!=='hover')hideBadgeTip();
+    });
+    target.addEventListener('click',e=>{
+      if(e.pointerType==='touch'||(touch&&e.detail)){
+        if(activeTip?.target===target&&activeTip.mode==='touch')hideBadgeTip(true);
+        else showBadgeTip(target,tip,'touch');
+      }
+      touch=false;
+    });
+    return target;
+  }
+
+
   function collection(app,p){
+    app.onLeave(()=>hideBadgeTip());
     const stats=earned(p), got=stats.badges, n=stats.n;
     const count=badges.filter(([k])=>got[k]).length;
     const next=levels.find(([at])=>at>n);
@@ -6968,7 +7203,11 @@ const HALL = (() => {
       b.dataset.badge=key;
       b.setAttribute('aria-label',title+(got[key]?' 획득':' 미획득'));
       b.append(pixel(key),h('span',null,title),h('small',null,got[key]?shortDate(got[key]):'미획득'));
-      tiles.append(b);
+      if(key===coffeeKey){
+        b.classList.add('hf-coffee');
+        if(!got[key])b.querySelector('small').textContent='방장 수여';
+      }
+      tiles.append(badgeTip(b,p,key));
     }
     select(focus[0]);
     const growth=h('details',{class:'hf-levels'},h('summary',null,
@@ -6980,7 +7219,7 @@ const HALL = (() => {
       h('p',{class:'note'},'승패가 정해진 내전을 셉니다. 한 번 받은 보상은 계속 쓸 수 있습니다.'));
     return h('section',{id:'pf-honors',class:'pnl hf-block'},
       h('div',{class:'pnl-h'},h('h2',null,'개인 업적'),h('span',{class:'hf-count'},count+' / '+badges.length)),
-      h('div',{class:'hf-in'},tiles,explain,praise,growth));
+      h('div',{class:'hf-in'},tiles,grantControls(app,p,got.coffee),explain,praise,growth));
   }
 
   // 목록 순번이 달라져도 보존된다. 원래 아이디·방 제목은 공유 설정에 포함하지 않는다.
@@ -7170,7 +7409,7 @@ const HALL = (() => {
     text('THUG CLAN',540,1143,27,720,'#7f9ec9');
     return c;
   }
-  return {profile,level,decorate,card,keyOf,pixel,burst};
+  return {profile,level,decorate,card,keyOf,pixel,burst,badgeTip,hideBadgeTip,earned,badgeName,coffeeDay,isHost,changeCoffee};
 })();
 
 /* 한국 시간 월별 내전. 외부 래더 경기는 명경기나 상대 전적으로 세지 않는다. */
@@ -7276,7 +7515,7 @@ const CHEERS = (() => {
   const button=(s,cls,fn)=>h('button',{type:'button',class:cls,onclick:fn},s);
   const myPerson=()=>typeof ME!=='undefined'&&ME.state()==='ok'?ME.person():null;
   const dateText=t=>day(t).replaceAll('-','.');
-  const badgeName=k=>THUG_HONORS.badges.find(([id])=>id===k)?.[1]||'업적';
+  const badgeName=k=>HALL.badgeName(k);
   const shortName=id=>DB.byId.get(id)?.short||'클랜원';
   const fullName=id=>DB.byId.get(id)?.name||'클랜원';
   const nameLink=id=>h('a',{href:'#p--'+id,class:'plink'},fullName(id));
@@ -7285,8 +7524,13 @@ const CHEERS = (() => {
   let games=null,books=new Map();
   function book(p) {
     if(games!==DB.games){books.clear();games=DB.games;}
-    if(!books.has(p.id))books.set(p.id,MONTHBOOK.build(p,DB.byPerson.get(p.id)||[],DB.NOW));
-    return books.get(p.id);
+    const cup=HALL.coffeeDay(p);
+    if(!books.has(p.id)||books.get(p.id).cup!==cup) {
+      const view=cup?{...p,honors:HALL.earned(p)}:p;
+      const now=cup&&cup>day(DB.NOW)?Date.now():DB.NOW;
+      books.set(p.id,{cup,data:MONTHBOOK.build(view,DB.byPerson.get(p.id)||[],now)});
+    }
+    return books.get(p.id).data;
   }
 
   // 공개 반응은 보낸 사람의 본인 확인 행에만 보관한다. 자유 입력과 부캐 이름은 저장하지 않는다.
@@ -7393,7 +7637,7 @@ const CHEERS = (() => {
       const token=fingerprint(p,id);
       for(const r of who(p,token))received.push({...r,title,date,token});
     };
-    const got=p.honors?.badges||{};
+    const got=HALL.earned(p).badges;
     for(const k of Object.keys(got))add('badge:'+k,badgeName(k),got[k]);
     const all=index();
     if(all.size)for(const g of DB.byPerson.get(p.id)||[]){
@@ -7529,6 +7773,7 @@ const CHEERS = (() => {
     const p=DB.byId.get(id);
     if(!p||p.out)return h('div',{class:'page'},h('h1',null,'월간 결산'),h('p',null,'해당 프로필을 찾을 수 없습니다.'),h('a',{class:'btn',href:'#channel'},'채널로'));
     const data=book(p);
+    app.onLeave(()=>HALL.hideBadgeTip());
     const choose=h('select',{class:'field','aria-label':'결산 월'},data.keys.map(k=>h('option',{value:k},label(k))));
     const saved=app.state.monthOf?.[id];
     if(saved&&data.months.has(saved))choose.value=saved;
@@ -7536,6 +7781,7 @@ const CHEERS = (() => {
     const prev=button('이전 달','btn sm',()=>shift(1)),next=button('다음 달','btn sm',()=>shift(-1));
     function shift(n){ const value=data.keys[data.keys.indexOf(choose.value)+n];if(value){choose.value=value;draw();} }
     function draw(){
+      HALL.hideBadgeTip();
       const key=choose.value,m=data.months.get(key),s=summary(p,m);
       (app.state.monthOf ||= {})[id]=key;
       prev.disabled=key===data.keys.at(-1);next.disabled=key===data.keys[0];
@@ -7544,7 +7790,9 @@ const CHEERS = (() => {
         h('h3',null,title),rows.length?h('ul',null,rows.map(r=>h('li',null,nameLink(r.id),h('span',null,
           first?r.losses+'패 뒤 첫 승':(r.w+r.l)+'판 · '+r.w+'승 '+r.l+'패')))):h('p',{class:'note'},empty));
       const scoreNote=m.end===null?'내전 점수가 없습니다.':m.start+'점 → '+m.end+'점';
-      const captions=m.badges.map(({k,when})=>h('li',null,HALL.pixel(k),h('span',null,badgeName(k)),h('time',null,when.slice(5).replace('-','.'))));
+      const captions=m.badges.map(({k,when})=>h('li',null,HALL.badgeTip(
+        h('button',{type:'button',class:'cr-earned','aria-label':badgeName(k)+' 획득'},
+          HALL.pixel(k),h('span',null,badgeName(k)),h('time',null,when.slice(5).replace('-','.'))),p,k)));
       const hero=m.best||m.firsts[0]?.g;
       const heroName=hero?.p.find(x=>x.id!==p.id)?.id;
       const member=CH.solo(p,()=>app.icon(p,32));
@@ -7630,7 +7878,7 @@ const CHEERS = (() => {
     });
     text('새로 받은 업적 '+m.badges.length+'개',60,1000,880,36,gold);
     m.badges.forEach((row,i)=>{
-      const a=60+Math.floor(i%3)*330,y=1044+Math.floor(i/3)*75;
+      const a=60+(i%3)*330,y=1044+Math.floor(i/3)*(m.badges.length>9?55:75);
       x.drawImage(HALL.pixel(row.k),a,y,52,52);
       text(badgeName(row.k),a+66,y+26,243,32);
     });
@@ -17044,6 +17292,11 @@ const ST = (() => {
       if (!p || !isMine(p)) return {ok:false,reason:'key'};
       return saveProfile(p,null,null,undefined,undefined,{token,kind});
     },
+    async saveCoffee(recipient,expected) {
+      if (!HALL.isHost() || !ME.person()) return {ok:false,reason:'key'};
+      try { return await saveProfile(ME.person(),null,null,undefined,undefined,null,{id:recipient.id,expected}); }
+      catch { return {ok:false,reason:'net'}; }
+    },
     async saveFeatured(p, keys, expected) {
       if (!isMine(p) || !Array.isArray(keys) || keys.length > 3) return {ok:false,reason:'key'};
       try { return await saveProfile(p, null, null, keys, expected); }
@@ -17121,7 +17374,7 @@ const ST = (() => {
   // 꾸미기 공유본(LIVE.club.looks, 0003 창고일 때만). 그 사람의 이름·다른 이름 가운데 있는 것
   function isObj(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
   // 꾸미기 줄의 look에 꾸미기가 있는가(클랜전 표 'vote' 칸만 있으면 꾸미기 없음, 12/10)
-  const realLook = (lk) => isObj(lk) && Object.keys(lk).some((k) => k !== 'vote' && k !== 'showcase' && k !== 'cheers');
+  const realLook = (lk) => isObj(lk) && Object.keys(lk).some((k) => k !== 'vote' && k !== 'showcase' && k !== 'cheers' && k !== 'coffee');
   // 창고에 올라간 내 줄의 클랜전 표(없으면 null)
   function myVotes() {
     const n = typeof ME !== 'undefined' ? ME.nameLc() : null;
@@ -17149,7 +17402,7 @@ const ST = (() => {
     writes=next.catch(()=>null);
     return next;
   }
-  async function writeProfile(p, look, lines, showcase, expected, reaction) {
+  async function writeProfile(p, look, lines, showcase, expected, reaction, award) {
     const n = ME.nameLc();
     if (LIVE.offline || !(await LIVE.refreshClub({ silent: true }))) return null;
     if (!isMine(p) || n !== ME.nameLc()) return { ok: false, reason: 'key' };
@@ -17164,9 +17417,17 @@ const ST = (() => {
       look = base;
       lines = previous?.lines || null;
     }
-    if (reaction) { look=base; lines=previous?.lines || null; }
+    if (reaction || award) { look=base; lines=previous?.lines || null; }
+    let coffee=base?.coffee;
+    if (award) {
+      const change=HALL.changeCoffee(coffee || '',award);
+      if (!change.ok) return change;
+      coffee=change.packed;
+    }
     const packed = reaction ? CHEERS.merge(base?.cheers,reaction.token,reaction.kind) : base?.cheers;
     let clean={ ...(look || {}) };
+    delete clean.coffee;
+    if (coffee) clean.coffee=coffee;
     delete clean.cheers;
     if (packed) clean.cheers=packed;
     delete clean.showcase;
@@ -17618,7 +17879,7 @@ const ST = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "f7e32f71e7"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "e1169a489e"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
