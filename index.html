@@ -3477,12 +3477,19 @@ a.aw-nm:hover { color: #fff; text-decoration: underline; text-underline-offset: 
  .hf-badge small {font-size:11px}
  .hf-dialog {padding:12px;gap:8px}
  .hf-dialog .field{font-size:14px}
- .hf-search {grid-template-columns:minmax(0,1fr) 84px}
+ .hf-search {grid-template-columns:minmax(0,1fr) 96px}
  .hf-row {padding:8px 6px;gap:4px}
  .hf-dialog .hf-results {height:39dvh}
  .hf-block .pnl-h .btn.sm{padding-inline:7px}
 }
 @media(max-height:520px){.hf-dialog[open]{display:block;overflow:auto}.hf-dialog[open]>*{margin-block:7px}.hf-dialog .hf-results{height:42dvh}}
+
+.hf-row .hf-evidence {margin-top:2px}
+.hf-search select.field {padding-inline:7px 20px}
+@media(max-width:520px){.hf-search select.field {font-size:13px;padding-inline:6px 14px}}
+.hf-suggestion{display:grid;gap:5px;padding:12px;border-radius:8px;background:var(--in,#08162e);font:var(--f-s)}
+.hf-suggestion strong{color:var(--sys);font:var(--f-sb)}
+.hf-suggestion small{color:var(--sub);font:var(--f-s)}
 
 </style>
 <div class="sky" aria-hidden="true"></div>
@@ -4394,6 +4401,7 @@ function buildRecords(S, basisOnly = false) {
     g.elo = { before, delta };
     g.upset = upset;
   }
+  if (!basisOnly) markClanMoments(steps);
   // 내전 점수는 모든 내전으로 계산하되, 서열에는 정식·테스터만
   const eloRank = [...elo.entries()].filter(([id]) => byId.get(id).ranked).map(([id, e]) => ({ id, ...e })).sort((a, b) => b.r - a.r);
   eloRank.filter((e) => e.n >= CFG.ranked).forEach((e, i) => { e.rank = i + 1; });
@@ -5072,6 +5080,56 @@ function buildRecords(S, basisOnly = false) {
     internalCount: internalGames.length, scoredCount: scoredGames.length,
   };
 }
+// 내전 추천에만 쓰는 기록. 이전 성적은 경기가 끝난 시점마다 고정한다.
+// 래더에서 우연히 만난 클랜원, 부전승, 미확정 경기는 상대 전적과 연승에 섞지 않는다.
+function markClanMoments(steps) {
+  const pairs = new Map(), runs = new Map();
+  for (const {g, before} of steps) {
+    if (g.kind !== 'internal' || g.lad || g.walkover || g.winner < 0) continue;
+    const win = g.p[g.winner].id, lose = g.p[1 - g.winner].id;
+    const key = win < lose ? win + '|' + lose : lose + '|' + win;
+    const pair = pairs.get(key) || { a: win, tally:[0,0], behind:[null,null], last:null, count:0 };
+    const i = pair.a === win ? 0 : 1, j = 1-i;
+    const w = pair.tally[i], l = pair.tally[j], n = w+l;
+    const losses = pair.last === lose ? pair.count : 0;
+    const gap = before[1-g.winner] - before[g.winner];
+    const prior = pair.behind[i];
+    const run = runs.get(win) || {n:0, best:0, opponents:new Set()};
+    const ended = runs.get(lose);
+    if (ended) { ended.best = Math.max(ended.best,ended.n); ended.n = 0; ended.opponents.clear(); }
+    run.n++; run.opponents.add(lose);
+    // 같은 연승이 이어질 때는 직전 한 판이 아닌, 앞서 끝난 연승의 최고치와 비교한다.
+    const record = run.n >= 5 && run.n > run.best && run.opponents.size >= 2;
+    const detail = '경기 전 상대 전적 ' + w + '승 ' + l + '패';
+    g.duelBefore = {w, l, losses};
+    if (losses >= 5) {
+      const title = w ? losses + '연패 탈출' : (n+1) + '번째 맞대결에서 첫 승';
+      g.moment = {type:'break',title,detail,weight:(w ? 84 : 100)+Math.min(losses,15)};
+    } else if (w+1 === l && prior && prior.l-prior.w >= 3) {
+      g.moment = {type:'even',title:'상대 전적 ' + l + '승 ' + l + '패로 동률',
+        detail:'가장 뒤졌을 때 '+prior.w+'승 '+prior.l+'패',weight:94};
+    } else if (g.upset) {
+      g.moment = {type:'upset',title:'내전 점수 '+gap+'점 차를 뒤집은 승리',
+        detail:n ? detail : '경기 전 내전 점수 '+before[g.winner]+'점 대 '+before[1-g.winner]+'점',weight:72+Math.min(18,Math.floor(gap/25))};
+    } else if (record) {
+      g.moment = {type:'record',title:'내전 '+run.n+'연승'+(run.best?', 개인 기록 경신':''),
+        detail:(run.best?'이전 기록 '+run.best+'연승 · ':'')+'상대 '+run.opponents.size+'명',weight:76+Math.min(12,run.n)};
+    } else if (n>=5 && w*5<=n && losses>=3) {
+      g.moment = {type:'rival',title:'최근 맞대결 '+losses+'패 뒤 승리',detail,weight:69};
+    }
+    // 상대 전적이 동률이 된 뒤에는 다음 열세 구간을 새로 센다.
+    pair.tally[i]++;
+    if (w+1>=l) pair.behind[i]=null;
+    if (w+1>l && (!pair.behind[j] || w+1-l >= pair.behind[j].l-pair.behind[j].w))
+      pair.behind[j]={w:l,l:w+1};
+    pair.count = pair.last===win ? pair.count+1 : 1;
+    pair.last = win;
+    pairs.set(key,pair);
+    runs.set(win,run);
+  }
+}
+
+
 // 수집기와 사이트가 같은 식으로 기준을 계산합니다. 한국 시간으로 달이 바뀐 뒤
 // 처음 발행하는 전적 자료에서만 기준을 정하고, 그 뒤에는 개인 점수만 다시 계산합니다.
 function validMixMonth(m) {
@@ -6807,34 +6865,46 @@ const HALL = (() => {
     return Math.floor(g.time/1000).toString(36)+'-'+UT.hash(String(g.map)).toString(36);
   }
   function records(p){
-    const result=[], history=new Map();
-    for(const g of (DB.byPerson.get(p.id)||[]).slice().reverse()){
+    const result=[];
+    for(const g of DB.byPerson.get(p.id)||[]){
       if(g.winner<0||g.p.length!==2||g.p[0].id===g.p[1].id)continue;
       const side=g.p[0].id===p.id?0:1, won=side===g.winner, other=g.p[1-side];
-      const opp=DB.byId.get(other.id);
-      const name=opp?opp.name:other.n;
-      const pair=other.id || ('ext:'+String(name).toLowerCase());
-      const h2=history.get(pair)||{n:0,w:0,loss:0};
-      let headline=won?'승리한 경기':'기억에 남는 경기';
-      if(won&&h2.n>0&&!h2.w)headline=(h2.n+1)+'번째 맞대결, 드디어 첫 승';
-      else if(won&&h2.loss>=5)headline=h2.loss+'연패 끝에 거둔 승리';
-      else if(won&&g.upset)headline='내전 점수 '+(g.elo.before[1-side]-g.elo.before[side])+'점 차를 넘어선 승리';
-      else if(won&&h2.n>=5&&h2.w*5<=h2.n)headline='천적을 꺾은 날';
-      else if(won&&!h2.n)headline='기록상 첫 맞대결 승리';
-      const desc=h2.n?'직전 상대 전적 '+h2.w+'승 '+(h2.n-h2.w)+'패':(g.walkover?'부전승':(g.lad?'래더':'1대1')+' · '+fmt.lenKo(g.len));
-      result.push({id:keyOf(g),p,g,side,won,other,name,headline,desc,comeback:won&&h2.loss>=5,kind:g.lad?'래더':g.internal?'내전':'일반전'});
-      h2.n++; if(won){h2.w++;h2.loss=0;}else h2.loss++;
-      history.set(pair,h2);
+      const opp=DB.byId.get(other.id), name=opp?opp.name:other.n;
+      const kind=g.lad?'래더':g.internal?'내전':'일반전';
+      const moment=won?g.moment:null;
+      const before=g.duelBefore;
+      const w=before&&(won?before.w:before.l), l=before&&(won?before.l:before.w);
+      const desc=moment?.detail || (before&&w+l>0 ? '경기 전 상대 전적 '+w+'승 '+l+'패' : '');
+      result.push({id:keyOf(g),p,g,side,won,other,name,kind,moment,desc,
+        headline:moment?.title||'', comeback:moment?.type==='break'});
     }
-    return result.reverse();
+    return result.sort((a,b)=>b.g.time-a.g.time);
   }
+
+  // 같은 상대가 목록을 채우지 않게 상대별 한 경기씩 뽑는다.
+  function recommended(list) {
+    const best=new Map();
+    let haveBestRun=false;
+    for (const r of list) {
+      if (!r.moment) continue;
+      if (r.moment.type==='record') {
+        if (haveBestRun) continue;
+        haveBestRun=true;
+      }
+      const old=best.get(r.other.id);
+      if (!old || old.moment.weight<r.moment.weight) best.set(r.other.id,r);
+    }
+    return [...best.values()].sort((a,b)=>b.moment.weight-a.moment.weight || b.g.time-a.g.time);
+  }
+
   function keys(app,p) {
     const saved=app.featured(p);
     return Array.isArray(saved)?[...new Set(saved.filter(x=>typeof x==='string'&&/^[0-9a-z]+-[0-9a-z]+$/.test(x)))].slice(0,3):[];
   }
   function gallery(app,p,mine){
-    const saved=keys(app,p), matches=saved.length?records(p):[];
+    const saved=keys(app,p), matches=(mine||saved.length)?records(p):[];
     const picks=saved.map(id=>matches.find(r=>r.id===id)).filter(Boolean);
+    const example=mine&&!picks.length ? recommended(matches)[0] : null;
     const edit=mine?button(picks.length?'전시 편집':'경기 고르기','btn sm',e=>editor(app,p,e.currentTarget)):null;
     const rows=picks.map(r=>{
       const scene=typeof CH !== 'undefined' ? CH.duel(r.g.p[r.side],r.other,r.won) : null;
@@ -6842,23 +6912,28 @@ const HALL = (() => {
       return h('article',{class:'hf-game'},h('div',{class:'hf-when'},r.kind+' · '+stamp(r.g.time)+' · '+(r.g.map||'맵 미상')),
         h('div',{class:'hf-stage'+(winner&&level(winner)>=500?' hf-special':'')},scene,scene?burst():null),
         h('div',{class:'hf-versus'},h('strong',null,p.name),h('b',{class:r.won?'w':'l'},r.won?'승':'패'),h('strong',null,r.name)),
-        h('h3',null,r.headline),h('p',null,r.desc),
+        r.headline?h('h3',null,r.headline):null,h('p',null,r.desc || (r.g.walkover?'부전승':fmt.lenKo(r.g.len))),
         h('div',{class:'hf-actions'},r.other.id?h('a',{class:'btn sm',href:'#duel--'+p.id+'--'+r.other.id},'맞대결'):null,
           button('카드 공유','btn sm',e=>CD.open('match',r,app,e.currentTarget))));
     });
     return h('section',{id:'pf-showcase',class:'pnl hf-block'},
       h('div',{class:'pnl-h'},h('h2',null,'명경기 전시관'),h('span',{class:'hf-count'},picks.length+' / 3'),edit),
-      h('div',{class:'hf-in'},rows.length?rows:h('p',{class:'note'},mine?'기억에 남는 경기를 세 판까지 골라 보세요. 전시한 경기는 클랜원에게 보입니다.':'아직 전시한 경기가 없습니다.'),
+      h('div',{class:'hf-in'},rows.length?rows:example?
+        h('div',{class:'hf-suggestion'},h('strong',null,'추천 · '+example.headline),
+          h('span',null,example.name+'전 · '+example.desc),h('small',null,'나만 보는 추천입니다. 고른 경기만 전시됩니다.')):
+        h('p',{class:'note'},mine?'기억에 남는 경기를 세 판까지 골라 보세요. 전시한 경기는 클랜원에게 보입니다.':'아직 전시한 경기가 없습니다.'),
         mine&&picks.length<saved.length?h('p',{class:'note'},'기록에 없는 경기는 표시되지 않습니다. 전시 편집에서 다시 고를 수 있습니다.'):null));
   }
   function editor(app,p,from) {
     const list=records(p), find=id=>list.find(r=>r.id===id);
+    const suggested=recommended(list);
     const original=keys(app,p);
     const selected=original.filter(find);
     const dialog=h('dialog',{class:'hf-dialog','aria-labelledby':'hf-title'});
     const close=()=>{if(dialog.isConnected){dialog.close();dialog.remove();if(from?.isConnected)from.focus({preventScroll:true});}};
     const search=h('input',{class:'field',type:'search',placeholder:'상대 이름, 맵, 날짜로 찾기','aria-label':'상대 이름, 맵, 날짜로 찾기'});
-    const scope=h('select',{class:'field','aria-label':'경기 종류'},['전체','내전','래더','일반전','승리','이변','연패 탈출'].map(t=>h('option',{value:t},t)));
+    const scope=h('select',{class:'field','aria-label':'경기 종류'},['추천','내전','연패 탈출','이변','승리','래더','일반전','전체'].map(t=>h('option',{value:t},t)));
+    if(!suggested.length)scope.value='내전';
     const live=h('p',{class:'hf-status',role:'status'});
     const chosen=h('div',{class:'hf-selected'});
     const area=h('div',{class:'hf-results'});
@@ -6888,25 +6963,27 @@ const HALL = (() => {
     }
     function draw(){
       const q=search.value.trim().toLowerCase().replace(/[-/]/g,'.'), f=scope.value;
-      const found=list.filter(r=>(!q||(r.name+' '+r.g.map+' '+stamp(r.g.time)).toLowerCase().replace(/[-/]/g,'.').includes(q))&&
-        (f==='전체'||f===r.kind||(f==='연패 탈출'&&r.comeback)||(f==='승리'&&r.won)||(f==='이변'&&r.g.upset&&r.won)));
+      const pool=f==='추천'?suggested:list;
+      const found=pool.filter(r=>(!q||(r.name+' '+r.g.map+' '+stamp(r.g.time)+' '+r.headline).toLowerCase().replace(/[-/]/g,'.').includes(q))&&
+        (f==='추천'||f==='전체'||f===r.kind||(f==='연패 탈출'&&r.comeback)||(f==='승리'&&r.won)||(f==='이변'&&r.kind==='내전'&&r.g.upset&&r.won)));
       area.replaceChildren();area.scrollTop=0;let shown=0;
       const more=button('더 보기','btn sm',()=>{more.remove();append();});
       function append(){
         for(const r of found.slice(shown,shown+25)){
           const b=button([h('span',{class:r.won?'w':'l'},r.won?'승':'패'),h('span',null,h('strong',null,r.name),
             h('small',null,r.kind+' · '+stamp(r.g.time)+' · '+(r.g.map||'맵 미상')),
-            r.won&&r.headline!=='승리한 경기'?h('em',null,r.headline):null)],'hf-row',()=>toggle(r.id));
+            r.moment?h('em',null,r.headline):null,
+            f==='추천'?h('small',{class:'hf-evidence'},r.desc):null)],'hf-row',()=>toggle(r.id));
           b.dataset.pick=r.id;b.setAttribute('aria-pressed',String(selected.includes(r.id)));area.append(b);
         }
         shown+=25;if(shown<found.length)area.append(more);
       }
       append();
-      if(!found.length)area.append(h('p',{class:'note'},'조건에 맞는 경기가 없습니다.'));
+      if(!found.length)area.append(h('p',{class:'note'},f==='추천'?'맞는 추천 경기가 없습니다. 내전이나 전체에서 더 찾아보세요.':f==='내전'&&!q?'표시할 내전이 없습니다. 전체에서 다른 경기를 고를 수 있습니다.':'조건에 맞는 경기가 없습니다.'));
     }
     search.oninput=draw;scope.onchange=draw;
     dialog.append(h('h2',{id:'hf-title'},'명경기 고르기'),h('div',{class:'hf-search'},search,scope),chosen,live,area,
-      h('p',{class:'note'},'승패가 확인된 경기만 전시할 수 있습니다. 외부 상대와의 경기는 전적 목록에 남아 있는 동안 표시됩니다.'),
+      h('p',{class:'note'},'추천은 내전에서 상대별로 한 판씩 고릅니다. 외부 상대와의 경기는 전적에 남아 있는 동안만 표시됩니다.'),
       h('div',{class:'hf-actions'},button('취소','btn',close),save));
     dialog.addEventListener('cancel',e=>{e.preventDefault();close()});
     document.body.append(dialog);app.onLeave(close);draw();refresh();dialog.showModal();
@@ -6945,7 +7022,7 @@ const HALL = (() => {
     x.fillStyle='#101d37';x.fillRect(0,718,1080,482);
     x.fillStyle='#ffcf57';x.fillRect(335,56,410,68);
     text('THUG   명경기 전시관',540,91,35,390,'#15203b');
-    text(r.headline,540,206,64,980,'#fff8db',900);
+    text(r.headline || r.g.map || r.kind,540,206,64,980,'#fff8db',900);
     text(stamp(r.g.time)+'   ·   '+r.kind,540,292,32,980,'#c8ddff',600);
     text('VS',540,514,70,126,'#95b7f4',900);
     for(let i=0;i<2;i++){
@@ -6964,8 +7041,8 @@ const HALL = (() => {
       text(who,a,794,47,482,win?'#ffdb77':'#ebf0ff');
       text(win?'승리':'패배',a,871,35,300,win?'#ffdb77':'#b5c8e4');
     }
-    text(r.desc,540,976,47,980,'#fff');
-    text((r.g.map||'맵 미상')+(r.desc.includes(' · ')?'':'   ·   '+fmt.lenKo(r.g.len)),540,1050,35,990,'#c6d9fa',600);
+    text(r.desc || (r.g.walkover?'부전승':fmt.lenKo(r.g.len)),540,976,47,980,'#fff');
+    if(r.headline||r.desc)text([r.headline?r.g.map:'',r.desc?fmt.lenKo(r.g.len):''].filter(Boolean).join('   ·   '),540,1050,35,990,'#c6d9fa',600);
     text('THUG CLAN',540,1143,27,720,'#7f9ec9');
     return c;
   }
@@ -15078,8 +15155,8 @@ const TA = (() => {
    기사 = { k: 종류, s: 점수, t: 일이 난 시각, title, sub, href, who: [사람 id], pic: 사람 | 'clan' }
    종류와 점수(큰 제목은 점수가 가장 높은 것):
      war 클랜전(최근 3일 안 경기일, 100~108) · league 리그(우승 95, 결승 대진 80, 4강 70, 그 밖 대진 55, 결과 50, 개막 45, 풀리그 진행 45)
-     upset 이변(내전 점수와 이전 맞대결 기준, 80~) · top 래더 1위(30~40, 기간 끝이 지금일 때만)
-     peak 래더 최고점 경신(62~) · streak 내전·래더 3연승 이상(56~) · grind 많이 한 사람(하루 8판 이상, 44~)
+     upset 이변(내전 점수와 이전 맞대결 기준, 80~) · top 종합 1위(기간 끝이 지금일 때만)
+     peak 현재 래더 최고점 동률 · streak 내전 연승 · break 연패 탈출 · even 동률 · record 개인 기록
      rival 오래 붙은 두 사람(내전 6판 이상, 승률 35~65%)의 맞대결(52~) · pick 승부 예측 마감(46, picks.js: 라운드 마감 시각이 지났고 찍은 사람이 있을 때)
    래더 티어 오름·새 1위는 만들지 않음: 지난 래더 점수 기록이 없음(아래 '래더 점수' 주석)
    한 사람은 기사 2개까지(두 번째는 20점 뒤로), 같은 종류는 하나 고를 때마다 25점씩 뒤로 밀림.
@@ -15097,12 +15174,10 @@ const NS = (() => {
   const pairKey = (a, b) => (a < b ? a + '|' + b : b + '|' + a);
   const wl = (w, l) => `${w}승 ${l}패`;
   const jo = (w, pair) => (hasLG() && LG.josa ? LG.josa(w, pair) : w + pair.split('/')[1]); // 받침에 맞는 조사(league.js)
-  const TIERS = 'SABCDEF';
 
   /* ---------- 래더 점수 ---------- */
   // 래더 점수는 지금 점수(p.mmr.cur, 프로필·서열과 같은 값)만 씀. 경기마다 붙은 g.mm(RepMastered MMInfo)은
   // 클랜원 자신의 점수 흐름과 맞지 않아(같은 계정이 몇 분 사이 1592 → 1785) 지난 점수·티어 변화를 셀 수 없음(2026-11-28 확인)
-  const ladNow = (p) => (p && p.mmr ? { v: p.mmr.cur.v, t: p.mmr.cur.t } : null);
 
   /* ---------- 기간 안 경기 ---------- */
   const one = (g) => g.winner >= 0 && g.p.length === 2;
@@ -15110,10 +15185,9 @@ const NS = (() => {
   const inW = (W, t) => t >= W.start && t < W.end;
   // 사람의 1:1 경기(승패가 난 것, 새것 먼저). kind: 'internal' | 'ladder' | 없으면 모두
   function gamesOf(p, W, kind) {
-    return (DB.byPerson.get(p.id) || []).filter((g) => one(g) && (!W || inW(W, g.time)) && (!kind || (kind === 'internal' ? g.internal : g.kind === kind))
+    return (DB.byPerson.get(p.id) || []).filter((g) => one(g) && (!W || inW(W, g.time)) && (!kind || (g.kind === kind))
       && g.p[0].id !== g.p[1].id).sort((a, b) => b.time - a.time);
   }
-  const record = (p, list) => { let w = 0; for (const g of list) if (g.winner === sideOf(g, p.id)) w++; return { n: list.length, w, l: list.length - w }; };
 
   /* ---------- 제목 틀(종류마다 2~3가지). v: 기사마다 넣을 값 ---------- */
   const T = {
@@ -15127,15 +15201,12 @@ const NS = (() => {
     open: [(v) => `${v.lg} ${v.rd} 대진`, (v) => `${v.lg} 개막과 ${v.rd} 대진 공개`],
     adv: [(v) => `${v.w}의 ${v.lg} ${v.next} 진출`, (v) => `${v.lg} ${v.rd}에서 ${v.w} 승리`],
     rr: [(v) => `${v.lg} ${v.done}/${v.total}경기 진행`, (v) => `${v.lg} ${v.done}경기 치러`],
-    upset: [(v) => `${v.w}, ${v.l} 상대로 이변`],
 
     top: [(v) => `본좌 ${v.p} 종합 ${v.v}점으로 서열 1위`, (v) => `서열 1위는 종합 ${v.v}점의 ${v.p}`],
-    peak: [(v) => `${v.p} 래더 최고점 ${v.v}점 경신`, (v) => `${v.p} 래더 ${v.v}점으로 최고 기록`, (v) => `최고점 ${v.v}점 찍은 ${v.p}`],
-    stI: [(v) => `${v.p} 내전 ${v.n}연승 질주`, (v) => `${v.p} 내전 ${v.n}연승 행진`, (v) => `내전 ${v.n}연승으로 거침없는 ${v.p}`],
-    stL: [(v) => `${v.p} 래더 ${v.n}연승 질주`, (v) => `${v.p} 래더 ${v.n}연승 행진`],
-    grind: [(v) => `${v.p} ${v.span} ${v.n}판 강행군에 ${v.r}`, (v) => `${v.span} ${v.n}판 뛰며 ${v.r} 거둔 ${v.p}`, (v) => `${v.p} ${v.span} ${v.n}판 소화하며 ${v.r}`],
+    peak: [(v) => `${v.p} 래더 ${v.v}점, 개인 최고점과 동률`],
+    stI: [(v) => `${v.p} 내전 ${v.n}연승`],
     pick: [(v) => `${v.rd} 예측 마감 · ${v.n}명 참여`],
-    rival: [(v) => `${v.a}-${v.b} 또 붙어 통산 ${v.ta}:${v.tb}`, (v) => `숙적 ${v.a}·${v.b}의 이번 승부는 ${v.x}:${v.y}`, (v) => `${v.a} vs ${v.b} 상대 전적 ${v.ta}승 ${v.tb}패`],
+    rival: [(v) => `${v.a} vs ${v.b} · ${v.x}승 ${v.y}패`],
   };
 
   /* ---------- 기사 만들기 ---------- */
@@ -15248,98 +15319,86 @@ const NS = (() => {
     return art('league', 45, Math.max(...tin), T.rr, { lg: name, done: pr.done, total: pr.total }, sub, '#league--' + lg.id, [], 'clan');
   }
 
-  // 전적·결산과 동일한 경기별 판정을 쓴다. 현재 래더 점수로 과거 결과를 재분류하지 않는다.
-  function upsets(W, out, taken) {
-    const pairs = new Map();
+  // 한 맞대결에서 여러 사건이 겹쳐도 하나만 소개한다. 클릭하면 두 사람의 전적으로 간다.
+  function moments(W,out,taken) {
+    const candidates = new Map(), records = new Map();
     for (const g of DB.games) {
-      if (!g.internal || g.winner < 0 || !inW(W, g.time)) continue;
-      const Wp = DB.byId.get(g.p[g.winner].id), Lp = DB.byId.get(g.p[1 - g.winner].id);
-      if (!ok(Wp) || !Lp) continue;
-      if (!g.upset || !g.elo) continue;
-      const hit = { wv: g.elo.before[g.winner], lv: g.elo.before[1 - g.winner] };
-      const key = Wp.id + '>' + Lp.id;
-      const e = pairs.get(key);
-      if (!e || g.time > e.t) pairs.set(key, { W: Wp, L: Lp, t: g.time, hit });
-    }
-    for (const e of pairs.values()) {
-      const between = DB.games.filter((g) => g.internal && g.winner >= 0 && inW(W, g.time) && g.p.some((x) => x.id === e.W.id) && g.p.some((x) => x.id === e.L.id));
-      const ww = between.filter((g) => g.p[g.winner].id === e.W.id).length, n = between.length;
-      const d = e.hit.lv - e.hit.wv;
-      const count = between.filter(g => g.upset && g.p[g.winner].id === e.W.id).length;
-      const sub = `내전 ${n}전 ${ww}승 중 이변 ${count}번 · 대결 직전 내전 점수 차 ${d}점`;
-      const s = 80 + Math.min(15, Math.floor(d / 20)) + (ww * 2 >= n ? 5 : -15);
-      out.push(art('upset', s, e.t, T.upset, { w: nm(e.W), l: nm(e.L), lv: e.hit.lv, d, ww }, sub, `#duel--${e.W.id}--${e.L.id}`, [e.W.id, e.L.id], e.W));
-      taken.add(pairKey(e.W.id, e.L.id));
-    }
-  }
-
-  // 서열 1위(본좌, 12/11부터 종합 점수 1위 = 서열 화면 첫 칸과 같은 차례): 기간 끝이 지금일 때만. 예전 1위를 알 수 없어 '새 1위'는 만들지 않음
-  function top(W, out) {
-    if (!W.latest) return;
-    const p = DB.power[0], q = DB.power[1];
-    if (!p) return;
-    const lad = record(p, gamesOf(p, W, 'ladder'));
-    const sub = (lad.n ? `래더 ${lad.n}판 ${wl(lad.w, lad.l)}` : (p.mmr ? `래더 ${p.mmr.cur.v}점` : `내전 ${p.mix.elo}점`)) + (q ? ` · 2위 ${jo(nm(q), '과/와')} ${p.mix.v - q.mix.v}점 차` : '');
-    out.push(art('top', 30 + (lad.n ? 10 : 0), W.end - 1, T.top, { p: nm(p), v: p.mix.v }, sub, '#p--' + p.id, [p.id], p));
-  }
-
-  // 래더 최고점: 지금 점수가 최고 점수와 같고(가장 낮던 점수보다 높음) 마지막 래더 경기가 기간 안의 승리 → 그 승리로 최고점을 새로 씀
-  function peaks(W, out) {
-    for (const p of DB.ranked) {
-      if (!p.mmr || p.mmr.cur.v !== p.mmr.max.v || p.mmr.cur.v <= p.mmr.min.v) continue;
-      const lg = gamesOf(p, null, 'ladder')[0];
-      if (!lg || !inW(W, lg.time) || lg.winner !== sideOf(lg, p.id)) continue;
-      const r = record(p, gamesOf(p, W, 'ladder'));
-      const ti = TIERS.indexOf(p.mmr.cur.t);
-      out.push(art('peak', 62 + Math.max(0, 4 - ti) * 3, lg.time, T.peak, { p: nm(p), v: p.mmr.cur.v, t: p.mmr.cur.t },
-        `래더 ${p.mmr.cur.t}티어 · ${r.n}판 ${wl(r.w, r.l)}`, '#p--' + p.id, [p.id], p));
-    }
-  }
-
-  // 연승: 기간 끝까지 이어진 내전·래더 연승(3연승 이상, 마지막 승리가 기간 안)
-  function streaks(W, out) {
-    for (const p of DB.ranked) {
-      for (const kind of ['internal', 'ladder']) {
-        const list = gamesOf(p, { start: -Infinity, end: W.end }, kind);
-        let n = 0, last = 0;
-        const opps = [];
-        for (const g of list) { const i = sideOf(g, p.id); if (g.winner !== i) break; n++; if (!last) last = g.time; opps.push(g.p[1 - i]); }
-        if (n < 3 || !inW(W, last)) continue;
-        let sub;
-        if (kind === 'internal') {
-          const names = [...new Set(opps.map(sideNm))];
-          sub = `꺾은 상대 ${names.slice(0, 3).join(', ')}${names.length > 3 ? ` 외 ${names.length - 3}명` : ''}`;
-        } else {
-          const s = ladNow(p);
-          sub = `래더 ${n}연승` + (s ? ` · 지금 ${s.t}티어 ${s.v}점` : '');
-        }
-        out.push(art('streak', 56 + Math.min(20, 4 * n), last, kind === 'internal' ? T.stI : T.stL, { p: nm(p), n }, sub, '#p--' + p.id, [p.id], p));
+      if (!g.moment || !inW(W,g.time)) continue;
+      const a=DB.byId.get(g.p[g.winner].id), b=DB.byId.get(g.p[1-g.winner].id);
+      if (!ok(a)||!ok(b)) continue;
+      // 한 사람이 같은 기간에 여러 번 개인 기록을 경신하면 마지막 경기만 소개한다.
+      if (g.moment.type==='record') {
+        if ((records.get(a.id) || 0) >= g.time) continue;
+        records.set(a.id,g.time);
       }
+      const key=pairKey(a.id,b.id), prev=candidates.get(key);
+      const score=g.moment.weight;
+      if (!prev || score>prev.score || (score===prev.score && g.time>prev.g.time))
+        candidates.set(key,{a,b,g,score});
+    }
+    for (const [key,{a,b,g,score}] of candidates) {
+      const m=g.moment, w=nm(a), l=nm(b);
+      if (m.type==='record' && records.get(a.id)!==g.time) continue;
+      const title=m.type==='upset' ? w+', '+l+' 상대로 이변' :
+        m.type==='record' ? w+', '+m.title :
+        m.type==='even' ? w+'·'+l+', '+m.title :
+        m.type==='rival' ? w+', '+l+'에 '+g.duelBefore.losses+'연패 뒤 승리' :
+        w+', '+l+' 상대 '+m.title;
+      const detail=m.type==='upset' ? '경기 전 내전 점수 차 '+(g.elo.before[1-g.winner]-g.elo.before[g.winner])+'점' : m.detail;
+      const sub=detail+(m.type==='record'?'':' · '+(g.map || fmt.lenKo(g.len)));
+      out.push(art(m.type, score, g.time, [v=>v.title], {title}, sub, '#duel--'+a.id+'--'+b.id,[a.id,b.id],a));
+      taken.add(key);
     }
   }
 
-  // 많이 한 사람: 기간 안 1:1 경기(하루 8판, 이틀 12판, 7일 20판 이상)
-  function grind(W, out) {
-    const span = (W.end - W.start) / DAY;
-    const need = span <= 1.01 ? 8 : span <= 2.01 ? 12 : 20;
-    const lbl = span <= 1.01 ? '하루' : span <= 2.01 ? '이틀' : `${Math.round(span)}일`;
+
+  function top(W,out) {
+    if (!W.latest) return;
+    const p=DB.power[0],q=DB.power[1];
+    if (!p) return;
+    const sub=q ? '2위 '+nm(q)+' · '+(p.mix.v-q.mix.v)+'점 차' : '종합 점수 기준';
+    out.push(art('top', 28,W.end-1,T.top,{p:nm(p),v:p.mix.v},sub,'#p--'+p.id,[p.id],p));
+  }
+
+
+  // 현재 점수만으로 경신 시점을 단정하지 않는다. 이번 기간의 최고점 동률만 보여 준다.
+  function peaks(W,out) {
+    if (!W.latest) return;
     for (const p of DB.ranked) {
-      const list = gamesOf(p, W);
-      if (list.length < need) continue;
-      const r = record(p, list);
-      const nl = list.filter((g) => g.kind === 'ladder').length, ni = list.filter((g) => g.kind === 'internal').length, nr = list.length - ni - nl;
-      const sub = [ni ? `내전 ${ni}판` : null, nl ? `래더 ${nl}판` : null, nr ? `방 ${nr}판` : null].filter(Boolean).join(' · ');
-      out.push(art('grind', 44 + Math.min(16, list.length), list[0].time, T.grind, { p: nm(p), n: list.length, span: lbl, r: wl(r.w, r.l) }, sub, '#p--' + p.id, [p.id], p));
+      if (!p.mmr || !p.mmr.games30 || p.mmr.cur.v !== p.mmr.max.v || p.mmr.cur.v <= p.mmr.min.v) continue;
+      const last=gamesOf(p,null,'ladder').find(g=>!g.walkover);
+      if (!last || !inW(W,last.time)) continue;
+      out.push(art('peak', 34,last.time,T.peak,{p:nm(p),v:p.mmr.cur.v,t:p.mmr.cur.t},
+        '현재 '+p.mmr.cur.t+'티어 · 최근 30일 래더 '+p.mmr.games30+'판', '#p--'+p.id,[p.id],p));
     }
   }
 
-  // 맞대결: 통산 내전 6판 이상, 승률 35~65%인 두 사람이 기간 안에 다시 붙음
+  // 단순 판수나 래더 승수로 기사를 채우지 않는다. 내전 연승은 이긴 상대도 함께 표시한다.
+  function streaks(W,out) {
+    for (const p of DB.ranked) {
+      const list=gamesOf(p,{start:-Infinity,end:W.end},'internal').filter(g=>!g.walkover);
+      const run=[];
+      for (const g of list) {
+        if (g.winner !== sideOf(g,p.id)) break;
+        run.push(g);
+      }
+      const n=run.length;
+      if (n<3 || !inW(W,run[0].time) || run.some(g=>g.moment?.type==='record' && inW(W,g.time))) continue;
+      const names=[...new Set(run.map(g=>sideNm(g.p[1-g.winner])))];
+      const sub=names.length===1 ? names[0]+' 상대 '+n+'전 전승' :
+        '상대 '+names.length+'명 · '+names.slice(0,3).join(', ')+(names.length>3?' 외 '+(names.length-3)+'명':'');
+      out.push(art('streak', 54+Math.min(18,n*2),run[0].time,T.stI,{p:nm(p),n},sub,'#p--'+p.id,[p.id],p));
+    }
+  }
+
+
   function rivals(W, out, taken) {
     const seen = new Map();
     for (const g of DB.games) {
-      if (!g.internal || g.winner < 0 || !inW(W, g.time)) continue;
+      if (!g.duelBefore || !inW(W, g.time)) continue;
       const k = pairKey(g.p[0].id, g.p[1].id);
       const e = seen.get(k) || seen.set(k, { a: g.p[0].id, b: g.p[1].id, w: {}, t: 0, n: 0 }).get(k);
+      if (g.time >= e.t) e.last=g;
       const wid = g.p[g.winner].id;
       e.w[wid] = (e.w[wid] || 0) + 1; e.n++; e.t = Math.max(e.t, g.time);
     }
@@ -15349,11 +15408,16 @@ const NS = (() => {
       if (!ok(A0) || !ok(B0)) continue;
       // 이번에 더 많이 이긴 쪽을 앞에
       const [A, B] = (e.w[e.b] || 0) > (e.w[e.a] || 0) ? [B0, A0] : [A0, B0];
-      const v = DB.vs(A.id, B.id), N = v.aw + v.bw;
-      if (N < 6 || Math.min(v.aw, v.bw) / N < 0.35) continue;
+      // 당시까지의 내전만 포함한다. 지금의 통산 기록을 과거 날짜에 쓰지 않는다.
+      const last = e.last;
+      if (!last) continue;
+      const aWon = last.p[last.winner].id === A.id;
+      const v = aWon ? {aw:last.duelBefore.w+1,bw:last.duelBefore.l} : {aw:last.duelBefore.l,bw:last.duelBefore.w+1};
+      const N = v.aw + v.bw;
+      if (e.n < 2 || N < 6 || Math.min(v.aw, v.bw) / N < 0.35) continue;
       const x = e.w[A.id] || 0, y = e.w[B.id] || 0;
       out.push(art('rival', 52 + Math.min(10, Math.floor(N / 2)), e.t, T.rival, { a: nm(A), b: nm(B), x, y, ta: v.aw, tb: v.bw },
-        `이번 ${e.n}판 ${x}:${y} · 통산 ${N}판 ${v.aw}:${v.bw}`, `#duel--${A.id}--${B.id}`, [A.id, B.id], A));
+        `${nm(A)} 기준 · 당시까지 내전 ${v.aw}승 ${v.bw}패`, `#duel--${A.id}--${B.id}`, [A.id, B.id], A));
     }
   }
 
@@ -15374,7 +15438,7 @@ const NS = (() => {
     const W = { start, end, latest: !!opt.latest, band: !!opt.band };
     const all = [];
     const taken = new Set();
-    for (const f of [wars, leagues, picks, (w, o) => upsets(w, o, taken), top, peaks, streaks, grind, (w, o) => rivals(w, o, taken)]) {
+    for (const f of [wars, leagues, picks, (w, o) => moments(w, o, taken), top, peaks, streaks, (w, o) => rivals(w, o, taken)]) {
       try { f(W, all); } catch (e) { console.error('소식지 기사', e); }
     }
     // 띠(기간을 넓혔을 때): 최근 것에 덤 점수
@@ -15418,14 +15482,14 @@ const NS = (() => {
     for (const g of DB.games) { if (g.time < start || g.time >= end) continue; if (g.kind === 'ladder') lad++; else if (g.kind === 'internal') inn++; } // 채널 소식의 [래더]·[내전] 표시와 같은 구분
     return { lad, inn };
   }
-  const sumText = (label, c) => `${label} THUG: 래더 ${c.lad}판 · 내전 ${c.inn}판`;
+  const sumText = (label, c) => `${label} 내전 ${c.inn}판 · 래더 ${c.lad}판`;
 
   /* ---------- 그리기 ---------- */
   function picOf(app, a, size) {
     if (a.pic && a.pic !== 'clan' && a.pic.id) { try { return app.icon(a.pic, size); } catch (e) { console.error(e); } }
     return h('img', { class: 'nw-logo', src: 'assets/logo-mark.webp', alt: '', decoding: 'async' });
   }
-  const KLABEL = { war: '클랜전', league: '리그', pick: '예측', upset: '이변', top: '래더', peak: '래더', streak: '연승', grind: '강행군', rival: '맞대결', sum: '요약' };
+  const KLABEL = { war: '클랜전', league: '리그', pick: '예측', upset: '이변', top: '서열', peak: '최고점', streak: '연승', break: '맞대결', even: '맞대결', record: '개인 기록', rival: '맞대결', sum: '요약' };
 
   function band(app) {
     let got = [], hrs = 24;
@@ -15484,7 +15548,7 @@ const NS = (() => {
           a.sub ? h('span', { class: 'nw-sub' }, a.sub) : null))));
       secs.push(h('section', { class: 'pnl nw-day', 'aria-label': fmt.dayW(s + 12 * HOUR) + ' 소식' },
         h('div', { class: 'pnl-h' }, h('h2', null, fmt.dayW(s + 12 * HOUR) + (k === 0 ? ' · 오늘' : '')),
-          h('div', { class: 'pnl-r' }, h('span', { class: 'pnl-sub' }, `래더 ${c.lad}판 · 내전 ${c.inn}판`))),
+          h('div', { class: 'pnl-r' }, h('span', { class: 'pnl-sub' }, `내전 ${c.inn}판 · 래더 ${c.lad}판`))),
         h('div', { class: 'pnl-b flush' }, rows.length ? h('ul', { class: 'nw-rows' }, rows) : h('p', { class: 'empty' }, c.lad + c.inn ? '큰 소식 없음' : '경기 기록 없음'))));
     });
     return h('div', { class: 'page nw-page' },
@@ -16939,7 +17003,7 @@ const ST = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "1e82c5447c"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "bcb487d21b"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
