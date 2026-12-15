@@ -3491,6 +3491,117 @@ a.aw-nm:hover { color: #fff; text-decoration: underline; text-underline-offset: 
 .hf-suggestion strong{color:var(--sys);font:var(--f-sb)}
 .hf-suggestion small{color:var(--sub);font:var(--f-s)}
 
+/* 프로필 기록과 축하 */
+.cr-panel .pnl-h{justify-content:space-between;gap:10px}
+.cr-panel-in{padding:8px 14px 14px;display:grid;gap:8px;min-width:0}
+.cr-panel-in summary{cursor:pointer;padding-block:9px;font:var(--f-sb);color:var(--link)}
+.cr-inbox strong{color:var(--sys)}
+.cr-panel-in ul,.cr-list ul,.cr-other{list-style:none;margin:0;padding:0}
+.cr-panel-in li{padding:8px 6px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 10px;font:var(--f-s)}
+.cr-panel-in li:nth-child(odd){border-radius:6px;background:var(--in,#081831)}
+.cr-panel-in time,.cr-panel-in small{font:var(--f-s);display:block;color:var(--sub)}
+.cr-panel-in li .cr-reactions{grid-column:1/-1}
+.cr-inbox li{grid-template-columns:24px minmax(0,1fr) auto;align-items:center}
+.cr-mark{font-size:19px}
+.cr-again{justify-self:start}
+.cr-for-badge:empty,.cr-for-badge:has(> [hidden]){display:none}
+.cr-reactions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px;margin:7px 0 2px;min-width:0}
+.cr-reaction{cursor:pointer;display:inline-flex;gap:4px;align-items:center;justify-content:center;min-height:36px;border:0;padding:4px 9px;border-radius:10px;font:var(--f-s);color:var(--tx);background:var(--control,#193564)}
+.cr-reaction b{font-size:12px;font-weight:750;min-width:1ch;font-variant-numeric:tabular-nums}
+.cr-reaction[aria-pressed=true]{background:var(--sel,#305fa6);color:var(--sel-text,#fff)}
+.cr-reaction:disabled{cursor:default}
+.cr-reaction:disabled{opacity:1}
+.cr-reactions[aria-busy=true] .cr-reaction {opacity:.6;cursor:progress}
+.cr-reaction:focus-visible,.cr-records summary:focus-visible,.cr-inbox summary:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.cr-mini .cr-label{display:none}
+.cr-game-react{display:flex;align-items:center;justify-content:flex-start;gap:6px 12px;flex-wrap:wrap;color:var(--sys);font:var(--f-sb);grid-column:4/-1;grid-row:3}
+.cr-game-react .cr-reactions{margin:0}
+.cr-game-react .cr-reaction{min-height:31px;padding:2px 8px}
+.cr-celebrate{padding:0 0 18px;width:min(92vw,405px);border:none;border-radius:18px;background:#101f3d;color:#fff;text-align:center;max-height:90dvh;box-shadow:0 24px 70px #01061d80}
+.cr-celebrate::backdrop{background:#051126bd}
+.cr-hero{height:150px;display:flex;align-items:flex-end;justify-content:center;gap:42px;background:var(--pixelSky) center bottom / auto 100% no-repeat,radial-gradient(ellipse at 50% 90%,#466bbf,#14284e);position:relative;padding:0 0 18px;overflow:hidden}
+.cr-hero>.hf-pixel{width:79px;height:79px;image-rendering:pixelated;filter:drop-shadow(0 4px 0 #512e22)}
+.cr-actor{display:flex;align-items:flex-end;transform:scale(1.55);transform-origin:50% 100%}
+.cr-celebrate .cr-player{font:600 14px/22px Pre,sans-serif;color:#c6d8f5;margin:19px 14px 8px}
+.cr-celebrate h2{font:850 26px/1.3 Pre,sans-serif;letter-spacing:-.04em;color:#ffd272;padding:0 18px}
+.cr-detail{padding:7px 19px 8px;font:500 15px/23px Pre,sans-serif;color:#f3f6ff}
+.cr-other{display:grid;gap:5px;padding:9px 24px;font:600 14px/1.6 Pre,sans-serif;color:#ffe6ad}
+.cr-actions,.cr-match-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;align-items:center}
+.cr-actions{padding-top:10px}
+.cr-actions .btn{min-height:43px;display:inline-flex;align-items:center;justify-content:center;padding-inline:16px}
+.cr-celebrate .cr-actions .btn{min-width:38%;border-radius:9px;box-shadow:none;clip-path:none;background:#2b4169;color:#fff;border:none;font:700 15px Pre,sans-serif}
+.cr-celebrate .cr-actions .btn.hot{background:#ffce5d;color:#312203}
+@media(prefers-reduced-motion:no-preference){
+ .cr-celebrate[open]{animation:cr-reveal .22s ease-out}
+ .cr-hero>.hf-pixel{animation:cr-rise .6s cubic-bezier(.2,.76,.28,1) both}
+ .cr-hero>.hf-burst{display:block}
+ .cr-hero>.hf-burst i{animation:hf-pop .95s ease-out var(--delay) both}
+ .cr-reaction:not(:disabled):active{transform:scale(.96)}
+}
+@keyframes cr-reveal{from{transform:translateY(12px);opacity:0}}
+@keyframes cr-rise{0%{opacity:0;transform:translateY(28px) scale(.8)}75%{transform:translateY(-5px)}100%{transform:none;opacity:1}}
+/* 월간 결산 */
+.cr-month{max-width:970px;margin-inline:auto}
+.cr-month .ptitle h1{overflow-wrap:anywhere}
+.cr-controls{display:grid;grid-template-columns:auto minmax(0,205px) auto;gap:7px;justify-content:center}
+.cr-controls .field{height:40px;min-width:0;text-align:center}
+.cr-controls .btn:disabled{opacity:.58}
+.cr-report{display:grid;gap:14px}
+.cr-month-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:155px;padding:25px 35px;background:var(--pixelSky) 43% bottom/auto 100% no-repeat,linear-gradient(108deg,#102449,#284987);color:white;border-radius:var(--r,10px)}
+.cr-month-hero h2{font:800 clamp(19px,3vw,28px)/1.4 Pre,sans-serif;color:#ffdd87;letter-spacing:-.035em;margin:4px 0}
+.cr-month-hero p{font:500 15px/1.5 Pre,sans-serif}
+.cr-month-hero small{font:600 14px/1.5 Pre,sans-serif;color:#d1e3ff}
+.cr-avatar{display:flex;flex:none;transform:scale(1.55);margin-inline:22px}
+.cr-match-actions{justify-content:space-between}
+.cr-match-actions .cr-reactions{margin:0}
+.cr-columns,.cr-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cr-list,.cr-stat{background:var(--pnl);border-radius:var(--r,10px);padding:16px}
+.cr-stat{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px}
+.cr-stat strong{font:800 clamp(18px,2vw,25px)/1.45 Pre,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--strong,var(--tx))}
+.cr-stat:nth-child(2) strong{color:var(--sys)}
+.cr-stat span,.cr-stat small,.cr-list .note,.cr-list li,.cr-method{font:var(--f-s);color:var(--sub)}
+.cr-list h3{font:var(--f-l);font-weight:700;color:var(--strong,var(--tx));margin:0 0 8px}
+.cr-list li{display:flex;align-items:center;justify-content:space-between;gap:5px 10px;flex-wrap:wrap;padding:3px 0}
+.cr-list li .plink{overflow-wrap:anywhere;font-weight:650}
+.cr-badges ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cr-badges li{padding:8px;background:var(--control,#193564);border-radius:8px;justify-content:flex-start;color:var(--tx)}
+.cr-badges time{margin-left:auto;color:var(--sub)}
+.cr-badges canvas{width:29px;image-rendering:pixelated}
+@media(max-width:800px){
+ .cr-columns{grid-template-columns:1fr;gap:8px}
+ .cr-badges ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cr-stat{padding:12px 5px}
+ .cr-stats{gap:6px}
+ .cr-month-hero{padding:16px;min-height:136px;gap:12px}
+ .cr-avatar{transform:scale(1.12);margin:0}
+ .cr-month-hero p{font-size:13px}
+ .cr-report{gap:10px}
+ .cr-reaction,.cr-game-react .cr-reaction{min-height:40px}
+ .cr-game-react{margin-top:6px}
+}
+@media(max-width:520px){
+ .cr-reactions{gap:4px}
+ .cr-reaction{flex:1;gap:3px;padding:4px 5px;white-space:nowrap}
+ .cr-game-react .cr-mini{flex:0 1 auto}
+ .cr-label{font-size:12px}
+ .cr-panel-in .cr-label{font-size:11px}
+ .cr-month .cr-match-actions .cr-reactions{width:100%}
+ .cr-badges ul{grid-template-columns:1fr}
+ .cr-stat strong{font-size:16px}
+ .cr-stat small{font-size:11px}
+ .cr-list{padding:14px}
+ .cr-controls .btn.sm{padding:0 9px}
+ .cr-stat span,.cr-list li{font-size:12px}
+}
+@media(max-width:370px){.cr-reaction .cr-label{display:none}.cr-stat strong{font-size:14px}.cr-stat small{font-size:10px}}
+
+
+.cr-inbox li,.cr-inbox li div,.cr-records li,.cr-records li div{min-width:0;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){
+ .cr-celebrate .ch-vf img{display:none}
+ .cr-celebrate .ch-vf img:first-child{display:block!important}
+}
+
 </style>
 <div class="sky" aria-hidden="true"></div>
 <div id="gate" class="gate" hidden>
@@ -6684,10 +6795,17 @@ const THUG_HONORS = (() => {
           if (match) daily.set(date, Math.max(daily.get(date) || 0, Number(match[1])));
         }
       }
-      let high = 0;
+      // 공개 래더 최고점 경신을 다음 접속 때도 알 수 있도록 마지막 경신 한 건만 둔다.
+      let high = 0, lastPeak = old?.lastPeak || null;
+      const peak = (on, previous, value) => {
+        if (previous > 0 && value > previous && (!lastPeak || value > lastPeak.value)) lastPeak={on,previous,value};
+      };
       for (const date of [...daily.keys()].sort()) {
         const now = daily.get(date);
-        if (high && now > high) give('peak',date);
+        if (high && now > high) {
+          give('peak',date);
+          if (!old?.high || !old.lastPeak || now > old.high) peak(date, Math.max(high, now > old?.high ? old.high : 0), now);
+        }
         high = Math.max(high, now);
       }
       // 같은 날 수동 갱신한 공개 아이디 점수도 지난 관측 최고치와 비교한다.
@@ -6695,9 +6813,10 @@ const THUG_HONORS = (() => {
       const observed = Math.max(0, ...(p.ladderIds || []).map(a => a.cur?.v || 0));
       if (asOf && Math.max(previous, high) && (observed > Math.max(previous, high) || (previous && high > previous))) {
         give('peak', day(Date.parse(asOf)));
+        peak(day(Date.parse(asOf)), Math.max(previous,high), observed);
       }
       high = Math.max(previous, high, observed);
-      rows.set(p.id, { key, badges, give, high, n:0, rivals:new Map(), beaten:new Set(), races:new Set(), last:0, back:false });
+      rows.set(p.id, { key, badges, give, high, lastPeak, n:0, rivals:new Map(), beaten:new Set(), races:new Set(), last:0, back:false });
     }
     const result = new Map();
     for (const g of games.slice().sort((a,b) => a.t < b.t ? -1 : a.t > b.t ? 1 : 0)) {
@@ -6741,6 +6860,7 @@ const THUG_HONORS = (() => {
     for (const [id,r] of rows) {
       const n = Math.max(r.n, ledger?.[r.key]?.n || 0);
       const entry = { n, badges:r.badges };
+      if (r.lastPeak) entry.lastPeak=r.lastPeak;
       if (ledger) ledger[r.key] = { ...entry, high:r.high };
       result.set(id,entry);
     }
@@ -6827,15 +6947,18 @@ const HALL = (() => {
       h('i',{style:'--angle:'+i*30+'deg;--delay:'+(i%3)*55+'ms'})));
   }
 
-  function collection(p){
+  function collection(app,p){
     const stats=earned(p), got=stats.badges, n=stats.n;
     const count=badges.filter(([k])=>got[k]).length;
     const next=levels.find(([at])=>at>n);
     const explain=h('div',{class:'hf-explain',role:'status'});
+    const praise=h('div',{class:'cr-for-badge'});
     const tiles=h('div',{class:'hf-tiles'});
     const focus=[...badges].filter(([k])=>got[k]).sort((a,b)=>got[b[0]].localeCompare(got[a[0]]))[0]||badges[0];
     function select(k){
       const [,title,rule]=badges.find(([id])=>id===k);
+      praise.replaceChildren();
+      if(got[k])praise.append(CHEERS.buttons(app,p,'badge:'+k,title));
       for(const b of tiles.children)b.setAttribute('aria-pressed',String(b.dataset.badge===k));
       explain.replaceChildren(h('strong',null,title),h('span',null,rule),
         h('small',null,got[k]?got[k].replaceAll('-','.')+' 획득':'아직 달성하지 못했습니다.'));
@@ -6857,7 +6980,7 @@ const HALL = (() => {
       h('p',{class:'note'},'승패가 정해진 내전을 셉니다. 한 번 받은 보상은 계속 쓸 수 있습니다.'));
     return h('section',{id:'pf-honors',class:'pnl hf-block'},
       h('div',{class:'pnl-h'},h('h2',null,'개인 업적'),h('span',{class:'hf-count'},count+' / '+badges.length)),
-      h('div',{class:'hf-in'},tiles,explain,growth));
+      h('div',{class:'hf-in'},tiles,explain,praise,growth));
   }
 
   // 목록 순번이 달라져도 보존된다. 원래 아이디·방 제목은 공유 설정에 포함하지 않는다.
@@ -6913,6 +7036,7 @@ const HALL = (() => {
         h('div',{class:'hf-stage'+(winner&&level(winner)>=500?' hf-special':'')},scene,scene?burst():null),
         h('div',{class:'hf-versus'},h('strong',null,p.name),h('b',{class:r.won?'w':'l'},r.won?'승':'패'),h('strong',null,r.name)),
         r.headline?h('h3',null,r.headline):null,h('p',null,r.desc || (r.g.walkover?'부전승':fmt.lenKo(r.g.len))),
+        CHEERS.buttons(app,p,'game:'+r.id,'명경기'),
         h('div',{class:'hf-actions'},r.other.id?h('a',{class:'btn sm',href:'#duel--'+p.id+'--'+r.other.id},'맞대결'):null,
           button('카드 공유','btn sm',e=>CD.open('match',r,app,e.currentTarget))));
     });
@@ -6989,7 +7113,7 @@ const HALL = (() => {
     document.body.append(dialog);app.onLeave(close);draw();refresh();dialog.showModal();
   }
   function profile(app,p,mine){
-    return h('div',{class:'hf-wrap'},collection(p),gallery(app,p,mine));
+    return h('div',{class:'hf-wrap'},collection(app,p),gallery(app,p,mine));
   }
 
   async function card(r,app) {
@@ -7046,8 +7170,478 @@ const HALL = (() => {
     text('THUG CLAN',540,1143,27,720,'#7f9ec9');
     return c;
   }
-  return {profile,level,decorate,card};
+  return {profile,level,decorate,card,keyOf,pixel,burst};
 })();
+
+/* 한국 시간 월별 내전. 외부 래더 경기는 명경기나 상대 전적으로 세지 않는다. */
+const MONTHBOOK = (() => {
+  const day = time => new Date(time + 32400000).toISOString().slice(0,10);
+  const month = time => day(time).slice(0,7);
+  const label = key => Number(key.slice(0,4))+'년 '+Number(key.slice(5))+'월';
+  const delta = n => (n>0?'+':'')+n;
+  const isGame = g => g.kind==='internal' && g.winner>=0 && !g.lad && !g.walkover;
+  function build(p,list,now) {
+    const months=new Map(), events=[], vs=new Map();
+    const current=month(now);
+    let high=-Infinity, wins=0, streak=0, longest=0, lastScore=null;
+    function row(k) {
+      if(!months.has(k))months.set(k,{key:k,w:0,l:0,run:0,start:null,end:null,foes:new Map(),firsts:[],badges:[],best:null});
+      return months.get(k);
+    }
+    function event(k,g,title,detail,priority,value) {
+      events.push({kind:k,t:g.time,title,detail,priority,value,g});
+    }
+    // DB.games는 최신 순. 동시각 경기까지 점수 계산기와 같은 순서를 쓴다.
+    for(const g of list.filter(g=>g.time<=now&&g.internal&&g.winner>=0).sort((a,b)=>a.time-b.time)){
+      const i=g.p.findIndex(x=>x.id===p.id);
+      if(i<0||g.p.length!==2)continue;
+      const other=g.p[1-i],won=g.winner===i;
+      if(!other.id||other.id===p.id)continue;
+      const m=row(month(g.time));
+      if(g.elo) {
+        const before=g.elo.before[i],after=before+g.elo.delta[i];
+        if(m.start===null)m.start=before;
+        m.end=lastScore=after;
+        high=Math.max(high,before);
+        if(after>high) {
+          if(won&&isGame(g))event('score',g,'내전 최고 '+after+'점','이전 최고 '+high+'점 · '+delta(after-high)+'점',3,after);
+          high=after;
+        }
+      }
+      if(!isGame(g))continue;
+      const pair=vs.get(other.id)||{w:0,l:0};
+      const rival=m.foes.get(other.id)||{id:other.id,w:0,l:0};
+      const key=won?'w':'l';
+      m[key]++;rival[key]++;m.foes.set(other.id,rival);
+      if(won) {
+        wins++;streak++;
+        if(!pair.w&&pair.l) m.firsts.push({id:other.id,losses:pair.l,g});
+        if(wins%100===0)event('wins',g,'내전 누적 '+wins+'승','승패가 확인된 내전 기준',5,wins);
+        if(streak>longest) {
+          if(longest>=2)event('streak',g,'내전 '+streak+'연승','개인 최장 연승 기록',4,streak);
+          longest=streak;
+        }
+        m.run=Math.max(m.run,m.live=(m.live||0)+1);
+        if(g.moment&&(!m.best||g.moment.weight>m.best.moment.weight||
+          (g.moment.weight===m.best.moment.weight&&g.time>m.best.time))) m.best=g;
+      }else{streak=0;m.live=0;}
+      pair[key]++;vs.set(other.id,pair);
+    }
+    for(const [k,when] of Object.entries(p.honors?.badges||{})){
+      if(typeof when!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(when)||when>day(now))continue;
+      row(when.slice(0,7)).badges.push({k,when});
+      if(k==='peak')events.push({kind:'ladder',t:Date.parse(when+'T00:00:00+09:00'),title:'래더 개인 최고점 경신',detail:'일별 점수 수집 후 처음으로 최고점을 높였습니다.',priority:2,value:1});
+    }
+    // 마지막 활동 후 빈 달도 직접 고를 수 있게 하고 기록이 없는 달에는 마지막 점수를 유지한다.
+    row(current);
+    const first=[...months.keys()].sort()[0];
+    let cursor=Date.parse(first+'-01T00:00:00Z');
+    while(Number.isFinite(cursor)&&month(cursor)<current){
+      row(month(cursor));
+      const d=new Date(cursor);
+      cursor=Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1);
+    }
+    const lastPeak=p.honors?.lastPeak;
+    if(lastPeak?.previous>0&&lastPeak.value>lastPeak.previous&&lastPeak.on<=day(now)){
+      events.push({kind:'ladder',t:Date.parse(lastPeak.on+'T00:00:00+09:00'),title:'래더 최고 '+lastPeak.value+'점',detail:'수집된 공개 아이디 기준 · 이전 최고 '+lastPeak.previous+'점',priority:2,value:lastPeak.value});
+    }
+    if(Number.isFinite(high) && lastScore!==null) {
+      let carried=null;
+      for(const [k,m] of [...months].sort(([a],[b])=>a.localeCompare(b))){
+        if(m.end!==null){m.initial=carried===null;carried=m.end;}
+        else if(carried!==null)m.start=m.end=carried;
+      }
+    }
+    for(const m of months.values()){
+      const order=[...m.foes.values()].sort((a,b)=>a.id.localeCompare(b.id));
+      const top=by=>{const peak=Math.max(0,...order.map(by));return peak>0?order.filter(x=>by(x)===peak):[];};
+      m.most=top(x=>x.w+x.l);m.beat=top(x=>x.w);
+      m.firsts.sort((a,b)=>b.losses-a.losses||a.g.time-b.g.time);
+      m.badges.sort((a,b)=>a.when.localeCompare(b.when));
+    }
+    const latest=new Map();
+    for (const e of events) latest.set(e.kind,e);
+    const milestones=[...latest.values()].sort((a,b)=>b.t-a.t||b.priority-a.priority);
+    return {months,keys:[...months.keys()].sort().reverse(),milestones,high,streak:longest,wins};
+  }
+  return {day,month,label,delta,isGame,build};
+})();
+if(typeof module==='object' && module.exports)module.exports=MONTHBOOK;
+
+/* 클랜 기록 축하와 월간 결산. 데이터는 한국 시각을 기준으로 계산한다. */
+const CHEERS = (() => {
+  const {day,month,label,delta}=MONTHBOOK;
+  const T=['축하합니다','잘하네요','인정합니다'];
+  const marks=['👏','🔥','👑'];
+  const button=(s,cls,fn)=>h('button',{type:'button',class:cls,onclick:fn},s);
+  const myPerson=()=>typeof ME!=='undefined'&&ME.state()==='ok'?ME.person():null;
+  const dateText=t=>day(t).replaceAll('-','.');
+  const badgeName=k=>THUG_HONORS.badges.find(([id])=>id===k)?.[1]||'업적';
+  const shortName=id=>DB.byId.get(id)?.short||'클랜원';
+  const fullName=id=>DB.byId.get(id)?.name||'클랜원';
+  const nameLink=id=>h('a',{href:'#p--'+id,class:'plink'},fullName(id));
+  const timeLabel=g=>dateText(g.time)+' · '+(g.map||'내전');
+  const monthHref=p=>'#month--'+p.id;
+  let games=null,books=new Map();
+  function book(p) {
+    if(games!==DB.games){books.clear();games=DB.games;}
+    if(!books.has(p.id))books.set(p.id,MONTHBOOK.build(p,DB.byPerson.get(p.id)||[],DB.NOW));
+    return books.get(p.id);
+  }
+
+  // 공개 반응은 보낸 사람의 본인 확인 행에만 보관한다. 자유 입력과 부캐 이름은 저장하지 않는다.
+  // 대상과 기록의 지문 8자리, 한국 날짜 3자리, 종류 1자리. 같은 대상은 마지막 선택만 센다.
+  const alphabet='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_';
+  function fingerprint(p,k) {
+    const key=JSON.stringify([p.id,k]);
+    return [UT.hash(key),UT.hash('thug:'+key.split('').reverse().join(''))].map(v=>
+      [18,12,6,0].map(shift=>alphabet[(v>>>shift)&63]).join('')).join('');
+  }
+  const today=()=>Math.floor((Date.now()+32400000)/86400000);
+  function unpack(s) {
+    const rows=new Map();
+    if(typeof s!=='string'||s.length%12||s.length>2000)return rows;
+    for(let i=0;i<s.length;i+=12){
+      const chunk=s.slice(i,i+12);
+      if(!/^[\w-]{8}[a-z\d]{3}[012]$/.test(chunk))continue;
+      const d=parseInt(chunk.slice(8,11),36);
+      if(d<19000||d>today()+1)continue;
+      rows.set(chunk.slice(0,8),{d,k:Number(chunk[11])});
+    }
+    return rows;
+  }
+  function merge(value,token,k) {
+    if(!/^[\w-]{8}$/.test(token)||![0,1,2,-1].includes(k))throw Error('잘못된 반응');
+    const list=unpack(value);
+    if(k===-1)list.delete(token);
+    else list.set(token,{d:today(),k});
+    return [...list].map(([id,item])=>id+item.d.toString(36).padStart(3,'0')+item.k).join('');
+  }
+  let source=null,owners=null,byToken;
+  function index(){
+    const looks=LIVE?.club?.looks;
+    if(source===looks&&owners===DB.persons&&byToken)return byToken;
+    source=looks; owners=DB.persons;byToken=new Map();
+    for(const p of DB.persons){
+      const ids=new Set([p.name,...(p.aliases||[])].map(a=>a.toLowerCase()));
+      for(const a of ids){
+        const pack=looks?.[a]?.look?.cheers;
+        for(const [token,entry] of unpack(pack)){
+          const reactions=byToken.get(token)||new Map();
+          if(!reactions.has(p.id)||reactions.get(p.id).d<entry.d)reactions.set(p.id,{...entry,p});
+          byToken.set(token,reactions);
+        }
+      }
+    }
+    return byToken;
+  }
+  const who=(p,token)=>[...(index().get(token)?.values()||[])].filter(r=>r.p.id!==p.id);
+  function updateRow(box,p,token) {
+    const rows=who(p,token),me=myPerson();
+    const own=rows.find(r=>r.p.id===me?.id);
+    for(const b of box.querySelectorAll('[data-reaction]')){
+      const k=Number(b.dataset.reaction),users=rows.filter(r=>r.k===k);
+      b.querySelector('b').textContent=String(users.length);
+      b.setAttribute('aria-pressed',String(own?.k===k));
+      b.setAttribute('aria-label',T[k]+' '+users.length+'명'+(own?.k===k?' · 다시 누르면 취소':''));
+      b.title=users.length?users.map(r=>r.p.name).join(', '):T[k];
+    }
+  }
+  let saving=false;
+  function buttons(app,p,event,reason,mini=false) {
+    const me=myPerson(),token=fingerprint(p,event),rows=who(p,token);
+    const enabled=me&&!me.out&&!p.out&&me.id!==p.id;
+    if(!enabled&&!rows.length)return h('span',{hidden:true});
+    const box=h('div',{class:'cr-reactions'+(mini?' cr-mini':''),'data-cheer':token,role:'group','aria-label':p.name+' '+reason+'에 보낸 반응'});
+    T.forEach((title,k)=>{
+      const content=[h('span',{'aria-hidden':'true'},marks[k]),h('span',{class:'cr-label'},title),h('b',null,'0')];
+      const b=button(content,'cr-reaction',async()=>{
+        if(saving||!enabled)return;
+        const action=b.getAttribute('aria-pressed')==='true'?-1:k;
+        saving=true;box.setAttribute('aria-busy','true');
+        try {
+          const res=await app.cheer(me,token,action);
+          if(!res?.ok) {
+            const msg={size:'반응을 저장할 공간이 부족합니다. 이전 반응을 취소한 뒤 다시 시도해 주세요.',key:'본인 확인이 필요합니다.',conflict:'다른 기기에서 기록을 바꿨습니다. 다시 확인해 주세요.'};
+            app.toast(msg[res?.reason]||'반응을 저장하지 못했습니다. 연결을 확인해 주세요.');
+            return;
+          }
+          source=null;
+          for(const el of document.querySelectorAll('[data-cheer="'+token+'"]'))updateRow(el,p,token);
+          const target=document.querySelector('#cr-received');
+          if(target?.dataset.owner===p.id){
+            const latest=inbox(p);latest.open=target.open;target.replaceWith(latest);
+          }
+          app.toast(action<0?'반응을 취소했습니다.':p.name+' 님에게 반응을 남겼습니다.');
+        } finally {box.removeAttribute('aria-busy');saving=false;}
+      });
+      b.dataset.reaction=String(k);b.disabled=!enabled;box.append(b);
+    });
+    updateRow(box,p,token);
+    return box;
+  }
+  function gameButtons(app,g){
+    const p=DB.byId.get(g.p[g.winner]?.id);
+    if(!p||p.out)return null;
+    const row=buttons(app,p,'game:'+HALL.keyOf(g),g.moment.title,true);
+    if(row.hidden)return null;
+    return h('div',{class:'cr-game-react'},h('span',null,g.moment.title),row);
+  }
+  function inbox(p) {
+    const received=[];
+    const add=(id,title,date)=>{
+      const token=fingerprint(p,id);
+      for(const r of who(p,token))received.push({...r,title,date,token});
+    };
+    const got=p.honors?.badges||{};
+    for(const k of Object.keys(got))add('badge:'+k,badgeName(k),got[k]);
+    const all=index();
+    if(all.size)for(const g of DB.byPerson.get(p.id)||[]){
+      if(g.winner<0||g.p.length!==2||g.p[0].id===g.p[1].id)continue;
+      const id='game:'+HALL.keyOf(g);
+      if(!all.has(fingerprint(p,id)))continue;
+      const opponent=g.p.find(x=>x.id!==p.id);
+      const title=g.moment&&g.p[g.winner].id===p.id?g.moment.title:(opponent?.id?shortName(opponent.id)+' 상대 경기':g.lad?'래더 경기':'명경기');
+      add(id,title,day(g.time));
+    }
+    received.sort((a,b)=>b.d-a.d||b.date.localeCompare(a.date));
+    const list=h('ul',null);
+    let pos=0;
+    const more=button('더 보기','btn sm',()=>draw());
+    function draw(){
+      for(const r of received.slice(pos,pos+12)){
+        list.append(h('li',null,h('span',{class:'cr-mark','aria-hidden':'true'},marks[r.k]),
+          h('div',null,nameLink(r.p.id),' · '+T[r.k],h('small',null,r.title+' · '+r.date.replaceAll('-','.'))),
+          h('time',{title:'반응을 받은 날'},new Date(r.d*86400000).toISOString().slice(5,10).replace('-','.'))));
+      }
+      pos+=12;more.hidden=pos>=received.length;
+    }
+    draw();
+    const summary=h('summary',null,'받은 축하 ',h('strong',null,received.length+'개'));
+    return h('details',{id:'cr-received','data-owner':p.id,class:'cr-inbox'},summary,
+      received.length?[list,more]:h('p',{class:'note'},'업적이나 명경기에 받은 반응이 여기에 모입니다.'));
+  }
+
+  // 점수의 이전 최고치와 종합 순위는 본인이 이 브라우저에서 확인한 기록부터 비교한다.
+  const memory=new Map();
+  const pref=(p)=>'thug.records.v1.'+p.id;
+  function load(p) {
+    const o=store.get(pref(p),null);
+    const retained=memory.get(p.id);
+    const state=retained||(o&&typeof o==='object'&&!Array.isArray(o)?o:{});
+    if (!Array.isArray(state.seen)) state.seen=[];
+    for(const k of ['ladder','enter']) if(state[k]&&(!Number.isFinite(state[k].t)||typeof state[k].title!=='string'))delete state[k];
+    if (retained && Array.isArray(o?.seen)) state.seen=[...new Set([...state.seen,...o.seen])].slice(-24);
+    return state;
+  }
+  function persist(p,o){memory.set(p.id,o);store.set(pref(p),o);}
+  function observe(p){
+    const state=load(p);
+    const rank=p.powerRank, score=p.mmr?.cur?.v;
+    const high=Math.max(p.mmr?.max?.v||0,p.ladderHistory?.max?.v||0);
+    if(!state.enter&&rank>0&&rank<=10&&state.rank>10){
+      state.enter={kind:'rank',title:'종합 10위권 진입',detail:state.rank+'위에서 '+rank+'위로',t:DB.NOW,value:rank,priority:6};
+    }
+    if(rank>0)state.rank=rank;
+    if(state.high>0&&score>state.high&&score>=high)state.ladder={kind:'ladder',title:'래더 최고 '+score+'점',detail:'이전 최고 '+state.high+'점',t:DB.NOW,value:score,priority:2};
+    state.high=Math.max(state.high||0,high,score||0);
+    persist(p,state);return state;
+  }
+  function events(p,state) {
+    const a=book(p).milestones.slice();
+    if(state?.enter)a.push(state.enter);
+    if(state?.ladder){
+      const i=a.findIndex(e=>e.kind==='ladder');
+      if(i<0)a.push(state.ladder);
+      else if(a[i].value<state.ladder.value)a[i]=state.ladder;
+    }
+    return a.sort((x,y)=>Number(x.kind==='ladder')-Number(y.kind==='ladder') || y.t-x.t || y.priority-x.priority);
+  }
+  function trophy(app,p,items){
+    if(!items.length||document.querySelector('dialog[open],.cd-ov'))return;
+    const anchor=document.activeElement;
+    const dialog=h('dialog',{class:'cr-celebrate','aria-labelledby':'cr-record-title'});
+    const close=()=>{if(dialog.isConnected){dialog.close();dialog.remove();if(anchor?.isConnected&&anchor.focus)anchor.focus({preventScroll:true});}};
+    const hero=items[0];
+    const character=typeof CH!=='undefined'?CH.solo(p,()=>app.icon(p,32)):null;
+    dialog.append(h('div',{class:'cr-hero'},
+       h('span',{class:'cr-actor'},character||app.icon(p,32)),HALL.pixel('thousand'),HALL.burst()),
+      h('p',{class:'cr-player'},p.name+' · '+dateText(hero.t)),
+      h('h2',{id:'cr-record-title'},hero.title),h('p',{class:'cr-detail'},hero.detail),
+      items.length>1?h('ul',{class:'cr-other'},items.slice(1).map(e=>h('li',null,e.title+' · '+dateText(e.t)))):h('span',{hidden:true}),
+      h('div',{class:'cr-actions'},h('a',{class:'btn',href:monthHref(p),onclick:()=>{ (app.state.monthOf ||= {})[p.id]=month(hero.t); close(); }},'월간 결산'),button('확인','btn hot',close)));
+    dialog.addEventListener('cancel',e=>{e.preventDefault();close()});
+    document.body.append(dialog);app.onLeave(close);dialog.showModal();
+  }
+  const signature=e=>e.kind+'|'+e.value+'|'+e.t;
+  let timer;
+  function visit(app,hs){
+    clearTimeout(timer);
+    const p=myPerson();if(!p||p.out)return;
+    const state=observe(p);
+    if(hs!=='channel')return;
+    const since=state.checked||DB.NOW-7*86400000;
+    const unseen=events(p,state).filter(e=>e.t<=DB.NOW && (e.kind==='ladder'?day(e.t)>=day(since):e.t>=since) && !state.seen.includes(signature(e)));
+    if(!unseen.length){state.checked=DB.NOW;persist(p,state);return;}
+    const tryShow=()=>{
+      if(myPerson()?.id!==p.id || (location.hash&&location.hash!=='#channel'))return;
+      if(document.hidden||document.querySelector('dialog[open],.cd-ov')||document.activeElement?.matches('input,textarea,select,[contenteditable=true]'))return;
+      const current=load(p), fresh=unseen.filter(e=>!current.seen.includes(signature(e)));
+      if(!fresh.length)return;
+      trophy(app,p,fresh);
+      current.checked=DB.NOW;
+      current.seen=[...(current.seen||[]),...fresh.map(signature)].slice(-24);
+      persist(p,current);
+    };
+    timer=setTimeout(tryShow,1100);
+  }
+  function panel(app,p,mine){
+    const state=mine?observe(p):null;
+    const records=events(p,state);
+    const first=records[0];
+    const entries=records.map(e=>h('li',null,h('time',null,dateText(e.t)),h('div',null,h('b',null,e.title),h('small',null,e.detail)),
+      e.g?buttons(app,p,'game:'+HALL.keyOf(e.g),e.title):null));
+    return h('section',{class:'pnl cr-panel',id:'cr-panel'},
+      h('div',{class:'pnl-h'},h('h2',null,'개인 기록'),h('a',{class:'more',href:monthHref(p)},'월간 결산 ›')),
+      h('div',{class:'cr-panel-in'},
+        first?h('details',{class:'cr-records'},h('summary',null,first.title),h('ul',null,entries)):h('p',{class:'note'},'새 기록을 세우면 여기에 남습니다.'),
+        first&&mine?button('축하 화면 다시 보기','btn sm cr-again',()=>trophy(app,p,records)):null,inbox(p)));
+  }
+
+  function summary(p,m) {
+    const n=m.w+m.l;
+    const rate=n?Math.round(m.w*100/n)+'%':'경기 없음';
+    const net=m.end===null?'':delta(m.end-m.start)+'점';
+    const compare=m.initial?'첫 경기 전 대비':'전월 말 대비';
+    const joined=rows=>rows.map(x=>shortName(x.id)).join(', ');
+    const rowText=(rows,beats)=>!rows.length?'없음':rows.length===1?joined(rows)+' · '+(beats?rows[0].w+'승':(rows[0].w+rows[0].l)+'판'):
+      joined(rows.slice(0,2))+(rows.length>2?' 외 '+(rows.length-2)+'명':'')+' · 각 '+(beats?rows[0].w+'승':(rows[0].w+rows[0].l)+'판');
+    const premiere=m.firsts[0];
+    const best=m.best;
+    const opponent=best?best.p.find(x=>x.id!==p.id):null;
+    const moment=best?best.moment.title:premiere?premiere.losses+'패 뒤 상대 첫 승':m.badges.length?badgeName(m.badges[0].k)+' 획득':n?'내전 '+n+'판, 상대 '+m.foes.size+'명':'이번 달 내전 기록이 없습니다';
+    const detail=best?shortName(opponent.id)+'전 · '+best.moment.detail:premiere?fullName(premiere.id)+' 상대 · '+day(premiere.g.time).slice(5).replace('-','월 ')+'일':m.badges.length?m.badges[0].when.replaceAll('-','.'):n?m.w+'승 '+m.l+'패':'';
+    return {n,rate,net,compare,moment,detail,beat:rowText(m.beat,true),most:rowText(m.most,false),
+      first:m.firsts.length?joined(m.firsts.slice(0,2))+(m.firsts.length>2?' 외 '+(m.firsts.length-2)+'명':''):'없음'};
+  }
+  const info=(key,value,sub)=>h('div',{class:'cr-stat'},h('span',null,key),h('strong',null,value),h('small',null,sub));
+  function monthView(app,id) {
+    const p=DB.byId.get(id);
+    if(!p||p.out)return h('div',{class:'page'},h('h1',null,'월간 결산'),h('p',null,'해당 프로필을 찾을 수 없습니다.'),h('a',{class:'btn',href:'#channel'},'채널로'));
+    const data=book(p);
+    const choose=h('select',{class:'field','aria-label':'결산 월'},data.keys.map(k=>h('option',{value:k},label(k))));
+    const saved=app.state.monthOf?.[id];
+    if(saved&&data.months.has(saved))choose.value=saved;
+    const content=h('div',{class:'cr-report'});
+    const prev=button('이전 달','btn sm',()=>shift(1)),next=button('다음 달','btn sm',()=>shift(-1));
+    function shift(n){ const value=data.keys[data.keys.indexOf(choose.value)+n];if(value){choose.value=value;draw();} }
+    function draw(){
+      const key=choose.value,m=data.months.get(key),s=summary(p,m);
+      (app.state.monthOf ||= {})[id]=key;
+      prev.disabled=key===data.keys.at(-1);next.disabled=key===data.keys[0];
+      const cur=key===month(DB.NOW);
+      const column=(title,rows,empty,first=false)=>h('section',{class:'cr-list'},
+        h('h3',null,title),rows.length?h('ul',null,rows.map(r=>h('li',null,nameLink(r.id),h('span',null,
+          first?r.losses+'패 뒤 첫 승':(r.w+r.l)+'판 · '+r.w+'승 '+r.l+'패')))):h('p',{class:'note'},empty));
+      const scoreNote=m.end===null?'내전 점수가 없습니다.':m.start+'점 → '+m.end+'점';
+      const captions=m.badges.map(({k,when})=>h('li',null,HALL.pixel(k),h('span',null,badgeName(k)),h('time',null,when.slice(5).replace('-','.'))));
+      const hero=m.best||m.firsts[0]?.g;
+      const heroName=hero?.p.find(x=>x.id!==p.id)?.id;
+      const member=CH.solo(p,()=>app.icon(p,32));
+      content.replaceChildren(
+        h('section',{class:'cr-month-hero'},
+          h('div',null,h('small',null,label(key)+(cur?' · '+Number(day(DB.NOW).slice(-2))+'일까지':'')),
+            h('h2',null,s.moment),s.detail?h('p',null,s.detail):null),
+          h('div',{class:'cr-avatar','aria-hidden':'true'},member||app.icon(p,32))),
+        hero?h('div',{class:'cr-match-actions'},
+          h('a',{class:'more',href:'#duel--'+id+'--'+heroName},timeLabel(hero)+' · 맞대결 보기 ›'),
+          buttons(app,p,'game:'+HALL.keyOf(hero),'이달의 경기')):null,
+        h('div',{class:'cr-stats'},
+          info('내전 '+s.n+'판',m.w+'승 '+m.l+'패',s.n?'승률 '+s.rate:'경기 없음'),
+          info(s.compare,s.net||'—',scoreNote),
+          info('최장 연승',m.run>1?m.run+'연승':m.run===1?'1승':'없음',m.foes.size+'명과 대결')),
+        h('div',{class:'cr-columns'},column('가장 많이 이긴 상대',m.beat,'승리 기록이 없습니다.'),
+          column('가장 많이 만난 상대',m.most,'맞대결이 없습니다.'),
+          column('처음 이긴 상대',m.firsts,'이전에 졌던 상대에게 처음 이긴 경기가 없습니다.',true)),
+        h('section',{class:'cr-list cr-badges'},h('h3',null,'새로 받은 업적 · '+captions.length+'개'),
+          captions.length?h('ul',null,captions):h('p',{class:'note'},'이달에 새로 받은 업적이 없습니다.')),
+        h('p',{class:'note cr-method'},'한국 시간 기준입니다. 내전 승패와 상대 전적에는 래더를 제외했습니다. 점수 변화는 클랜 서열에 반영된 내전 점수로 계산합니다.'),
+        h('div',{class:'cr-actions'},h('a',{class:'btn',href:'#p--'+id},'프로필로'),
+          button('결산 카드 공유','btn hot cr-share',e=>CD.open('month',{p,m},app,e.currentTarget)))
+      );
+    }
+    choose.onchange=draw;draw();
+    return h('div',{class:'page cr-month'},h('header',{class:'ptitle'},h('h1',null,p.name+'의 월간 결산')),
+      h('div',{class:'cr-controls'},prev,choose,next),content);
+  }
+
+  // 앱과 같은 월별 결과를 사용한다. 긴 닉네임과 공동 기록은 폭을 재서 맞춘다.
+  async function card({p,m}){
+    const s=summary(p,m);
+    const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;
+    const x=canvas.getContext('2d');
+    await document.fonts.ready;
+    const gold='#ffda77',pale='#b4c9ea';
+    const rect=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h);};
+    function text(str,a,b,w,size,color='#f9fcff',weight=700,align='left'){
+      x.textAlign=align;x.textBaseline='middle';x.fillStyle=color;
+      do{x.font=weight+' '+size+'px Pre, sans-serif';size--;}while(size>22&&x.measureText(str).width>w);
+      x.fillText(str,a,b,w);
+    }
+    rect(0,0,1080,1350,'#08152e');
+    const bg=x.createLinearGradient(0,0,800,380);
+    bg.addColorStop(0,'#1a315d');bg.addColorStop(1,'#214788');
+    rect(0,0,1080,396,bg);
+    for(let j=0;j<112;j++)rect(20+j*97%1050,j*j*37%380,3,3,'#789cce');
+    for(let i=0;i<28;i++){
+      const y=364-(i*i*53%74);rect(40*i,y,37,396-y,'#112650');
+      for(let z=y+9;z<390;z+=16)rect(40*i+7,z,6,4,'#4873b5');
+    }
+    rect(0,0,300,70,gold);
+    text('THUG   월간 결산',50,37,226,31,'#152447',900);
+    text(label(m.key)+(m.key===month(DB.NOW)?' · '+Number(day(DB.NOW).slice(-2))+'일까지':''),1018,48,640,32,gold,700,'right');
+    text(p.name,58,160,670,72,'#fff',900);
+    text(s.moment,60,247,650,43,gold,800);
+    if(s.detail)text(s.detail,60,304,652,29,'#f4f8ff',550);
+    const cid=CH.of(p),f=THUG_CHARS.chars[cid]?.f[CH.ACT[cid]?.win||0];
+    if(f){
+      try{
+        const im=new Image();im.src='assets/chars/'+f.src;await im.decode();
+        const [l,t,z]=f.tile||[f.x,THUG_CHARS.stage.h-THUG_CHARS.stage.base-f.h-f.lift,f.w];
+        const scale=im.naturalWidth/z,ratio=Math.min(275/f.w,275/f.h);
+        const y=THUG_CHARS.stage.h-THUG_CHARS.stage.base-f.h-f.lift;
+        x.imageSmoothingEnabled=false;
+        x.drawImage(im,(f.x-l)*scale,(y-t)*scale,f.w*scale,f.h*scale,865-f.w*ratio/2,367-f.h*ratio,f.w*ratio,f.h*ratio);
+      }catch{ text('THUG',770,245,236,65,gold,900); }
+    }
+    const stats=[['내전 '+s.n+'판',m.w+'승 '+m.l+'패',m.w+m.l?'승률 '+s.rate:'경기 없음'],
+      [s.compare,s.net||'—',m.end!==null?m.start+' → '+m.end:'기록 없음'],['최장 연승',m.run>1?m.run+'연승':m.run===1?'1승':'없음','상대 '+m.foes.size+'명']];
+    stats.forEach(([k,v,d],i)=>{
+      const a=54+i*328;
+      rect(a,441,316,195,'#182e55');
+      text(k,a+158,481,290,30,pale,600,'center');
+      text(v,a+158,542,288,48,i===1?gold:'#fff',900,'center');
+      text(d,a+158,599,286,29,pale,550,'center');
+    });
+    const rows=[['가장 많이 이긴 상대',s.beat],['가장 많이 만난 상대',s.most],['처음 이긴 상대',s.first]];
+    rows.forEach(([title,val],i)=>{
+      const y=712+i*92;
+      text(title,60,y,312,31,pale,600);text(val,1020,y,628,37,'#fff',750,'right');
+    });
+    text('새로 받은 업적 '+m.badges.length+'개',60,1000,880,36,gold);
+    m.badges.forEach((row,i)=>{
+      const a=60+Math.floor(i%3)*330,y=1044+Math.floor(i/3)*75;
+      x.drawImage(HALL.pixel(row.k),a,y,52,52);
+      text(badgeName(row.k),a+66,y+26,243,32);
+    });
+    if(!m.badges.length)text('이달에 새로 받은 업적이 없습니다.',60,1080,948,32,pale,500);
+    text('THUG CLAN',60,1295,380,28,pale,900);
+    text('내전 기준  ·  한국 시간',1020,1295,530,26,pale,500,'right');
+    return canvas;
+  }
+  return {visit,panel,buttons,gameButtons,merge,monthView,card};
+})();
+
 
 /* THUG 클랜 — 화면: 채널(홈), 서열, 전적, 프로필, 맞대결, 꾸미기 */
 const V = (() => {
@@ -7111,6 +7705,7 @@ const V = (() => {
         h('time', { datetime: g.t }, fmt.when(g.time)),
         h('span', { class: 'g-map' }, `${g.map} · ${fmt.lenKo(g.len)}`)),
       h('div', { class: 'g-vs' }, side(A, 0), h('span', { class: 'g-x' }, 'vs'), B ? side(B, 1) : null),
+      g.moment && g.kind==='internal' ? CHEERS.gameButtons(app,g) : null,
       g.verifiedAt ? h('div', {class:'g-room'}, 'cwal.gg에서 확인한 경기') : null,
       g.room ? h('div', { class: 'g-room' }, '방 제목 ', h('q', null, g.room)) : null);
   }
@@ -8050,7 +8645,7 @@ const V = (() => {
       h('div', { class: 'prof-heading' }, h('h1', { class: 'prof-name' }, p.name), gradeTag(p)),
       h('nav', { class: 'pf-links', 'aria-label': '프로필 바로가기' },
         mine ? jump('pf-record', '내 전적') : null,
-        jump('pf-honors', '업적'), jump('pf-showcase', '명경기'), jump('score', '종합 점수'), jump('pf-recent', '최근 경기'), jump('pf-opponents', '상대 전적'), graph ? jump('pf-graph', '그래프') : null),
+        h('a',{class:'more pf-jump',href:'#month--'+p.id},'월간 결산'), jump('pf-honors', '업적'), jump('pf-showcase', '명경기'), jump('score', '종합 점수'), jump('pf-recent', '최근 경기'), jump('pf-opponents', '상대 전적'), graph ? jump('pf-graph', '그래프') : null),
       mine && LIVE ? ownRefresh(app,p) : null,
       h('div', { class: 'prof-b' },
         charFig(app, p, { grade: false }, () => comm(app.portrait(p, { scale: 4 }), p)),
@@ -8151,6 +8746,7 @@ const V = (() => {
       h('div', { class: 'pf-l' }, head, freshness(app,p),
         p.out ? h('p', { class: 'note prof-guest prof-out' }, '강퇴 · 서열·명단·맞대결에서 빠짐 (지난 기록만 남음)')
           : p.ranked === false ? h('p', { class: 'note prof-guest' }, `${p.clsName} · 서열·리그·메달 제외 (명단·맞대결에는 보임)`) : null,
+        CHEERS.panel(app,p,mine),
         HALL.profile(app, p, mine),
         medalPanel,
         cwPanel),
@@ -14363,6 +14959,7 @@ const CD = (() => {
   /* ================= 미리 보기 창 ================= */
   let openNow = null;
   function resolve(kind, arg) {
+    if (kind === 'month') return arg?.m && arg.p ? arg : null;
     if (kind === 'match') return arg?.g && arg.p ? arg : null;
     if (kind === 'profile') return typeof arg === 'string' ? DB.byId.get(arg) || null : arg || null;
     if (kind === 'league') return typeof arg === 'string' ? leagues().find((x) => x.id === arg) || null : arg || null;
@@ -14372,10 +14969,11 @@ const CD = (() => {
     if (kind === 'awards') return typeof AWD !== 'undefined' ? { y: (arg && arg.y) || (typeof arg === 'number' ? arg : AWD.YEAR()) } : null;
     return null;
   }
-  const DRAW = { match: (v,app) => HALL.card(v,app), profile, league, war, weekly, recap, awards: awardsCard };
-  const TITLE = { match: '명경기 카드', profile: '전적 카드', league: '리그 결과 카드', war: '클랜전 카드', weekly: '주간 소식 카드', recap: '연간 결산 카드', awards: 'THUG 어워드 카드' };
+  const DRAW = { month: v => CHEERS.card(v), match: (v,app) => HALL.card(v,app), profile, league, war, weekly, recap, awards: awardsCard };
+  const TITLE = { month: '월간 결산 카드', match: '명경기 카드', profile: '전적 카드', league: '리그 결과 카드', war: '클랜전 카드', weekly: '주간 소식 카드', recap: '연간 결산 카드', awards: 'THUG 어워드 카드' };
   const slug = (s) => String(s || '').replace(/[^\w가-힣-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'card';
   function fileName(kind, v) {
+    if (kind === 'month') return 'THUG_' + slug(v.p.name) + '_'+ v.m.key + '_월간결산.png';
     if (kind === 'match') return 'THUG_' + slug(v.p.name) + '_명경기_' + v.id + '.png';
     if (kind === 'profile') return `THUG_${slug(v.name)}.png`;
     if (kind === 'league') return `THUG_리그_${slug(v.name)}.png`;
@@ -16442,6 +17040,10 @@ const ST = (() => {
       return k && typeof MD !== 'undefined' ? MD.wrap(el, k, where) : el;
     },
     featured: p => sharedOf(p)?.look?.showcase,
+    async cheer(p, token, kind) {
+      if (!p || !isMine(p)) return {ok:false,reason:'key'};
+      return saveProfile(p,null,null,undefined,undefined,{token,kind});
+    },
     async saveFeatured(p, keys, expected) {
       if (!isMine(p) || !Array.isArray(keys) || keys.length > 3) return {ok:false,reason:'key'};
       try { return await saveProfile(p, null, null, keys, expected); }
@@ -16519,7 +17121,7 @@ const ST = (() => {
   // 꾸미기 공유본(LIVE.club.looks, 0003 창고일 때만). 그 사람의 이름·다른 이름 가운데 있는 것
   function isObj(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
   // 꾸미기 줄의 look에 꾸미기가 있는가(클랜전 표 'vote' 칸만 있으면 꾸미기 없음, 12/10)
-  const realLook = (lk) => isObj(lk) && Object.keys(lk).some((k) => k !== 'vote' && k !== 'showcase');
+  const realLook = (lk) => isObj(lk) && Object.keys(lk).some((k) => k !== 'vote' && k !== 'showcase' && k !== 'cheers');
   // 창고에 올라간 내 줄의 클랜전 표(없으면 null)
   function myVotes() {
     const n = typeof ME !== 'undefined' ? ME.nameLc() : null;
@@ -16540,7 +17142,14 @@ const ST = (() => {
   }
   const isMine = (p) => { if (typeof ME === 'undefined' || ME.state() !== 'ok') return false; const m = ME.person(); return !!m && m.id === p.id; };
   // 기존 저장소는 쓰기 직전의 표를 병합합니다. 분리 저장소에는 꾸미기만 보냅니다.
-  async function saveProfile(p, look, lines, showcase, expected) {
+  // 같은 탭에서 꾸미기·명경기·반응을 연달아 저장해도 이전 응답을 확인한 다음 병합한다.
+  let writes=Promise.resolve();
+  function saveProfile(...args) {
+    const next=writes.then(()=>writeProfile(...args));
+    writes=next.catch(()=>null);
+    return next;
+  }
+  async function writeProfile(p, look, lines, showcase, expected, reaction) {
     const n = ME.nameLc();
     if (LIVE.offline || !(await LIVE.refreshClub({ silent: true }))) return null;
     if (!isMine(p) || n !== ME.nameLc()) return { ok: false, reason: 'key' };
@@ -16555,14 +17164,18 @@ const ST = (() => {
       look = base;
       lines = previous?.lines || null;
     }
-    let clean = { ...(look || {}) };
+    if (reaction) { look=base; lines=previous?.lines || null; }
+    const packed = reaction ? CHEERS.merge(base?.cheers,reaction.token,reaction.kind) : base?.cheers;
+    let clean={ ...(look || {}) };
+    delete clean.cheers;
+    if (packed) clean.cheers=packed;
     delete clean.showcase;
     delete clean.vote;
     if (Array.isArray(keys) && keys.length) clean.showcase = keys.slice(0,3);
     if (!Object.keys(clean).length) clean = null;
     const result = await LIVE.meCall('thug_look_put', { p_look: votes ? { ...clean, vote: votes } : clean, p_lines: lines });
     if (!result || !result.ok) return result;
-    if (!(await LIVE.refreshClub())) return null;
+    if (!(await LIVE.refreshClub({silent:!!reaction}))) return null;
     const row = LIVE.club.looks[n];
     const same = (x,y) => {
       if (x === y) return true;
@@ -16733,7 +17346,7 @@ const ST = (() => {
         if (typeof TT !== 'undefined') { try { TT.refresh(app); } catch (e) { console.error(e); } }
         if (hs === 'war' || hs.startsWith('war--') || hs === 'weekly' || hs.startsWith('weekly--') || hs === 'news' || hs === 'titles' || hs.startsWith('titles--') || hs === 'awards' || /^y\d{4}--/.test(hs)) route({ keep: true });
         // 12/11: 대회 점수가 바뀌면 종합 점수·서열·등급과 본좌·등급 칭호도 바뀜 → 서열·프로필·채널도 다시 그림(글을 넣는 중이면 건너뜀)
-        else if (hs === 'rank' || hs.startsWith('p--') || hs === 'channel' || hs === '') {
+        else if (hs === 'rank' || hs.startsWith('p--') || hs.startsWith('month--') || hs === 'channel' || hs === '') {
           if (refreshProfileWhenReady(hs)) return;
           const ae = document.activeElement;
           if (!(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))) route({ keep: true });
@@ -16886,10 +17499,10 @@ const ST = (() => {
   // 클랜 기록·예측 자동 갱신으로 명경기 선택창이나 공유 중인 카드를 닫지 않는다.
   let pendingProfile = null;
   function refreshProfileWhenReady(hs) {
-    if (!hs.startsWith('p--') || !document.querySelector('.hf-dialog[open], .cd-ov')) return false;
+    if (!(hs.startsWith('p--') || hs==='channel' || hs.startsWith('month--')) || !document.querySelector('.hf-dialog[open], .cd-ov, .cr-celebrate[open]')) return false;
     if (!pendingProfile) {
       const observer = new MutationObserver(() => {
-        if (document.querySelector('.hf-dialog[open], .cd-ov')) return;
+        if (document.querySelector('.hf-dialog[open], .cd-ov, .cr-celebrate[open]')) return;
         observer.disconnect();
         pendingProfile = null;
         if (hashNow() === hs) route({ keep: true });
@@ -16921,6 +17534,7 @@ const ST = (() => {
     if (hs.startsWith('p--')) { view = V.profile(app, hs.slice(3)); tab = 'rank'; }
     else if (/^y\d{4}--/.test(hs) && typeof RCP !== 'undefined') { const pid = hs.slice(hs.indexOf('--') + 2); try { view = RCP.view(app, pid); } catch (e) { console.error(e); view = null; } if (!view) view = V.profile(app, pid); tab = 'rank'; }
     else if (hs === 'duel' || hs.startsWith('duel--')) { const [, a, b] = hs.split('--'); view = V.duel(app, a, b); tab = 'duel'; }
+    else if (hs.startsWith('month--')) { view = CHEERS.monthView(app,hs.slice(7)); tab = 'rank'; }
     else if (hs === 'rank') { view = V.rank(app); tab = 'rank'; }
     else if (hs === 'games') {
       if (saved?.games) Object.assign(app.state,saved.games);
@@ -16987,6 +17601,7 @@ const ST = (() => {
       if (selection && el?.setSelectionRange) el.setSelectionRange(...selection);
     }
     first = false;
+    CHEERS.visit(app,hs);
     for (const fn of app.mounted.splice(0)) { try { fn(); } catch (e) { console.error(e); } }
   }
 
@@ -17003,7 +17618,7 @@ const ST = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "bcb487d21b"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "f7e32f71e7"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
