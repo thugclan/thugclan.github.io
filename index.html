@@ -3678,6 +3678,147 @@ a.aw-nm:hover { color: #fff; text-decoration: underline; text-underline-offset: 
 @keyframes cr-card-burst{0%{transform:rotate(var(--angle)) translateY(-20px);opacity:0}32%{opacity:1}100%{transform:rotate(var(--angle)) translateY(-115px);opacity:0}}
 
 
+/* 티어표: 배치 명단 및 현재 서열 참가자, 명단은 정적 자산에 넣지 않는다. */
+.tb-badge{display:inline-block;width:60px;aspect-ratio:1;flex:none;background-image:url('assets/tier-emblems-d1d5f5f8b9.png');background-size:400% 200%;background-repeat:no-repeat;filter:drop-shadow(0 3px #070b2490)}
+.tb-i7{background-position:0 0}.tb-i6{background-position:33.33333% 0}.tb-i5{background-position:66.66667% 0}.tb-i4{background-position:100% 0}.tb-i3{background-position:0 100%}.tb-i2{background-position:33.33333% 100%}.tb-i1{background-position:66.66667% 100%}
+.tb-entry,.tb-open,.tb-actions,.tb-heading,.tb-laurels,.tb-god,.tb-side,.tb-corner,.tb-level,.tb-card,.tb-godtitle{display:flex;align-items:center}
+.tb-entry{justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tb-entry .tb-open{gap:9px;flex:none;background:#ffd369;color:#252139;border-radius:7px;padding:5px 13px;font:700 14px/1.45 Galmuri11,sans-serif;box-shadow:0 3px #c08439;text-decoration:none;min-height:42px}
+.tb-open .tb-badge{width:32px}.tb-open span:last-child{font:800 23px/1 Pre,sans-serif}
+.tb-page{font:650 15px/1.5 Pre,'Malgun Gothic',sans-serif;max-width:1150px;width:100%;color:#eef4ff;background:#09152d;border-radius:13px;--tb-px:Galmuri11,'Malgun Gothic',sans-serif;--tb-muted:#bfd0eb;--tb-gold:#ffdb83;--tb-sticky:52px;margin:0 auto;min-width:0}
+.tb-page *{box-sizing:border-box}
+.tb-page h1,.tb-page h2,.tb-page h3,.tb-page h4,.tb-page p{margin:0;padding:0}
+.tb-page a,.tb-page button{color:inherit;text-decoration:none;cursor:pointer}
+.tb-page :is(a,button):focus-visible,.tb-entry a:focus-visible{outline:3px solid #77efff;outline-offset:-3px}
+.tb-container{container-type:inline-size;container-name:tb;padding:4px clamp(6px,1.3vw,18px) 18px}
+.tb-actions{position:sticky;top:var(--tb-sticky);z-index:5;gap:5px;background:#112447;flex-wrap:wrap;justify-content:flex-end;padding:9px 13px;border-radius:10px}
+.tb-actions .tb-btn,.tb-actions .tb-back,.tb-page .tb-return{min-height:39px;padding:6px 14px;display:inline-flex;align-items:center;justify-content:center;background:#213d65;border-radius:6px;font:700 14px/1.4 Pre,sans-serif;letter-spacing:0;border:0;box-shadow:none}
+.tb-actions .tb-back{margin-right:auto;color:#afd9ff;background:transparent}
+.tb-actions .tb-fullbtn{background:#ffda7c;color:#2c2032}
+.tb-actions .tb-size{display:none}
+.tb-page .tb-heading{justify-content:space-between;gap:10px;padding:10px 0 13px}
+.tb-page .tb-heading h1,.tb-page .tb-guide h2{color:#fff;font:700 clamp(20px,3cqw,29px)/1.4 var(--tb-px)}
+.tb-heading span,.tb-page .tb-guide h3{color:var(--tb-gold);font:700 clamp(13px,2cqw,18px)/1.4 var(--tb-px)}
+.tb-board,.tb-guide{scroll-margin-top:calc(var(--tb-sticky) + 65px)}
+.tb-board,.tb-guide{--gap:clamp(2px,.55cqw,7px);--side:14.9%;--base-font:clamp(10px,1.96cqw,21px)}
+.tb-cut{clip-path:polygon(0 6px,6px 6px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 6px),0 calc(100% - 6px))}
+.tb-god{position:relative;isolation:isolate;overflow:hidden;background:repeating-conic-gradient(from 0deg at 50% 70%,#c4aeff11 0deg 8deg,transparent 8deg 16deg),radial-gradient(ellipse at 50% 100%,#6e4b96,#292354 87%);justify-content:center;gap:3cqw;padding:clamp(8px,1.35cqw,18px);color:#fff2bc}
+.tb-god:before,.tb-card:before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(1.5px 1.5px at 32px 24px,#ffffffa6,transparent),radial-gradient(2px 2px at 69px 40px,#fff3b385,transparent);background-size:87px 50px,131px 65px}
+.tb-godtitle{flex-direction:column;font:700 clamp(15px,2.85cqw,30px)/1.12 var(--tb-px)}
+.tb-god .tb-badge{width:clamp(48px,8cqw,91px)}
+.tb-laurels{flex:1;min-width:0;justify-content:center;flex-wrap:wrap;gap:1cqw}
+.tb-page .tb-player{display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;max-width:100%;overflow-wrap:anywhere;min-height:1.65em;font:700 var(--base-font)/1.4 var(--tb-px);padding:1px 2px;color:#f7f9ff;letter-spacing:-.03em;text-shadow:0 2px #08112a;border-radius:5px}
+.tb-god .tb-player{font-size:clamp(15px,3.5cqw,34px);color:#fff5da}
+.tb-god .tb-player:before,.tb-god .tb-player:after{content:'✦';font-size:.58em;color:#ffda84;margin-inline:.5em}
+.tb-grid{display:grid;gap:var(--gap);margin-top:var(--gap)}
+.tb-header,.tb-group{display:grid;grid-template-columns:var(--side) repeat(5,minmax(0,1fr));gap:var(--gap)}
+.tb-corner,.tb-level,.tb-side,.tb-card{justify-content:center;flex-direction:column;min-width:0;gap:4px;font:700 var(--base-font)/1.4 var(--tb-px);text-align:center;padding:clamp(4px,.77cqw,10px) 1px;border-radius:5px}
+.tb-side,.tb-card{color:var(--tc-ink);background:repeating-linear-gradient(135deg,#ffffff04 0 6px,transparent 6px 12px),linear-gradient(135deg,var(--tc-fill),#142440)}
+.tb-side .tb-badge{width:clamp(29px,6.2cqw,68px)}
+.tb-level,.tb-corner{background:#1d3051}
+.tb-level{background:linear-gradient(160deg,color-mix(in srgb,currentColor 12%,#1b2c4a),#142744)}
+.tb-l1{color:#ffd774}.tb-l2{color:#d4b9ff}.tb-l3{color:#96ddff}.tb-l4{color:#9dedc8}.tb-l5{color:#ccd9f1}
+.tb-level small,.tb-side span,.tb-corner small{color:#d3def6;font-size:clamp(9px,1.42cqw,15px)}
+.tb-gem{width:clamp(32px,7.6cqw,88px);height:auto;filter:drop-shadow(0 2px #0c1325)}
+.tb-cell{min-width:0;display:flex;align-items:center;justify-content:center;padding:clamp(3px,.7cqw,9px) 1px;background:#182e4e;background:linear-gradient(140deg,color-mix(in srgb,var(--tc-fill) 34%,#152746),#152541);border-radius:4px}
+.tb-empty{color:#536a8c;background:#101f39}
+.tb-nicks{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;min-width:0;gap:clamp(2px,.36cqw,5px);width:100%}
+.tb-rankname{display:none}
+.tb-page .tb-guide{margin-top:24px}
+.tb-page .tb-guide h2{margin-bottom:12px}
+.tb-guide .tb-god{gap:2.5cqw}
+.tb-guide .tb-god .tb-badge{width:clamp(72px,13cqw,140px)}
+.tb-guide strong{font:700 clamp(17px,3cqw,28px)/1.4 var(--tb-px);color:var(--tc-ink,#ffeda7)}
+.tb-guide p{font:650 clamp(12px,1.83cqw,18px)/1.55 Pre,sans-serif;color:#d7e7fb}
+.tb-cards{display:grid;gap:var(--gap);grid-template-columns:repeat(3,minmax(0,1fr));margin-top:var(--gap)}
+.tb-card{position:relative;isolation:isolate;padding:clamp(9px,1.6cqw,18px);gap:.25cqw}
+.tb-card .tb-badge{width:clamp(61px,12cqw,132px)}
+.tb-page .tb-guide h3{margin:19px 0 9px}
+.tb-key{display:grid;gap:var(--gap);grid-template-columns:repeat(5,minmax(0,1fr))}
+.tb-key .tb-level strong{font:inherit;color:inherit}
+.tb-rules{margin-top:13px;border-radius:9px;display:grid;grid-template-columns:135px minmax(0,1fr);gap:14px;padding:20px;background:#142746}
+.tb-page .tb-rules h4{color:var(--tb-gold);font:700 16px/1.55 var(--tb-px)}
+.tb-page .tb-rules p{font:530 15px/1.68 Pre,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.tb-page .tb-return{display:flex;margin:18px auto 0}
+@media(hover:hover){.tb-page a:hover,.tb-actions button:hover,.tb-page .tb-return:hover{background-color:#3d5580;color:white}.tb-open:hover{filter:brightness(1.08)}}
+body.tb-mode{overflow:hidden}
+.tb-page.tb-full{position:fixed;inset:0;z-index:8000;max-width:none;overflow:auto;overscroll-behavior:contain;background:#09152d;height:100dvh;--tb-sticky:0px;border-radius:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.tb-full .tb-container,.tb-full .tb-actions{width:100%;max-width:1250px;margin-inline:auto}
+@media(max-width:850px){.tb-actions .tb-size{display:inline-flex}.tb-actions{gap:4px;padding:7px 5px}.tb-actions .tb-back,.tb-actions .tb-btn{min-height:39px;font-size:13px;padding-inline:8px}}
+@media(max-width:699px){.tb-entry .ptitle p{display:none}.tb-page{--tb-sticky:0px;width:calc(100% + 14px);margin-inline:-7px}.tb-entry .tb-open{font-size:13px;min-height:40px}.tb-actions{border-radius:7px;gap:3px}.tb-page.tb-full{margin:0;width:100%}.tb-actions .tb-back,.tb-actions .tb-btn{padding:6px 5px;font-size:12px}.tb-actions .tb-back{margin-inline:0}.tb-actions{justify-content:space-evenly}.tb-page .tb-rules{grid-template-columns:1fr;padding:14px;gap:7px}.tb-page .tb-rules h4:not(:first-child){margin-top:7px}.tb-page .tb-rules p{font-size:14px}.tb-page .tb-rules h4{font-size:14px}}
+@container tb (max-width:630px){
+ .tb-board,.tb-guide{--side:15%;--base-font:clamp(9px,2.7cqw,13px)}
+ .tb-page .tb-player{font-family:Pre,sans-serif;font-size:clamp(9px,2.7cqw,14px);text-shadow:0 1px #080e19;font-weight:770;letter-spacing:-.04em;min-height:2.12em;line-height:1.25}
+ .tb-page .tb-god .tb-player{font:700 4cqw/1.35 var(--tb-px)}
+ .tb-side,.tb-level,.tb-corner{gap:2px}
+ .tb-side span,.tb-level small,.tb-corner small{font-family:Pre,sans-serif;font-size:clamp(9px,2.45cqw,12px);white-space:nowrap}
+ .tb-card p{font-size:clamp(11px,3.27cqw,14px)}
+ .tb-cell{padding-block:5px}.tb-badge{filter:drop-shadow(0 1px #08102b8c)}
+}
+@media(max-width:850px){
+ .tb-stack .tb-header,.tb-stack .tb-empty{display:none}
+ .tb-stack .tb-group{grid-template-columns:minmax(0,1fr);gap:3px;margin-bottom:7px}
+ .tb-stack .tb-side{flex-direction:row;justify-content:flex-start;gap:9px;font-size:15px;padding:5px 12px}
+ .tb-stack .tb-side span{margin-left:auto;font-size:13px}
+ .tb-stack .tb-side .tb-badge{width:39px}
+ .tb-stack .tb-cell{padding:5px;justify-content:flex-start}
+ .tb-stack .tb-rankname{display:flex;align-items:center;gap:3px;min-width:81px;font:700 12px Pre,sans-serif}
+ .tb-stack .tb-gem{width:36px}.tb-stack .tb-nicks{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ .tb-stack .tb-nicks .tb-player{font:730 14px/1.36 Pre,sans-serif;min-height:39px;background:#05132d50}
+ .tb-stack .tb-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tb-stack .tb-key{grid-template-columns:1fr}.tb-stack .tb-key .tb-level{display:grid;grid-template-columns:65px 1fr 1fr;padding:10px 18px;font:700 16px Galmuri11,sans-serif}.tb-stack .tb-level small{font-size:15px}
+}
+@media(max-width:370px){.tb-actions .tb-back,.tb-actions .tb-btn{font-size:11px;padding:6px 3px}}
+
+
+.tb-heading{scroll-margin-top:calc(var(--tb-sticky) + 60px)}
+.tb-filters{display:flex;align-items:center;gap:12px}
+.tb-page .tb-choice{appearance:auto;border:0;min-height:38px;max-width:100%;padding:6px 8px;color:#ecf6ff;background:#233b61;font:700 14px/1.45 Pre,sans-serif;border-radius:7px;cursor:pointer}
+.tb-page .tb-choice:focus-visible{outline:3px solid #87e7ff}
+.tb-page .tb-long{font-size:min(1.82cqw,19px)}
+@container tb (max-width:630px){
+ .tb-page .tb-nicks .tb-long{font-size:clamp(8px,2.38cqw,13px);letter-spacing:-.045em;padding-inline:0;line-height:1.35;min-height:2.38em}
+ .tb-page .tb-heading h1{font-size:clamp(15px,5.5cqw,22px)}
+ .tb-page .tb-choice{font-size:clamp(11px,3.4cqw,14px);padding-inline:4px}
+ .tb-filters{gap:6px}
+ .tb-page .tb-heading{padding-block:6px}
+ .tb-page .tb-board{--gap:2px}
+ .tb-page .tb-nicks{gap:1px}
+ .tb-page .tb-nicks .tb-player{min-height:1.9em}
+ .tb-page .tb-cell{padding-block:3px}
+ .tb-page .tb-board .tb-side{padding-block:3px;gap:1px}
+ .tb-page .tb-board .tb-side .tb-badge{width:clamp(23px,7.55cqw,39px)}
+}
+@media(max-width:850px){
+ .tb-stack .tb-board .tb-cell:not(.tb-empty){padding:6px}
+ .tb-stack .tb-board .tb-nicks .tb-player{min-height:39px;font:730 14px/1.36 Pre,sans-serif;letter-spacing:-.03em}
+ .tb-stack .tb-board .tb-side .tb-badge{width:39px}
+}
+@media(max-width:350px){.tb-page .tb-heading .tb-count{font-size:11px}}
+.tb-formula{margin-top:10px;background:#142746;border-radius:9px;padding:0 16px}
+.tb-formula summary{cursor:pointer;font-size:15px;color:#b9d9ff;padding:13px 0}
+.tb-page .tb-formula p{padding:0 0 16px;font:530 15px/1.68 Pre,sans-serif;word-break:keep-all}
+@media(min-width:851px) and (min-height:630px){
+ .tb-full .tb-heading{padding:3px 0 6px}
+ .tb-full .tb-heading h1{font-size:23px}
+ .tb-full .tb-board{--base-font:clamp(13px,1.94dvh,21px);--gap:clamp(3px,.48dvh,6px)}
+ .tb-full .tb-board .tb-god{padding:3px;min-height:10dvh}
+ .tb-full .tb-board .tb-god .tb-badge{width:clamp(34px,6.8dvh,86px)}
+ .tb-full .tb-godtitle{font-size:clamp(16px,2.3dvh,28px)}
+ .tb-full .tb-board .tb-god .tb-player{font-size:clamp(20px,3.3dvh,34px)}
+ .tb-full .tb-board .tb-corner,.tb-full .tb-board .tb-level{gap:0;padding-block:3px;line-height:1.2}
+ .tb-full .tb-board .tb-gem{width:clamp(39px,6.1dvh,82px)}
+ .tb-full .tb-board :is(.tb-level small,.tb-corner small,.tb-side span){font-size:clamp(11px,1.46dvh,15px)}
+ .tb-full .tb-board .tb-group{min-height:clamp(46px,calc(12.2dvh - 18px),146px)}
+ .tb-full .tb-board .tb-side{display:grid;grid-template-columns:auto auto;align-content:center;column-gap:1cqw;row-gap:0;padding-block:3px}
+ .tb-full .tb-board .tb-side .tb-badge{grid-row:span 2;width:clamp(32px,6.65dvh,6cqw)}
+ .tb-full .tb-cell{padding-block:2px}
+ .tb-full .tb-board .tb-nicks{gap:1px}
+ .tb-full .tb-nicks .tb-player{min-height:1.36em;font-size:min(var(--base-font),1.96cqw);line-height:1.28;padding-block:0}
+ .tb-full .tb-nicks .tb-long{font-size:min(var(--base-font),1.82cqw)}
+ .tb-full .tb-guide{margin-top:5dvh}
+}
+
 </style>
 <div class="sky" aria-hidden="true"></div>
 <div id="gate" class="gate" hidden>
@@ -4478,7 +4619,7 @@ function buildRecords(S, basisOnly = false, scoresOnly = false) {
       // sb: 쉴드배터리 래더 점수를 래더와 같은 '바깥 점수' 자리에 넣을 자리(12/11 원장님). 연동한 사람이 minPeople명 이상이 되면 켤지 정함. 지금은 계산에 안 넣음(on: false)
       sb: { on: false, minPeople: 5 },
       bands: [[2150, 6], [1850, 5], [1700, 4], [1550, 3], [1400, 2], [1250, 1]], step: 50, noTier: [6],
-      bonus: { days: 90, max: 60, warW: 6, warL: 1, lgW: 3, lgL: 1, setW: 3, setL: 1, place: [20, 12, 6] } },
+      bonus: { days: 90, max: 60, warW: 3, warL: -3, warCap: 5, warSince: Date.parse('2026-12-18T19:30:00+09:00'), lgW: 3, lgL: 1, setW: 3, setL: 1, place: [20, 12, 6] } },
     // 캐릭터 등급: 12/11부터 종합 점수 등급(mix.bands). 아래 ladder·elo 표는 옛 규칙(쓰지 않음, 되돌릴 때 참고). eloMin = 래더 점수 없는 사람이 내전으로 등급을 받는 최소 판 수
     grade: {
       names: ['', '설거지', '맛집', '조커', '잭', '킹', '갓'], // 클랜에서 쓰는 등급 이름(2026-11-25 원장님)
@@ -4739,6 +4880,8 @@ function buildRecords(S, basisOnly = false, scoresOnly = false) {
   const power = [];
   // 대회 점수: ev = [{ id: 사람 id, t: ms, pt: 점수, k: 'war'|'lg'|'set'|'place', win, place }]
   let bonusEv = [];
+  // 클랜전은 개인 세트 승패 차만 반영한다. 리그·입상 점수와 별도로 상한을 적용한다.
+  const signed = n => n > 0 ? '+' + n : String(n);
   const bonusOf = (p) => {
     const B = MX.bonus, from = NOW - B.days * DAY;
     const mine = bonusEv.filter((e) => e.id === p.id && e.t >= from);
@@ -4747,19 +4890,23 @@ function buildRecords(S, basisOnly = false, scoresOnly = false) {
       o.raw += e.pt;
       if (e.k === 'place') o.place[e.place - 1]++; else o[e.k][e.win ? 'w' : 'l']++;
     }
-    o.pt = Math.min(B.max, o.raw);
+    o.active = mine.length>0;
+    o.war.raw = o.war.w*B.warW + o.war.l*B.warL;
+    o.war.pt = Math.max(-B.warCap,Math.min(B.warCap,o.war.raw));
+    o.league = o.raw-o.war.raw;
+    o.pt = Math.min(B.max,Math.min(B.max,o.league)+o.war.pt);
     return o;
   };
   // 프로필·설명에 쓰는 대회 점수 내역 한 줄
   const bonusText = (b) => {
-    if (!b || !b.raw) return '';
+    if (!b?.active) return '';
     const parts = [];
-    if (b.war.w + b.war.l) parts.push(`클랜전 세트 ${b.war.w}승 ${b.war.l}패`);
+    if (b.war.w + b.war.l) parts.push(`클랜전 세트 ${b.war.w}승 ${b.war.l}패 (${signed(b.war.pt)}점${b.war.raw!==b.war.pt?' 한도 적용':''})`);
     if (b.lg.w + b.lg.l) parts.push(`리그 경기 ${b.lg.w}승 ${b.lg.l}패`);
     if (b.set.w + b.set.l) parts.push(`팀 리그 세트 ${b.set.w}승 ${b.set.l}패`);
     const pl = ['우승', '준우승', '3위'].map((n, i) => (b.place[i] ? `${n} ${b.place[i]}번` : '')).filter(Boolean);
     if (pl.length) parts.push(pl.join(' · '));
-    return `대회 +${b.pt}` + (b.raw > b.pt ? `(합 ${b.raw}점, 최대 ${MX.bonus.max}점)` : '') + ` · 최근 ${MX.bonus.days}일 ` + parts.join(' · ');
+    return `대회 ${signed(b.pt)}` + (b.league > MX.bonus.max || b.league+b.war.pt > MX.bonus.max ? ` (대회 최대 ${MX.bonus.max}점)` : '') + ` · 최근 ${MX.bonus.days}일 ` + parts.join(' · ');
   };
   // 내전 불참 감점: 최근 AB.days일 내전(1:1, 승패 난 판) 수가 AB.min판보다 모자란 만큼. 첫 경기가 그 안이면 지난 날수만큼 기준을 줄임
   const absentOf = (p) => {
@@ -4799,7 +4946,7 @@ function buildRecords(S, basisOnly = false, scoresOnly = false) {
       p.gradeName = m ? gradeName(m.g) : GR.none;
       p.gradeFull = m ? m.name : GR.none;
       p.gradeWhy = !m ? `대표 래더 점수 없음 · 내전 ${GR.eloMin}판 미만`
-        : `종합 ${m.v}점(` + [m.lad != null ? `래더 ${m.lad}` : null, m.elo != null ? `내전 ${m.elo}` : null, m.bonus.pt ? `대회 +${m.bonus.pt}` : null, m.absent.pt ? `내전 부족 -${m.absent.pt}` : null].filter(Boolean).join(' · ') + ')';
+        : `종합 ${m.v}점(` + [m.lad != null ? `래더 ${m.lad}` : null, m.elo != null ? `내전 ${m.elo}` : null, m.bonus.pt ? `대회 ${signed(m.bonus.pt)}` : null, m.absent.pt ? `내전 부족 -${m.absent.pt}` : null].filter(Boolean).join(' · ') + ')';
       p.gradeAuto = p.grade; p.gradeAutoName = p.gradeFull; p.gradeAutoWhy = p.gradeWhy;
       if (p.gradeSet) {
         p.grade = p.gradeSet; p.gradeTier = null; p.gradeBy = 'admin'; p.gradeNone = false;
@@ -5198,7 +5345,7 @@ function buildRecords(S, basisOnly = false, scoresOnly = false) {
   // 클랜전 세트 → 대회 점수 기록(우리 선수가 사람과 이어진 세트만, 강퇴자 빼고)
   const warEvents = (ws) => {
     const B = MX.bonus, out = [];
-    for (const w of ws || []) for (const x of w.sets || []) if (x.p && !x.p.out) out.push({ id: x.p.id, t: w.t, k: 'war', win: !!x.win, pt: x.win ? B.warW : B.warL, war: w.id });
+    for (const w of ws || []) for (const x of w.sets || []) if (x.p && !x.p.out && typeof x.win === 'boolean') out.push({ id: x.p.id, t: w.t, k: 'war', win: !!x.win, pt: x.win ? B.warW : B.warL, war: w.id });
     return out;
   };
   // 다 묶인 뒤(화면을 그릴 때, 'thug:club'·'thug:picks' 뒤) 부름. opt.medals: { 사람 id: [메달] }(LG.medals 꼴), opt.war: CL.byPlayer() 꼴, opt.picks: PK.byPerson() 꼴,
@@ -5261,7 +5408,7 @@ function buildRecords(S, basisOnly = false, scoresOnly = false) {
 
   return {
     // persons: 밖에 보이는 사람(강퇴 뺌). all: 강퇴까지 모두(운영진 화면·이름 찾기). outs: 강퇴된 사람
-    S, CFG, NOW, DAY, RACE, TIER, persons: persons.filter((p) => !p.out), all: persons, outs: persons.filter((p) => p.out), ranked, CLS_NAME, byId, ladder, ladderOut, power, powerPool, PRtxt, mixBase, absentOf, gradeOf, nextStep, gradeSteps, bonusText, rescore, warEvents, ladWeekFull, games, byPerson, elo, eloRank, vs, relations, topPair, autoLine,
+    S, CFG, NOW, DAY, RACE, TIER, persons: persons.filter((p) => !p.out), all: persons, outs: persons.filter((p) => p.out), ranked, CLS_NAME, byId, ladder, ladderOut, power, powerPool, PRtxt, mixBase, absentOf, gradeOf, nextStep, gradeSteps, bonusText, signed, rescore, warEvents, ladWeekFull, games, byPerson, elo, eloRank, vs, relations, topPair, autoLine,
     bonusEventsFor: id=>bonusEv.filter(e=>e.id===id),
     opponents, gradeName, gradeRule, gradeCount, form, predict, BOARDS, board,
     TITLES, TITLE_GROUPS, titleById, refreshTitles,
@@ -6986,7 +7133,8 @@ const THUG_HONORS = (() => {
     }
     return result;
   }
-  // 대회가 끝난 뒤에도 승급 당시의 90일 가산점만 적용한다. 가산점 만료는 승급을 만들 수 없다.
+  // 전환 시점 전의 달성 이력은 당시 가산점(+6/+1)으로 보존한다.
+  // 패배 감점이 90일 후 사라지면 그 순간에도 승급이 생길 수 있다.
   function promotions(info,person,events,now,bonus) {
     const track=info.track,points=track?.points;
     if(!points?.length)return info;
@@ -7001,13 +7149,25 @@ const THUG_HONORS = (() => {
     };
     let i=0,v=null,last=null;
     const times=new Set(points.map(x=>x[0]));
-    for(const e of events)if(e.t>=points[0][0]&&e.t<=now)times.add(e.t);
+    const switchAt=bonus.warSince;
+    if(switchAt>=points[0][0]&&switchAt<=now)times.add(switchAt);
+    for(const e of events){
+      if(e.t>=points[0][0]&&e.t<=now)times.add(e.t);
+      const expires=e.t+limit+1;
+      if(e.k==='war'&&!e.win&&expires>=points[0][0]&&expires<=now)times.add(expires);
+    }
     for(const t of [...times].sort((a,b)=>a-b)){
       if(t>now)break;
       while(i<points.length&&points[i][0]<=t)v=points[i++][1];
       if(v==null){last=null;continue;}
-      const extra=events.reduce((n,e)=>n+(e.t<=t&&e.t>=t-limit?e.pt:0),0);
-      const score=v+Math.min(bonus.max,extra);
+      let war=0,league=0;
+      for(const e of events){
+        if(e.t>t||e.t<t-limit)continue;
+        if(e.k!=='war')league+=e.pt;
+        else if(t<switchAt)league+=e.win?6:1;
+        else war+=e.pt;
+      }
+      const score=v+Math.min(bonus.max,Math.min(bonus.max,league)+Math.min(bonus.warCap??5,Math.max(-(bonus.warCap??5),war)));
       put(t,score,last);last=score;
     }
     return {...info,badges,proof};
@@ -8267,6 +8427,162 @@ const CHEERS = (() => {
 })();
 
 
+/* 전체 티어표와 등급 안내. 회원 이름과 경기 자료는 입장 후의 DB에서만 읽는다. */
+const TIER_BOOK=(()=>{
+  const rankNames=['','설거지','맛집','조커','잭','에이스','킹','갓'];
+  const colors=['','#caecff','#ffbe8d','#e0adff','#a4d5ff','#ffb0ad','#ffdb75','#fff5b5'];
+  const fills=['','#203b58','#612e32','#44216a','#143b80','#742038','#674019','#452c70'];
+  const rows=[6,5,4,3,2,1],tiers=[1,2,3,4,5];
+  const bounds=['','1,500점 미만','1,500점부터','1,600점부터','1,700점부터','1,800점부터','1,900점부터'];
+  const style=i=>'--tc-ink:'+colors[i]+';--tc-fill:'+fills[i];
+  const badge=i=>h('span',{class:'tb-badge tb-i'+i,'aria-hidden':'true'});
+  const gems=["data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20class%3D%22pin%22%20viewBox%3D%220%200%2080%2046%22%20shape-rendering%3D%22crispEdges%22%3E%3Cg%3E%3Cg%20transform%3D%22translate%282%2C9%29%22%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H32V15H22V13H14V11H8V9H4V5H0Z%22%20fill%3D%22%23ad530f%22%2F%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H32V10H24V8H16V7H8V5H4V3H0Z%22%20fill%3D%22%23ffe19b%22%2F%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H18V5H10V3H4V2H0Z%22%20fill%3D%22%23fff7d3%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%286%2C16%29%22%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H32V15H22V13H14V11H8V9H4V5H0Z%22%20fill%3D%22%23ad530f%22%2F%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H32V10H24V8H16V7H8V5H4V3H0Z%22%20fill%3D%22%23ffe19b%22%2F%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H18V5H10V3H4V2H0Z%22%20fill%3D%22%23fff7d3%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%2810%2C23%29%22%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H32V15H22V13H14V11H8V9H4V5H0Z%22%20fill%3D%22%23ad530f%22%2F%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H32V10H24V8H16V7H8V5H4V3H0Z%22%20fill%3D%22%23ffe19b%22%2F%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H18V5H10V3H4V2H0Z%22%20fill%3D%22%23fff7d3%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M20%200H25V5H29V8H24V12H21V8H17V5H20Z%22%20fill%3D%22%23fff7d3%22%2F%3E%3Cpath%20d%3D%22M40%203H35V6H31V9H27V13H23V19H20V26H23V31H27V36H31V40H35V44H40Z%22%20fill%3D%22%2308142a%22%2F%3E%3Cpath%20d%3D%22M40%205H36V8H32V11H28V15H25V20H22V25H25V30H29V35H33V39H37V42H40Z%22%20fill%3D%22%23ad530f%22%2F%3E%3Cpath%20d%3D%22M40%205H36V8H32V11H28V15H25V20H22V24H28V20H31V16H35V13H40Z%22%20fill%3D%22%23fff7d3%22%2F%3E%3Cpath%20d%3D%22M40%2010H36V13H32V16H29V21H26V25H29V29H32V33H36V36H40Z%22%20fill%3D%22%23102046%22%2F%3E%3Cpath%20d%3D%22M40%2013H37V16H33V19H30V24H33V28H36V32H40Z%22%20fill%3D%22%23ffbc33%22%2F%3E%3Cpath%20d%3D%22M40%2014H37V18H34V21H31V23H40Z%22%20fill%3D%22%23ffe19b%22%2F%3E%3Cpath%20d%3D%22M40%2026H34V28H37V31H40Z%22%20fill%3D%22%23ad530f%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%2880%2C0%29%20scale%28-1%2C1%29%22%3E%3Cg%20transform%3D%22translate%282%2C9%29%22%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H32V15H22V13H14V11H8V9H4V5H0Z%22%20fill%3D%22%23ad530f%22%2F%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H32V10H24V8H16V7H8V5H4V3H0Z%22%20fill%3D%22%23ffe19b%22%2F%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H18V5H10V3H4V2H0Z%22%20fill%3D%22%23fff7d3%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%286%2C16%29%22%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H32V15H22V13H14V11H8V9H4V5H0Z%22%20fill%3D%22%23ad530f%22%2F%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H32V10H24V8H16V7H8V5H4V3H0Z%22%20fill%3D%22%23ffe19b%22%2F%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H18V5H10V3H4V2H0Z%22%20fill%3D%22%23fff7d3%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%2810%2C23%29%22%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H32V15H22V13H14V11H8V9H4V5H0Z%22%20fill%3D%22%23ad530f%22%2F%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H32V10H24V8H16V7H8V5H4V3H0Z%22%20fill%3D%22%23ffe19b%22%2F%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H18V5H10V3H4V2H0Z%22%20fill%3D%22%23fff7d3%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M20%200H25V5H29V8H24V12H21V8H17V5H20Z%22%20fill%3D%22%23fff7d3%22%2F%3E%3Cpath%20d%3D%22M40%203H35V6H31V9H27V13H23V19H20V26H23V31H27V36H31V40H35V44H40Z%22%20fill%3D%22%2308142a%22%2F%3E%3Cpath%20d%3D%22M40%205H36V8H32V11H28V15H25V20H22V25H25V30H29V35H33V39H37V42H40Z%22%20fill%3D%22%23ad530f%22%2F%3E%3Cpath%20d%3D%22M40%205H36V8H32V11H28V15H25V20H22V24H28V20H31V16H35V13H40Z%22%20fill%3D%22%23fff7d3%22%2F%3E%3Cpath%20d%3D%22M40%2010H36V13H32V16H29V21H26V25H29V29H32V33H36V36H40Z%22%20fill%3D%22%23102046%22%2F%3E%3Cpath%20d%3D%22M40%2013H37V16H33V19H30V24H33V28H36V32H40Z%22%20fill%3D%22%23ffbc33%22%2F%3E%3Cpath%20d%3D%22M40%2014H37V18H34V21H31V23H40Z%22%20fill%3D%22%23ffe19b%22%2F%3E%3Cpath%20d%3D%22M40%2026H34V28H37V31H40Z%22%20fill%3D%22%23ad530f%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M38%2016H42V20H46V24H42V28H38V24H34V20H38Z%22%20fill%3D%22%23fff7d3%22%2F%3E%3C%2Fsvg%3E", "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20class%3D%22pin%22%20viewBox%3D%220%200%2080%2046%22%20shape-rendering%3D%22crispEdges%22%3E%3Cg%3E%3Cg%20transform%3D%22translate%287%2C11%29%22%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H32V15H22V13H14V11H8V9H4V5H0Z%22%20fill%3D%22%236a3acc%22%2F%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H32V10H24V8H16V7H8V5H4V3H0Z%22%20fill%3D%22%23dfc5ff%22%2F%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H18V5H10V3H4V2H0Z%22%20fill%3D%22%23f6e9ff%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%2811%2C18%29%22%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H32V15H22V13H14V11H8V9H4V5H0Z%22%20fill%3D%22%236a3acc%22%2F%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H32V10H24V8H16V7H8V5H4V3H0Z%22%20fill%3D%22%23dfc5ff%22%2F%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H18V5H10V3H4V2H0Z%22%20fill%3D%22%23f6e9ff%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M40%203H35V6H31V9H27V13H23V19H20V26H23V31H27V36H31V40H35V44H40Z%22%20fill%3D%22%2308142a%22%2F%3E%3Cpath%20d%3D%22M40%205H36V8H32V11H28V15H25V20H22V25H25V30H29V35H33V39H37V42H40Z%22%20fill%3D%22%236a3acc%22%2F%3E%3Cpath%20d%3D%22M40%205H36V8H32V11H28V15H25V20H22V24H28V20H31V16H35V13H40Z%22%20fill%3D%22%23f6e9ff%22%2F%3E%3Cpath%20d%3D%22M40%2010H36V13H32V16H29V21H26V25H29V29H32V33H36V36H40Z%22%20fill%3D%22%23102046%22%2F%3E%3Cpath%20d%3D%22M40%2013H37V16H33V19H30V24H33V28H36V32H40Z%22%20fill%3D%22%23ad7bff%22%2F%3E%3Cpath%20d%3D%22M40%2014H37V18H34V21H31V23H40Z%22%20fill%3D%22%23dfc5ff%22%2F%3E%3Cpath%20d%3D%22M40%2026H34V28H37V31H40Z%22%20fill%3D%22%236a3acc%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%2880%2C0%29%20scale%28-1%2C1%29%22%3E%3Cg%20transform%3D%22translate%287%2C11%29%22%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H32V15H22V13H14V11H8V9H4V5H0Z%22%20fill%3D%22%236a3acc%22%2F%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H32V10H24V8H16V7H8V5H4V3H0Z%22%20fill%3D%22%23dfc5ff%22%2F%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H18V5H10V3H4V2H0Z%22%20fill%3D%22%23f6e9ff%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%2811%2C18%29%22%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H32V15H22V13H14V11H8V9H4V5H0Z%22%20fill%3D%22%236a3acc%22%2F%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H32V10H24V8H16V7H8V5H4V3H0Z%22%20fill%3D%22%23dfc5ff%22%2F%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H18V5H10V3H4V2H0Z%22%20fill%3D%22%23f6e9ff%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M40%203H35V6H31V9H27V13H23V19H20V26H23V31H27V36H31V40H35V44H40Z%22%20fill%3D%22%2308142a%22%2F%3E%3Cpath%20d%3D%22M40%205H36V8H32V11H28V15H25V20H22V25H25V30H29V35H33V39H37V42H40Z%22%20fill%3D%22%236a3acc%22%2F%3E%3Cpath%20d%3D%22M40%205H36V8H32V11H28V15H25V20H22V24H28V20H31V16H35V13H40Z%22%20fill%3D%22%23f6e9ff%22%2F%3E%3Cpath%20d%3D%22M40%2010H36V13H32V16H29V21H26V25H29V29H32V33H36V36H40Z%22%20fill%3D%22%23102046%22%2F%3E%3Cpath%20d%3D%22M40%2013H37V16H33V19H30V24H33V28H36V32H40Z%22%20fill%3D%22%23ad7bff%22%2F%3E%3Cpath%20d%3D%22M40%2014H37V18H34V21H31V23H40Z%22%20fill%3D%22%23dfc5ff%22%2F%3E%3Cpath%20d%3D%22M40%2026H34V28H37V31H40Z%22%20fill%3D%22%236a3acc%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M38%2016H42V20H46V24H42V28H38V24H34V20H38Z%22%20fill%3D%22%23f6e9ff%22%2F%3E%3C%2Fsvg%3E", "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20class%3D%22pin%22%20viewBox%3D%220%200%2080%2046%22%20shape-rendering%3D%22crispEdges%22%3E%3Cg%3E%3Cg%20transform%3D%22translate%2812%2C13%29%22%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H32V15H22V13H14V11H8V9H4V5H0Z%22%20fill%3D%22%232e58be%22%2F%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H32V10H24V8H16V7H8V5H4V3H0Z%22%20fill%3D%22%239ce9ff%22%2F%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H18V5H10V3H4V2H0Z%22%20fill%3D%22%23e3f9ff%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M40%203H35V6H31V9H27V13H23V19H20V26H23V31H27V36H31V40H35V44H40Z%22%20fill%3D%22%2308142a%22%2F%3E%3Cpath%20d%3D%22M40%205H36V8H32V11H28V15H25V20H22V25H25V30H29V35H33V39H37V42H40Z%22%20fill%3D%22%232e58be%22%2F%3E%3Cpath%20d%3D%22M40%205H36V8H32V11H28V15H25V20H22V24H28V20H31V16H35V13H40Z%22%20fill%3D%22%23e3f9ff%22%2F%3E%3Cpath%20d%3D%22M40%2010H36V13H32V16H29V21H26V25H29V29H32V33H36V36H40Z%22%20fill%3D%22%23102046%22%2F%3E%3Cpath%20d%3D%22M40%2013H37V16H33V19H30V24H33V28H36V32H40Z%22%20fill%3D%22%23429eff%22%2F%3E%3Cpath%20d%3D%22M40%2014H37V18H34V21H31V23H40Z%22%20fill%3D%22%239ce9ff%22%2F%3E%3Cpath%20d%3D%22M40%2026H34V28H37V31H40Z%22%20fill%3D%22%232e58be%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%2880%2C0%29%20scale%28-1%2C1%29%22%3E%3Cg%20transform%3D%22translate%2812%2C13%29%22%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H32V15H22V13H14V11H8V9H4V5H0Z%22%20fill%3D%22%232e58be%22%2F%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H32V10H24V8H16V7H8V5H4V3H0Z%22%20fill%3D%22%239ce9ff%22%2F%3E%3Cpath%20d%3D%22M0%200H8V2H16V4H23V6H18V5H10V3H4V2H0Z%22%20fill%3D%22%23e3f9ff%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M40%203H35V6H31V9H27V13H23V19H20V26H23V31H27V36H31V40H35V44H40Z%22%20fill%3D%22%2308142a%22%2F%3E%3Cpath%20d%3D%22M40%205H36V8H32V11H28V15H25V20H22V25H25V30H29V35H33V39H37V42H40Z%22%20fill%3D%22%232e58be%22%2F%3E%3Cpath%20d%3D%22M40%205H36V8H32V11H28V15H25V20H22V24H28V20H31V16H35V13H40Z%22%20fill%3D%22%23e3f9ff%22%2F%3E%3Cpath%20d%3D%22M40%2010H36V13H32V16H29V21H26V25H29V29H32V33H36V36H40Z%22%20fill%3D%22%23102046%22%2F%3E%3Cpath%20d%3D%22M40%2013H37V16H33V19H30V24H33V28H36V32H40Z%22%20fill%3D%22%23429eff%22%2F%3E%3Cpath%20d%3D%22M40%2014H37V18H34V21H31V23H40Z%22%20fill%3D%22%239ce9ff%22%2F%3E%3Cpath%20d%3D%22M40%2026H34V28H37V31H40Z%22%20fill%3D%22%232e58be%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M38%2016H42V20H46V24H42V28H38V24H34V20H38Z%22%20fill%3D%22%23e3f9ff%22%2F%3E%3C%2Fsvg%3E", "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20class%3D%22pin%22%20viewBox%3D%220%200%2080%2046%22%20shape-rendering%3D%22crispEdges%22%3E%3Cg%3E%3Cpath%20d%3D%22M15%2016H25V19H34V29H28V27H22V24H18V20H15Z%22%20fill%3D%22%2334caa5%22%2F%3E%3Cpath%20d%3D%22M15%2016H25V19H34V22H24V20H19V18H15Z%22%20fill%3D%22%23dffff1%22%2F%3E%3Cpath%20d%3D%22M40%203H35V6H31V9H27V13H23V19H20V26H23V31H27V36H31V40H35V44H40Z%22%20fill%3D%22%2308142a%22%2F%3E%3Cpath%20d%3D%22M40%205H36V8H32V11H28V15H25V20H22V25H25V30H29V35H33V39H37V42H40Z%22%20fill%3D%22%23107e7f%22%2F%3E%3Cpath%20d%3D%22M40%205H36V8H32V11H28V15H25V20H22V24H28V20H31V16H35V13H40Z%22%20fill%3D%22%23dffff1%22%2F%3E%3Cpath%20d%3D%22M40%2010H36V13H32V16H29V21H26V25H29V29H32V33H36V36H40Z%22%20fill%3D%22%23102046%22%2F%3E%3Cpath%20d%3D%22M40%2013H37V16H33V19H30V24H33V28H36V32H40Z%22%20fill%3D%22%2334caa5%22%2F%3E%3Cpath%20d%3D%22M40%2014H37V18H34V21H31V23H40Z%22%20fill%3D%22%23a2f2d5%22%2F%3E%3Cpath%20d%3D%22M40%2026H34V28H37V31H40Z%22%20fill%3D%22%23107e7f%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%2880%2C0%29%20scale%28-1%2C1%29%22%3E%3Cpath%20d%3D%22M15%2016H25V19H34V29H28V27H22V24H18V20H15Z%22%20fill%3D%22%2334caa5%22%2F%3E%3Cpath%20d%3D%22M15%2016H25V19H34V22H24V20H19V18H15Z%22%20fill%3D%22%23dffff1%22%2F%3E%3Cpath%20d%3D%22M40%203H35V6H31V9H27V13H23V19H20V26H23V31H27V36H31V40H35V44H40Z%22%20fill%3D%22%2308142a%22%2F%3E%3Cpath%20d%3D%22M40%205H36V8H32V11H28V15H25V20H22V25H25V30H29V35H33V39H37V42H40Z%22%20fill%3D%22%23107e7f%22%2F%3E%3Cpath%20d%3D%22M40%205H36V8H32V11H28V15H25V20H22V24H28V20H31V16H35V13H40Z%22%20fill%3D%22%23dffff1%22%2F%3E%3Cpath%20d%3D%22M40%2010H36V13H32V16H29V21H26V25H29V29H32V33H36V36H40Z%22%20fill%3D%22%23102046%22%2F%3E%3Cpath%20d%3D%22M40%2013H37V16H33V19H30V24H33V28H36V32H40Z%22%20fill%3D%22%2334caa5%22%2F%3E%3Cpath%20d%3D%22M40%2014H37V18H34V21H31V23H40Z%22%20fill%3D%22%23a2f2d5%22%2F%3E%3Cpath%20d%3D%22M40%2026H34V28H37V31H40Z%22%20fill%3D%22%23107e7f%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M38%2016H42V20H46V24H42V28H38V24H34V20H38Z%22%20fill%3D%22%23dffff1%22%2F%3E%3C%2Fsvg%3E", "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20class%3D%22pin%22%20viewBox%3D%220%200%2080%2046%22%20shape-rendering%3D%22crispEdges%22%3E%3Cg%3E%3Cpath%20d%3D%22M40%203H35V6H31V9H27V13H23V19H20V26H23V31H27V36H31V40H35V44H40Z%22%20fill%3D%22%2308142a%22%2F%3E%3Cpath%20d%3D%22M40%205H36V8H32V11H28V15H25V20H22V25H25V30H29V35H33V39H37V42H40Z%22%20fill%3D%22%234c637d%22%2F%3E%3Cpath%20d%3D%22M40%205H36V8H32V11H28V15H25V20H22V24H28V20H31V16H35V13H40Z%22%20fill%3D%22%23eef6ff%22%2F%3E%3Cpath%20d%3D%22M40%2010H36V13H32V16H29V21H26V25H29V29H32V33H36V36H40Z%22%20fill%3D%22%23102046%22%2F%3E%3Cpath%20d%3D%22M40%2013H37V16H33V19H30V24H33V28H36V32H40Z%22%20fill%3D%22%238fa2c2%22%2F%3E%3Cpath%20d%3D%22M40%2014H37V18H34V21H31V23H40Z%22%20fill%3D%22%23c4d4ed%22%2F%3E%3Cpath%20d%3D%22M40%2026H34V28H37V31H40Z%22%20fill%3D%22%234c637d%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%2880%2C0%29%20scale%28-1%2C1%29%22%3E%3Cpath%20d%3D%22M40%203H35V6H31V9H27V13H23V19H20V26H23V31H27V36H31V40H35V44H40Z%22%20fill%3D%22%2308142a%22%2F%3E%3Cpath%20d%3D%22M40%205H36V8H32V11H28V15H25V20H22V25H25V30H29V35H33V39H37V42H40Z%22%20fill%3D%22%234c637d%22%2F%3E%3Cpath%20d%3D%22M40%205H36V8H32V11H28V15H25V20H22V24H28V20H31V16H35V13H40Z%22%20fill%3D%22%23eef6ff%22%2F%3E%3Cpath%20d%3D%22M40%2010H36V13H32V16H29V21H26V25H29V29H32V33H36V36H40Z%22%20fill%3D%22%23102046%22%2F%3E%3Cpath%20d%3D%22M40%2013H37V16H33V19H30V24H33V28H36V32H40Z%22%20fill%3D%22%238fa2c2%22%2F%3E%3Cpath%20d%3D%22M40%2014H37V18H34V21H31V23H40Z%22%20fill%3D%22%23c4d4ed%22%2F%3E%3Cpath%20d%3D%22M40%2026H34V28H37V31H40Z%22%20fill%3D%22%234c637d%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M38%2016H42V20H46V24H42V28H38V24H34V20H38Z%22%20fill%3D%22%23eef6ff%22%2F%3E%3C%2Fsvg%3E"];
+  const pin=i=>h('img',{src:gems[i-1],class:'tb-gem',alt:'',width:80,height:46});
+  const tierLabel=i=>h('div',{class:'tb-level tb-l'+i},pin(i),h('strong',null,i+'티어'),h('small',null,100-i*20+'~'+(119-i*20)+'점'));
+  function points(v){
+    if(v<=1700||v>=1900)return v;
+    if(v<=1800)return 1700+Math.floor((v-1700)/2);
+    if(v<=1860)return 1750+Math.floor((v-1800)*5/6);
+    return 1800+Math.floor((v-1860)*5/2);
+  }
+  // 최초 배치와 현재 계산을 분리한다. 회원이 탈퇴했거나 표시가 제한되면 제외한다.
+  function snapshot(db){
+    const board=db.S.tierPlacement;
+    if(!board||!Array.isArray(board.entries))return null;
+    const members=[],seen=new Set();
+    for(const x of board.entries){
+      if(!Array.isArray(x)||x.length!==4)continue;
+      const [id,name,grade,level]=x;
+      if(typeof id!=='string'||typeof name!=='string'||!Number.isInteger(grade)||grade<1||grade>7||
+        !Number.isInteger(level)||(grade===7?level!==0:!tiers.includes(level))||seen.has(id))continue;
+      const p=db.byId.get(id);
+      if(!p||p.out||p.hidden)continue;
+      seen.add(id);
+      members.push({p:{id,name:p.name||name,short:name},grade,level:level||null});
+    }
+    return members.length?members:null;
+  }
+  function build(db){
+    const start=db.NOW-90*db.DAY;
+    const books=new Map();
+    for(const g of db.games){
+      if(!g.internal||g.lad||g.walkover||g.winner<0||g.time<start||g.time>db.NOW)continue;
+      for(const i of [0,1]){
+        const id=g.p[i].id,q=db.byId.get(g.p[1-i].id);
+        if(!q||q.out||(q.mmr?.max?.v??q.ladderHistory?.max?.v??0)<2000)continue;
+        let map=books.get(id);
+        if(!map){map=new Map();books.set(id,map)}
+        if(!map.has(q.id))map.set(q.id,[]);
+        map.get(q.id).push({t:g.time,w:g.winner===i});
+      }
+    }
+    return db.power.filter(p=>p.mix&&!p.out&&p.ranked!==false).map(p=>{
+      const rivals=books.get(p.id)||new Map();
+      const games=[...rivals.values()].flatMap(xs=>xs.sort((a,b)=>b.t-a.t).slice(0,3));
+      const wins=games.filter(x=>x.w).length;
+      const god=p.mix.v>=2000&&rivals.size>=4&&games.length>=12&&wins*10>=7*games.length;
+      // 종합 점수에 이미 포함된 클랜전 기여분을 환산 뒤 한 번만 더한다.
+      const b=p.mix.bonus;
+      const war=b?.war?.pt?b.pt-Math.min(db.CFG.mix.bonus.max,b.league):0;
+      const v=points(p.mix.v-war)+war;
+      const grade=god?7:Math.max(1,Math.min(6,Math.floor(v/100)-13));
+      const level=god?null:Math.max(1,Math.min(5,5-Math.floor((v-(1300+100*grade))/20)));
+      return {p,grade,level};
+    });
+  }
+  function board(all){
+    const gods=all.filter(r=>r.grade===7);
+    const nick=({p,grade,level})=>h('a',{class:'tb-player'+(p.short?.length>8?' tb-long':''),href:'#p--'+p.id,
+      'aria-label':p.name+' · '+rankNames[grade]+(level?' '+level+'티어':'')},p.short||p.name);
+    const group=(i,list)=>h('div',{class:'tb-side',style:style(i)},badge(i),h('b',null,rankNames[i]),h('span',null,list.length+'명'));
+    const mid=Math.ceil(gods.length/2);
+    const hall=h('section',{class:'tb-god tb-cut'+(gods.length===1?' tb-only':''),'aria-label':'갓'},
+      h('div',{class:'tb-laurels'},gods.slice(0,mid).map(nick)),
+      h('div',{class:'tb-godtitle'},badge(7),h('b',null,'갓')),
+      h('div',{class:'tb-laurels'},gods.slice(mid).map(nick)));
+    const table=h('div',{class:'tb-grid'},h('div',{class:'tb-header'},
+      h('div',{class:'tb-corner'},h('b',null,'등급'),h('small',null,'100점 단위')),tiers.map(tierLabel)));
+    for(const i of rows){
+      const list=all.filter(r=>r.grade===i);
+      table.append(h('section',{class:'tb-group',style:style(i),'aria-label':rankNames[i]},group(i,list),
+        tiers.map(t=>{
+          const people=list.filter(x=>x.level===t);
+          return h('div',{class:'tb-cell'+(people.length?'':' tb-empty'),'data-tier':t},
+             h('span',{class:'tb-rankname'},pin(t),t+'티어'),
+             people.length?h('div',{class:'tb-nicks'},people.map(nick)):h('span',{'aria-label':'해당 인원 없음'},'–'));
+        })));
+    }
+    return h('div',{class:'tb-board'},hall,table);
+  }
+  function guide(db){
+    const B=db.CFG.mix.bonus;
+    return h('section',{class:'tb-guide'},h('h2',null,'등급 안내'),
+      h('div',{class:'tb-god tb-cut'},badge(7),h('div',null,h('strong',null,'갓'),h('p',null,'종합 2,000점 이상 · 내전 승률 70% 이상'))),
+      h('div',{class:'tb-cards'},rows.map(i=>h('article',{class:'tb-card tb-cut',style:style(i)},badge(i),h('strong',null,rankNames[i]),h('p',null,bounds[i])))),
+      h('h3',null,'세부 티어'),h('div',{class:'tb-key'},tiers.map(tierLabel)),
+      h('div',{class:'tb-rules'},
+        h('h4',null,'세부 구간'),h('p',null,'1,420점 미만은 설거지 5티어입니다. 1,980점부터는 갓으로 승급할 때까지 킹 1티어입니다.'),
+        h('h4',null,'갓 승급'),h('p',null,'종합 2,000점부터 도전할 수 있습니다. 최근 90일 동안 최고 래더 점수가 2,000점 이상인 상대 4명 이상과 내전 12판 이상을 치르고 승률 70% 이상을 기록해야 합니다. 상대별로 최근 3판만 셉니다. 갓은 세부 티어가 없습니다.'),
+        h('h4',null,'클랜전'),h('p',null,'개인 세트 승리 +'+B.warW+'점 · 패배 −'+Math.abs(B.warL)+'점. 최근 '+B.days+'일 합계는 −'+B.warCap+'점부터 +'+B.warCap+'점까지 반영합니다.')),
+      h('details',{class:'tb-formula'},h('summary',null,'현재 점수 계산법'),
+        h('p',null,'현재 점수는 서열 참가자의 최신 전적으로 계산합니다. 종합 1,700~1,800점은 등급전 1,700~1,750점으로, 1,800~1,860점은 1,750~1,800점으로, 1,860~1,900점은 1,800~1,900점으로 비례 환산합니다. 나머지 구간은 종합 점수를 그대로 씁니다. 클랜전 점수는 환산 후 한 번만 더합니다.')));
+  }
+  const button=(txt,handler,c='')=>h('button',{type:'button',class:'tb-btn '+c,onclick:handler},txt);
+  function view(app){
+    const wrap=h('div',{class:'tb-page'}),content=h('div',{class:'tb-container'});
+    const frozen=snapshot(DB),live=build(DB),rules=guide(DB),main=h('h1',null,'전체 티어표');
+    const grid=h('div',{class:'tb-surface'}),count=h('span',{class:'tb-count'});
+    const date=DB.S.tierPlacement?.date||'';
+    const at=/^\d{4}-\d{2}-\d{2}$/.test(date)?Number(date.slice(5,7))+'월 '+Number(date.slice(8))+'일 배치':'기존 배치';
+    const choice=h('select',{class:'tb-choice','aria-label':'명단 기준',id:'tb-choice'},frozen?h('option',{value:'placement'},at):null,h('option',{value:'live'},'현재 점수'));
+    choice.value=frozen&&!app.state.tbLive?'placement':'live';
+    const redraw=()=>{
+      const active=choice.value==='live'||!frozen;
+      const visible=active?live:frozen;
+      grid.replaceChildren(board(visible));count.textContent=visible.length+'명';
+    };
+    choice.onchange=()=>{app.state.tbLive=choice.value==='live';redraw()};
+    redraw();
+    const wide=button('크게 보기',()=>{
+      const large=wrap.classList.toggle('tb-stack');
+      app.state.tbLarge=large;wide.setAttribute('aria-pressed',String(large));wide.textContent=large?'한눈에 보기':'크게 보기';
+    },'tb-size');
+    if(app.state.tbLarge){wrap.classList.add('tb-stack');wide.textContent='한눈에 보기';}
+    wide.setAttribute('aria-pressed',String(!!app.state.tbLarge));
+    const jump=(node)=>node.scrollIntoView({behavior:UT.reduced?'instant':'smooth',block:'start'});
+    const full=button('전체 화면',()=>{
+      if(wrap.classList.contains('tb-full')){leave();return;}
+      wrap.classList.add('tb-full');
+      wrap.querySelector('.tb-actions').scrollIntoView({block:'start'});
+      document.body.classList.add('tb-mode');
+      full.textContent='전체 화면 닫기';full.setAttribute('aria-pressed','true');
+      wrap.scrollTop=0;
+      if(wrap.requestFullscreen&&document.fullscreenEnabled){
+        try{wrap.requestFullscreen().catch(()=>{});}catch{}
+      }
+    },'tb-fullbtn');
+    full.setAttribute('aria-pressed','false');
+    const leave=()=>{
+      if(document.fullscreenElement===wrap)document.exitFullscreen().catch(()=>{});
+      wrap.classList.remove('tb-full');document.body.classList.remove('tb-mode');
+      full.textContent='전체 화면';full.setAttribute('aria-pressed','false');
+    };
+    const fsChange=()=>{if(!document.fullscreenElement&&wrap.classList.contains('tb-full'))leave()};
+    const esc=e=>{if(e.key==='Escape'&&wrap.classList.contains('tb-full'))leave()};
+    document.addEventListener('fullscreenchange',fsChange);
+    document.addEventListener('keydown',esc);
+    app.onLeave(()=>{document.removeEventListener('fullscreenchange',fsChange);document.removeEventListener('keydown',esc);leave()});
+    const bar=h('div',{class:'tb-actions'},
+      h('a',{href:'#rank',class:'tb-back'},'‹ 서열'),
+      button('티어표',()=>jump(head),'tb-top'),button('등급 안내',()=>jump(rules),'tb-jump'),wide,full);
+    const head=h('div',{class:'tb-heading'},main,h('div',{class:'tb-filters'},count,frozen?choice:null));
+    content.append(head,grid,rules,button('티어표로 돌아가기',()=>jump(head),'tb-return'));
+    wrap.append(bar,content);
+    return wrap;
+  }
+  return {view,build,points,snapshot};
+})();
+
 /* THUG 클랜 — 화면: 채널(홈), 서열, 전적, 프로필, 맞대결, 꾸미기 */
 const V = (() => {
   const RC = (r) => (DB.RACE[r] || DB.RACE.R).color;
@@ -8741,13 +9057,13 @@ const V = (() => {
             // 휴대폰: 이름 아래 '래더 · 내전' 점수만(두 줄로 짧게, 칭호는 '래더 점수' 칸·프로필). PC: 점수는 오른쪽 칸에 있어 이름 옆에는 칭호
             // 등급(킹 2티어)은 오른쪽 점수 칸에 있어 이름 아래 등급 표시는 뺌. 점수 줄은 조각마다 끊어 다음 줄로(자르지 않음)
             nm(p, [h('span', { class: 'mx-v dup' }, h('span', null, `래더 ${m.lad == null ? '없음' : m.lad}`), ' · ', h('span', null, `내전 ${m.elo == null ? '없음' : m.elo}`),
-              m.bonus.pt ? [' · ', h('span', { class: 'mx-b' }, `대회 +${m.bonus.pt}`)] : null,
+              m.bonus.pt ? [' · ', h('span', { class: 'mx-b' }, `대회 ${DB.signed(m.bonus.pt)}`)] : null,
               m.absent.pt ? [' · ', h('span', { class: 'mx-a' }, `내전 부족 -${m.absent.pt}`)] : null),
               p.titles.length && typeof TT !== 'undefined' ? h('span', { class: 'mx-tt' }, TT.short(p, 1)) : null], false, { grade: false }),
             h('span', { class: 'sc mx-sc' }, h('b', null, m.v), mtier(p)),
             h('span', { class: 'd-only sc c-dim' }, m.lad == null ? '-' : m.lad),
             h('span', { class: 'd-only sc c-dim' }, m.elo == null ? '-' : `${m.elo}(${m.eloN}판)`),
-            h('span', { class: 'd-only sc c-dim' }, [m.bonus.pt ? `+${m.bonus.pt}` : '', m.absent.pt ? `-${m.absent.pt}` : ''].filter(Boolean).join(' ') || '-'));
+            h('span', { class: 'd-only sc c-dim' }, [m.bonus.pt ? DB.signed(m.bonus.pt) : '', m.absent.pt ? `-${m.absent.pt}` : ''].filter(Boolean).join(' ') || '-'));
         };
         const plain = (p, sub) => h('a', { class: 'row mix' + (p.away ? ' away' : ''), href: '#p--' + p.id },
           h('span', { class: 'rk' }, '-'), app.icon(p, 24), nm(p, sub), h('span', { class: 'sc' }, p.mix ? h('span', { class: 'c-dim' }, `종합 ${p.mix.v}`) : h('span', { class: 'c-dim' }, '-')));
@@ -8768,7 +9084,7 @@ const V = (() => {
         const ab = MX.absent;
         note.replaceChildren(h('span',{class:'rank-explain'}, [
           ['서열 참가',criterion+guestNote],['대표 래더',ladderRule],['종합 점수',base+' '+monthRule()],
-          ['대회 점수','최근 '+B.days+'일간 최대 +'+B.max+'점입니다. 클랜전 세트는 승리 +'+B.warW+'점과 패배 +'+B.warL+'점입니다. 리그 경기와 팀 리그 세트는 승리 +'+B.lgW+'점과 패배 +'+B.lgL+'점입니다. 우승 +'+B.place[0]+'점 · 준우승 +'+B.place[1]+'점 · 3위 +'+B.place[2]+'점'],
+          ['대회 점수','최근 '+B.days+'일간 최대 +'+B.max+'점입니다. 클랜전은 본인이 뛴 세트마다 이기면 '+B.warW+'점을 더하고 지면 '+Math.abs(B.warL)+'점을 뺍니다. 승패를 합산해 최대 '+B.warCap+'점까지만 더하거나 뺍니다. 리그 경기와 팀 리그 세트는 승리 +'+B.lgW+'점과 패배 +'+B.lgL+'점입니다. 우승 +'+B.place[0]+'점 · 준우승 +'+B.place[1]+'점 · 3위 +'+B.place[2]+'점'],
           ['내전 부족 감점','최근 '+ab.days+'일 내전 '+ab.min+'판을 기준으로 부족한 경기당 '+ab.per+'점씩 최대 '+ab.max+'점을 뺍니다. 첫 경기 후 '+ab.days+'일이 지나지 않은 회원은 활동 기간에 맞춰 기준을 낮춥니다.'],
           ['등급',tl+'. 각 등급은 '+MX.step+'점 간격으로 1·2·3티어를 매깁니다. 1티어가 가장 높고 갓은 티어 구분이 없습니다.']
         ].map(([k,v])=>h('span',null,h('b',null,k+'　'),v))));
@@ -8819,7 +9135,8 @@ const V = (() => {
       }
     };
     draw();
-    return h('div', { class: 'page' }, pageTitle('서열', '래더 점수와 내전 점수 (클랜원끼리 1:1)'),
+    return h('div', { class: 'page' }, h('div',{class:'tb-entry'},pageTitle('서열', '래더 점수와 내전 점수 (클랜원끼리 1:1)'),
+        h('a',{class:'tb-open',href:'#tiers'},h('span',{class:'tb-badge tb-i6','aria-hidden':'true'}),'전체 티어표',h('span',{'aria-hidden':'true'},'›'))),
       freshness(app),
       pnl('전체 서열', { flush: true, right: tabs, cls: 'rank-list' }, h('div', { class: 'toolbar rank-tools' },
         h('div', { class: 'rank-search' }, query, jump), chips, typeof TT !== 'undefined' ? h('a', { class: 'more tt-link', href: '#titles' }, '칭호 목록(뜻·조건)') : null, typeof ST !== 'undefined' ? h('a', { class: 'more st-link', href: '#stats' }, '클랜 기록실(그래프)') : null,
@@ -8996,7 +9313,7 @@ const V = (() => {
           m.rawLe != null ? `내전 환산 ${fixed(m.rawLe)} × ${fixed(100 * m.wE)}%` : null,
         ].filter(Boolean).join(' + '), ` = ${fixed(m.rawBase)}점`),
         m.rawLe == null ? null : h('p', null, (m.lad == null ? '내전 환산점수를' : '각 점수에 비중을 곱한 값의 합을') + ' 소수점 첫째 자리에서 반올림합니다. 위 계산식은 소수점 아래 5자리까지 표시했습니다.'),
-        h('p', null, `기본 ${m.base}점 + 대회 가산점 ${m.bonus.pt}점 − 내전 부족 감점 ${m.absent.pt}점 = 종합 ${m.v}점`),
+        h('p', null, `기본 ${m.base}점 ${m.bonus.pt<0?"−":"+"} 대회 ${Math.abs(m.bonus.pt)}점 − 내전 부족 감점 ${m.absent.pt}점 = 종합 ${m.v}점`),
         h('p', null, `최근 ${MX.absent.days}일 승패 확정 내전 ${m.absent.n}판 · 기준 ${m.absent.need}판 · 부족한 1판당 ${MX.absent.per}점 감점`),
       ] : null, h('p', null, gradeRule));
     if (!m) {
@@ -9021,7 +9338,7 @@ const V = (() => {
       h('ul', { class: 'sb-list' },
         line('래더', m.lad != null ? `${m.lad}점` : p.ladderHistory ? '5판 미만' : '기록 없음'),
         line('내전', m.elo != null ? `${m.elo}점 · ${m.eloN}판` : '기록 없음', m.elo != null && m.lad != null ? h('span', { class: 'c-dim' }, ` (비중 ${Math.round(m.wE * 100)}%)`) : null),
-        m.bonus.raw ? line('대회', h('span', { class: 'mx-b' }, `+${m.bonus.pt}`), h('span', { class: 'c-dim' }, ' ' + DB.bonusText(m.bonus).replace(/^대회 \+\d+/, '').replace(/^\s*·\s*/, ''))) : null,
+        m.bonus.active ? line('대회', h('span', { class: 'mx-b' }, DB.signed(m.bonus.pt)), h('span', { class: 'c-dim' }, ' ' + DB.bonusText(m.bonus).replace(/^대회 [+-]?\d+/, '').replace(/^\s*·\s*/, ''))) : null,
         ab.pt ? line('내전 부족', h('span', { class: 'mx-a' }, `-${ab.pt}`), h('span', { class: 'c-dim' }, ` 최근 ${MX.absent.days}일 내전 ${ab.n}판 · 기준 ${ab.need}판${ab.newbie ? '(새로 온 사람이라 줄임)' : ''}`)) : null),
       h('p', { class: 'sb-step' }, [nx ? `${nx.name}까지 ${nx.at - m.v}점` : '가장 높은 등급', m.lo != null ? `현재 티어 하한보다 ${m.v - m.lo}점 높음` : null].filter(Boolean).join(' · ')),
       why ? h('p', { class: 'sb-why' }, why) : null,
@@ -9032,7 +9349,7 @@ const V = (() => {
     h('p', { class: 'gb-k' }, '캐릭터 등급'),
     h('p', { class: 'gb-n' }, pips(p.gradeNone ? 0 : p.grade), h('b', null, p.gradeFull || p.gradeName), h('span', { class: 'gb-lv' }, p.gradeNone ? '초상은 1등급 모습' : `${p.grade}등급`)),
     h('p', { class: 'gb-why' }, h('span', { class: 'gb-l' }, '근거'), p.gradeWhy),
-    p.mix && p.mix.bonus.raw ? h('p', { class: 'gb-why gb-bonus' }, h('span', { class: 'gb-l' }, '대회'), DB.bonusText(p.mix.bonus).replace(/^대회 /, '')) : null,
+    p.mix && p.mix.bonus.active ? h('p', { class: 'gb-why gb-bonus' }, h('span', { class: 'gb-l' }, '대회'), DB.bonusText(p.mix.bonus).replace(/^대회 /, '')) : null,
     h('p', { class: 'gb-next' }, p.gradeNext),
     link || null);
 
@@ -17924,7 +18241,7 @@ const ST = (() => {
       LIVE.hasChanges = b => signature(DB.S) !== signature(b);
       LIVE.acceptData = b => {
         const page = hashNow() || 'channel';
-        if (!/^(channel|games|rank|p--.+)$/.test(page) || document.visibilityState !== 'visible' ||
+        if (!/^(channel|games|rank|tiers|p--.+)$/.test(page) || document.visibilityState !== 'visible' ||
             draftPresent() || document.activeElement?.matches('input,textarea,select,[contenteditable=true]') ||
             document.querySelector('dialog[open], [role=dialog]:not([hidden]), #view details[open]')) return false;
         const changed = LIVE.hasChanges(b);
@@ -17978,7 +18295,7 @@ const ST = (() => {
         if (typeof TT !== 'undefined') { try { TT.refresh(app); } catch (e) { console.error(e); } }
         if (hs === 'war' || hs.startsWith('war--') || hs === 'weekly' || hs.startsWith('weekly--') || hs === 'news' || hs === 'titles' || hs.startsWith('titles--') || hs === 'awards' || /^y\d{4}--/.test(hs)) route({ keep: true });
         // 12/11: 대회 점수가 바뀌면 종합 점수·서열·등급과 본좌·등급 칭호도 바뀜 → 서열·프로필·채널도 다시 그림(글을 넣는 중이면 건너뜀)
-        else if (hs === 'rank' || hs.startsWith('p--') || hs.startsWith('month--') || hs === 'channel' || hs === '') {
+        else if (hs === 'rank' || hs === 'tiers' || hs.startsWith('p--') || hs.startsWith('month--') || hs === 'channel' || hs === '') {
           if (refreshProfileWhenReady(hs)) return;
           const ae = document.activeElement;
           if (!(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))) route({ keep: true });
@@ -18146,7 +18463,7 @@ const ST = (() => {
   }
   function routeIn(opt) {
     if (pendingProfile) { pendingProfile.disconnect(); pendingProfile = null; }
-    if (!opt.keep && LIVE && !LIVE.offline && /^(games|rank|p--.+|channel)$/.test(hashNow() || 'channel')) {
+    if (!opt.keep && LIVE && !LIVE.offline && /^(games|rank|tiers|p--.+|channel)$/.test(hashNow() || 'channel')) {
       queueMicrotask(() => LIVE.applyData());
     }
     const saved = opt.keep ? null : history.state;
@@ -18161,12 +18478,13 @@ const ST = (() => {
     const hs = hashNow() || 'channel';
     if (hs !== 'me') app.state.meFirst = false; // 처음 화면의 본인 확인 모습은 그 화면에 있는 동안만
     // 리그·클랜전·운영진 화면에 들어올 때 클랜 기록이 2분 넘게 묵었으면 새로 받음(받으면 thug:club)
-    if (LIVE && !opt.keep && !LIVE.offline && /^(league|war|admin|weekly|news|awards)/.test(hs) && Date.now() - LIVE.clubAt > 120e3) LIVE.refreshClub();
+    if (LIVE && !opt.keep && !LIVE.offline && /^(league|war|admin|weekly|news|awards|tiers)/.test(hs) && Date.now() - LIVE.clubAt > 120e3) LIVE.refreshClub();
     let view, tab;
     if (hs.startsWith('p--')) { view = V.profile(app, hs.slice(3)); tab = 'rank'; }
     else if (/^y\d{4}--/.test(hs) && typeof RCP !== 'undefined') { const pid = hs.slice(hs.indexOf('--') + 2); try { view = RCP.view(app, pid); } catch (e) { console.error(e); view = null; } if (!view) view = V.profile(app, pid); tab = 'rank'; }
     else if (hs === 'duel' || hs.startsWith('duel--')) { const [, a, b] = hs.split('--'); view = V.duel(app, a, b); tab = 'duel'; }
     else if (hs.startsWith('month--')) { view = CHEERS.monthView(app,hs.slice(7)); tab = 'rank'; }
+    else if (hs === 'tiers') { view = TIER_BOOK.view(app); tab = 'rank'; }
     else if (hs === 'rank') { view = V.rank(app); tab = 'rank'; }
     else if (hs === 'games') {
       if (saved?.games) Object.assign(app.state,saved.games);
@@ -18250,7 +18568,7 @@ const ST = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "6576176e26"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "c80f49ab72"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
