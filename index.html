@@ -3594,6 +3594,23 @@ a.wd-edit-link{background:#ffda77;color:#1d2335;min-height:36px;box-shadow:0 2px
 #app:has(.wd-editor) .toast{bottom:90px;border:none;border-radius:7px;width:max-content;pointer-events:none}
 @media(max-width:699px){#app:has(.wd-editor) .toast{bottom:calc(142px + env(safe-area-inset-bottom,0px))}}
 
+#view .opp-tools{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(106px,1fr);gap:7px}
+#view .opp-tools select.compact-menu{width:100%}
+#view .opp-n .reltag{flex:none;white-space:nowrap;letter-spacing:-.02em}
+#view .duel-relation{margin:4px 0 10px;text-align:center;overflow-wrap:anywhere;font:730 15px/1.6 Pre,sans-serif;color:var(--tx)}
+#view .duel-relation span{font:600 14px/1.5 Pre,sans-serif;color:var(--sub)}
+@media(max-width:700px){
+ #view .opp-n{flex-wrap:wrap;gap:4px}
+ #view .opp-n .nm{max-width:calc(100% - 28px)}
+ #view .opp-tools select.compact-menu{font-size:13px;padding-inline:4px}
+ #view .opp-tools .opp-group{font-size:clamp(12px,3.4vw,14px)}
+}
+@media(max-width:354px){#view .opp-tools{grid-template-columns:100%}}
+
+#view .opp-details summary{padding:11px 14px;color:var(--link);font:650 14px/1.5 Pre,sans-serif;cursor:pointer}
+#view .opp-details[hidden]{display:none}
+#view #pf-opponents .pnl-sub{min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+
 /* 프로필의 도트 업적과 명경기 전시 */
 .hf-wrap {display:grid;gap:16px;min-width:0}
 .hf-wrap .hf-block {scroll-margin-top:16px;min-width:0;overflow:hidden}
@@ -4239,14 +4256,13 @@ const PT_ART = {"made":"2026-11-25","teams":{"red":"c8362e","blue":"2f6fe0","tea
    그 종족의 그림(등급별 기본 + '다른 초상')과 팀 색을 고른다. 배경·빛 색·무늬는 없음(옛 저장값은 normalize가 무시).
    등급 테두리 6단계는 그림 대화가 만든 투명 테두리(frames)를 초상 둘레에 얹는다.
    덧그림(래더 1위 왕관·5연승 불꽃·클랜 마스터·자리 비움)은 여기서 코드로 얹는다. 메달은 medal.js 겹.
-   여캐(12/6): T·Z·P는 '기본 초상 남·여'(sex)를 고른다. 여(sex 'f')의 초상 칸 = '등급 따라'(form 'auto') + ladder_f 6장.
-   저장값 { sex: 'f', form: 'auto' }는 등급이 오르면 그림도 바뀜. normalize가 그릴 그림 키를 fkey에 풀어 둔다.
-   남(sex 없음)은 옛 동작·옛 저장값 그대로. 옛 판 사이트는 form 'auto'를 몰라 남캐 기본으로 돌린다. */
+   등급에 맞춰 고른 초상과 직접 고른 초상을 구별한다. 랜덤 여캐는 기존 3개 종족 그림을
+   랜덤 전용 키로 재사용하고, 에이스는 잭 원화에 전용 광학 효과와 날개 장식을 더한다. */
 const PT = (() => {
   'use strict';
   const W = 56, H = 56;
   const SIZE = { w: W, h: H };
-  const A = PT_ART;
+  const A = { ...PT_ART, items: { ...PT_ART.items } }; // 원본과 픽셀 자료를 공유하되 별칭은 여기에만 둔다.
   const max = Math.max, min = Math.min, round = Math.round;
 
   function hashStr(s) { // 옛 엔진과 같은 해시(저장 안 한 사람의 기본 팀 색이 그대로 유지되게)
@@ -4265,28 +4281,44 @@ const PT = (() => {
   const RACES = ['T', 'Z', 'P', 'R'];
   const raceOf = (r) => (RACES.includes(r) ? r : 'R');
   // 종족마다 고를 수 있는 초상: 등급별 기본(ladder 순서) 다음에 '다른 초상'(열리는 등급 순). 여캐는 따로(FORMS_F)
-  // 그림 6단계 중 킹과 갓을 유지한다. 에이스는 잭 초상과 붉은 테두리를 쓴다.
-  const slot=g=>g>=5?g-1:g;
-  const unlock=n=>n>=5?n+1:n;
-  const FORMS = {};
-  for (const r of RACES) {
-    const lad = (A.ladder && A.ladder[r]) || [];
-    const ids = Object.keys(A.items).filter((id) => A.items[id].race === r && !A.items[id].female);
-    const order = [...lad, ...ids.filter((id) => !lad.includes(id)).sort((a, b) => A.items[a].need - A.items[b].need)];
-    FORMS[r] = order.map((key) => ({ id: A.items[key].form, label: A.items[key].label, need: unlock(A.items[key].need), key, alt: !lad.includes(key) }));
+  // 6단계 원화·테두리와 7단계 지급 등급의 대응. 원래 킹·갓은 6·7등급이다.
+  const slot = g => g >= 5 ? g - 1 : g;
+  const unlock = n => n >= 5 ? n + 1 : n;
+  const FORMS = {}, FORMS_F = {}, FEM = {};
+  // 에이스 광원 좌표(128칸 원화 기준). 아이콘은 원화를 별도로 잘라 만들어 좌표가 다르다.
+  const eyes = {
+    T_g4: [[75, 37]], TF_g4: [[45, 40]],
+    Z_g4: [[51, 38], [69, 38]], ZF_g4: [[50, 40], [69, 40]],
+    P_g4: [[61, 33], [77, 33]], PF_g4: [[60, 30], [77, 32]],
+    R4: [[52, 29], [69, 29]], RF_g4: [[60, 30], [77, 32]]
+  };
+  const randomF = ['TF_g1', 'PF_g2', 'ZF_g3', 'PF_g4', 'TF_g5', 'ZF_g6'].map((source, i) => {
+    const key = 'RF_g' + (i + 1);
+    A.items[key] = { ...A.items[source], race: 'R', form: 'f_' + key.toLowerCase() };
+    return key;
+  });
+  function withAce(ladder, r, female) {
+    const base = ladder[3], key = r + (female ? 'F' : '') + '_ace';
+    const form = (female ? 'f_' : '') + r.toLowerCase() + '_ace';
+    const source = A.items[base];
+    A.items[key] = { ...source, form, label: '에이스 ' + source.label, eyes: eyes[base] };
+    return [...ladder.slice(0, 4), key, ...ladder.slice(4)];
   }
-  // 여캐: '등급 따라'(auto) + 등급 1~6 그림. 랜덤 종족은 없음
-  const FEM = A.ladder_f || {};
-  const FORMS_F = {};
+  function option(key, i) {
+    const { form, label, need } = A.items[key];
+    return { id: form, label, need: i < 7 ? i + 1 : unlock(need), key };
+  }
   for (const r of RACES) {
-    const lad = (FEM[r] || []).filter((key) => A.items[key]);
-    if (lad.length !== 6) continue;
-    FORMS_F[r] = [{ id: 'auto', label: '등급 따라', need: 1, key: null },
-      ...lad.map((key, n) => ({ id: A.items[key].form, label: A.items[key].label, need: unlock(n + 1), key }))];
+    const lad = withAce(A.ladder[r], r, false);
+    const extras = Object.keys(PT_ART.items).filter(id => A.items[id].race === r && !A.items[id].female && !lad.includes(id));
+    extras.sort((a, b) => A.items[a].need - A.items[b].need);
+    FORMS[r] = [...lad, ...extras].map(option);
+    FEM[r] = withAce(r === 'R' ? randomF : A.ladder_f[r], r, true);
+    FORMS_F[r] = [{ id: 'auto', label: '등급 따라', need: 1, key: null }, ...FEM[r].map(option)];
   }
   const hasF = (r) => !!FORMS_F[r];
   const SEX = [{ id: 'm', label: '남', need: 1 }, { id: 'f', label: '여', need: 1 }];
-  const fAuto = (race, g) => FEM[race][slot(gradeIn(g, 1)) - 1]; // 등급 따라: 그 등급의 여캐 그림 키
+  const fAuto = (race, g) => FEM[race][gradeIn(g, 1) - 1]; // 등급 따라: 그 등급의 여캐 그림 키
   const RETIRED_TO = { cmdr: 't_captain' }; // 뺀 T4(지휘관 정모)를 고른 사람은 전함 함장으로
   const gradeIn = (g, dflt) => { const n = round(Number(g)); return Number.isFinite(n) ? max(1, min(7, n)) : dflt; };
 
@@ -4296,10 +4328,7 @@ const PT = (() => {
     return TEAM.map((o) => ({ ...o, need: 1 }));
   }
   function ladderForm(race, g) {
-    const lad = A.ladder && A.ladder[race];
-    if (lad && lad[slot(g) - 1]) return A.items[lad[slot(g) - 1]].form;
-    const open = FORMS[race].filter((o) => o.need <= g);
-    return open.reduce((a, b) => (b.need >= a.need ? b : a)).id;
+    return FORMS[race][g - 1].id;
   }
   function defaults(person, grade) {
     person = person || {};
@@ -4322,7 +4351,7 @@ const PT = (() => {
     const form = race === 'T' && RETIRED_TO[L.form] ? RETIRED_TO[L.form] : L.form;
     return { race, form: ok('form', form) ? form : d.form, color: ok('color', L.color) ? L.color : d.color };
   }
-  // sex: 지금 고른 성별('f'면 초상 칸이 여캐). T·Z·P는 맨 앞에 '기본 초상 남·여'
+  // sex: 지금 고른 성별('f'면 초상 칸이 여캐). 맨 앞에 '기본 초상 남·여'
   function groups(race, sex) {
     race = raceOf(race);
     const sx = sex === 'f' && hasF(race) ? 'f' : 'm';
@@ -4406,6 +4435,59 @@ const PT = (() => {
   function sprite(data, w, rows, ramp, x, y, u) {
     rows.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') rect(data, w, x + i * u, y + j * u, u, u, ramp[+ch]); }));
   }
+  // 루비와 양쪽 날개. 메달·연승·마스터와 겹치지 않도록 테두리 위쪽을 쓴다.
+  const RUBY = ['210f26', '6b1738', 'c52445', 'ff5962', 'ffbf85', 'fff2ca', 'a45b36', 'dda052'].map(rgb);
+  const WING = [
+    '00000............',
+    '054440000........',
+    '.077754440000....',
+    '..06677775554000.',
+    '...00006677774770',
+    '...05440006667770',
+    '....0767544006670',
+    '.....006677740060',
+    '.......0006677400',
+    '..........0006660',
+    '.............0000'
+  ];
+  const JEWEL = [
+    '.....0.....',
+    '....050....',
+    '...05470...',
+    '..0541370..',
+    '.054351270.',
+    '05435222770',
+    '.073221160.',
+    '..0721160..',
+    '...06160...',
+    '....060....',
+    '.....0.....'
+  ];
+  const WINGS = WING.map(row => row + '.' + [...row].reverse().join(''));
+  const GEM = ['..0..', '.050.', '04320', '.010.', '..0..'];
+  function aceIcon(data, size) {
+    const inset = size >= 24 ? 2 : 1;
+    if (size === 16) sprite(data, size, ['.4.', '452', '.2.'], RUBY, size - inset - 3, inset, 1);
+    else sprite(data, size, GEM, RUBY, size - inset - 5, inset, 1);
+  }
+  function acePortrait(data, w, x, y, width, lights, o) {
+    const u = width / 64, mid = x + width / 2;
+    // 상위 등급 왕관을 가리지 않는다. 테두리 없는 미리보기에는 작은 보석을 붙인다.
+    if (o.grade === 5) {
+      sprite(data, w, WINGS, RUBY, mid - 17 * u, y - 14 * u, u);
+      sprite(data, w, JEWEL, RUBY, mid - 5 * u, y - 13 * u, u);
+    } else if (!o.grade) sprite(data, w, GEM, RUBY, mid - 2 * u, y, u);
+    for (const [cx, cy] of lights) {
+      const xx = x + round((o.flip ? 127 - cx : cx) * width / 128), yy = y + round(cy * width / 128);
+      const ray = (dx, dy, rw, rh, color, a) => rect(data, w, xx + dx * u, yy + dy * u, rw * u, rh * u, RUBY[color], a * (o.away ? 0.48 : 1));
+      ray(-3, -1, 7, 3, 2, 0.57);
+      ray(-6, 0, 13, 1, 3, 0.64);
+      ray(0, -2, 1, 5, 3, 0.72);
+      ray(-1, 0, 3, 1, 4, 1);
+      ray(0, 0, 1, 1, 5, 1);
+    }
+  }
+
   function canvasOf(w, h, cls) {
     const c = document.createElement('canvas');
     c.width = w; c.height = h; c.className = cls;
@@ -4442,6 +4524,9 @@ const PT = (() => {
       const d=decode(F.g[String(slot(o.grade))]);
       const colors=d.pal.map(rgb).map(c=>o.grade===5?[Math.min(255,Math.round(c[0]*1.28+28)),Math.round(c[1]*.63),Math.round(c[2]*.72),c[3]]:c);
       blit(data,cw,d,colors,k,false,0,0);
+    }
+    if (A.items[L.key].eyes) {
+      acePortrait(data, cw, px0, py0, d.w * k, A.items[L.key].eyes, o);
     }
     const pw = d.w * k, u = max(2, round(pw / 56)); // 덧그림 한 칸(초상 56칸 기준)
     const in0 = 2 * u;
@@ -4517,6 +4602,7 @@ const PT = (() => {
         for (const [x, y] of [[r0, r0], [e, r0], [r0, e], [e, e]]) rect(data, size, x, y, 1, 1, cc);
         if (G.glow) ring(0, rgb(G.glow), (G.glow_alpha || 110) / 255);
       }
+      if (A.items[L.key].eyes) aceIcon(data, size);
       if (opts.master) { const m = size >= 24 ? 3 : 2, z = size >= 24 ? 2 : 1; rect(data, size, z, z, m, m, GOLD[2]); rect(data, size, z, z, 1, 1, GOLD[3]); }
       if (ICACHE.size > 400) ICACHE.delete(ICACHE.keys().next().value);
       ICACHE.set(key, img);
@@ -4985,7 +5071,7 @@ function buildRecords(S, basisOnly = false, scoresOnly = false) {
   // 기준 숫자(정식판에서는 운영진 화면에서 바꿈)
   const CFG = {
     randomPct: 20, ...season.CFG, ranked: 3,
-    activeDays: 7, restDays: 14, relMin: 3, rivalMin: 5, minGames: 30, teasing: false,
+    activeDays: 7, restDays: 14, relMin: 3, rivalMin: 5, minGames: 30,
     // 맞대결 종합 예상: 요소별 가중치(쓸 수 없는 요소는 빼고 나머지를 합 1로 다시 나눔)
     pred: { wL: 0.35, wE: 0.25, wH: 0.35, wF: 0.10, half: 30, cK: 3, formN: 10, formMin: 5, fLo: 0.1, fHi: 0.9 },
     boardElo: 5, boardRace: 5, // 기록별 랭킹: 내전 승률, 상대 종족별 승률의 최소 판 수
@@ -5131,6 +5217,15 @@ function buildRecords(S, basisOnly = false, scoresOnly = false) {
     const e = h2h.get(pairKey(a, b));
     return e ? { aw: e.w[a] || 0, bw: e.w[b] || 0, games: e.games } : { aw: 0, bw: 0, games: [] };
   };
+  // 같은 전적을 두 선수의 관점에서 읽는다. 3승 1패와 1승 3패는 항상 한 쌍이다.
+  const relationType=(w,l)=>{
+    const n=w+l;
+    if(n<CFG.relMin)return null;
+    if(w*4<=n)return 'nemesis';
+    if(l*4<=n)return 'prey';
+    if(n>=CFG.rivalMin&&5*w>=2*n&&5*w<=3*n)return 'rival';
+    return null;
+  };
   const relations = (id) => {
     const out = [];
     for (const [k, e] of h2h) {
@@ -5138,13 +5233,8 @@ function buildRecords(S, basisOnly = false, scoresOnly = false) {
       if (a !== id && b !== id) continue;
       const other = a === id ? b : a;
       const w = e.w[id] || 0, l = e.w[other] || 0, n = w + l;
-      if (n < CFG.relMin) continue;
-      const r = w / n;
-      let type = null;
-      if (r <= 0.25) type = 'nemesis';
-      else if (r >= 0.75) type = 'prey';
-      else if (n >= CFG.rivalMin && r >= 0.4 && r <= 0.6) type = 'rival';
-      if (type && (type !== 'prey' || CFG.teasing)) out.push({ id: other, w, l, n, type });
+      const type=relationType(w,l);
+      if(type)out.push({id:other,w,l,n,type});
     }
     return out.sort((x, y) => y.n - x.n);
   };
@@ -5774,7 +5864,7 @@ function buildRecords(S, basisOnly = false, scoresOnly = false) {
 
   return {
     // persons: 밖에 보이는 사람(강퇴 뺌). all: 강퇴까지 모두(운영진 화면·이름 찾기). outs: 강퇴된 사람
-    S, CFG, NOW, DAY, RACE, TIER, persons: persons.filter((p) => !p.out), all: persons, outs: persons.filter((p) => p.out), ranked, CLS_NAME, byId, ladder, ladderOut, power, powerPool, PRtxt, mixBase, absentOf, gradeOf, nextStep, gradeSteps, bonusText, signed, rescore, warEvents, ladWeekFull, games, byPerson, elo, eloRank, vs, relations, topPair, autoLine,
+    S, CFG, NOW, DAY, RACE, TIER, persons: persons.filter((p) => !p.out), all: persons, outs: persons.filter((p) => p.out), ranked, CLS_NAME, byId, ladder, ladderOut, power, powerPool, PRtxt, mixBase, absentOf, gradeOf, nextStep, gradeSteps, bonusText, signed, rescore, warEvents, ladWeekFull, games, byPerson, elo, eloRank, vs, relations, relationType, topPair, autoLine,
     bonusEventsFor: id=>bonusEv.filter(e=>e.id===id),
     opponents, gradeName, gradeRule, gradeCount, form, predict, BOARDS, board,
     TITLES, TITLE_GROUPS, titleById, refreshTitles,
@@ -6837,7 +6927,7 @@ const IC = (() => {
   return { draw };
 })();
 
-const THUG_CHARS = {"stage":{"w":182,"h":200,"base":10},"chars":{"zerg":{"name":"저그","f":[{"src":"mini_zerg_0.png?v=abb3af6450","action":"대기","tile":[-41,-8,256],"w":170,"h":140,"x":3,"lift":0},{"src":"mini_zerg_1.png?v=1811ba20a8","action":"냄새 맡기","tile":[-45,0,256],"w":162,"h":122,"x":3,"lift":0},{"src":"mini_zerg_2.png?v=32aa5326d1","action":"달리기","tile":[-23,24,226],"w":174.797,"h":104.172,"x":3.484,"lift":0.031},{"src":"mini_zerg_3.png?v=43997e5652","action":"도약","tile":[-41,-38,256],"w":168,"h":168,"x":3,"lift":16},{"src":"mini_zerg_4.png?v=ce2c08be37","action":"포효","tile":[-35,-26,256],"w":160,"h":174,"x":13,"lift":0},{"src":"mini_zerg_5.png?v=a0628fa892","action":"웅크려 자기","tile":[-37,-6,256],"w":150,"h":134,"x":17,"lift":0}]},"protoss":{"name":"프로토스","f":[{"src":"mini_protoss_0.png?v=91e21c69b3","action":"사이오닉 검 켜기","tile":[-36,-20,256],"w":152,"h":162,"x":16,"lift":0},{"src":"mini_protoss_1.png?v=e972047549","action":"걷기","tile":[-47,-22,256],"w":134,"h":166,"x":15,"lift":0},{"src":"mini_protoss_2.png?v=08991e6ba7","action":"달리기","tile":[-43,-16,256],"w":164,"h":154,"x":3,"lift":0},{"src":"mini_protoss_3.png?v=be30770d6d","action":"점프","tile":[-35,-36,256],"w":144,"h":156,"x":21,"lift":20},{"src":"mini_protoss_4.png?v=e843bf8588","action":"인사","tile":[-42,-18,256],"w":134,"h":158,"x":20,"lift":0},{"src":"mini_protoss_5.png?v=539cc39b74","action":"명상","tile":[-38,-18,256],"w":154,"h":158,"x":14,"lift":0}]},"terran":{"name":"테란","f":[{"src":"mini_terran_0.png?v=dd99e7b4ea","action":"대기","tile":[-42,-16,256],"w":138,"h":156,"x":18,"lift":0},{"src":"mini_terran_1.png?v=5d6c2080bc","action":"행군","tile":[-37,-16,256],"w":146,"h":156,"x":19,"lift":0},{"src":"mini_terran_2.png?v=5f1ba4e618","action":"달리기","tile":[-38,-16,256],"w":164,"h":154,"x":8,"lift":0},{"src":"mini_terran_3.png?v=fb85fd050b","action":"사격","tile":[-21,13,224],"w":175,"h":129.5,"x":3.5,"lift":0.25},{"src":"mini_terran_4.png?v=80b4dca6d5","action":"웅크리기","tile":[-33,0,256],"w":154,"h":122,"x":19,"lift":0},{"src":"mini_terran_5.png?v=38eaa40439","action":"경례","tile":[-32,-22,256],"w":158,"h":166,"x":18,"lift":0}]},"bb11":{"name":"서태웅 11번","f":[{"src":"mini_bb11_0.png?v=0b9282f977","action":"공 들고 서기","tile":[-36,-24,256],"w":104,"h":172,"x":40,"lift":0,"number":[63,70,73,79]},{"src":"mini_bb11_1.png?v=e3ef1958b9","action":"낮은 드리블","tile":[-38,-20,256],"w":136,"h":162,"x":22,"lift":0,"number":[61,75,70,81]},{"src":"mini_bb11_2.png?v=ac672097df","action":"돌파 드리블","tile":[-41,-20,256],"w":124,"h":162,"x":25,"lift":0,"number":[58,73,68,80]},{"src":"mini_bb11_3.png?v=ab750e3102","action":"체스트 패스","tile":[-27,-22,256],"w":154,"h":168,"x":25,"lift":0,"number":[53,73,62,81]},{"src":"mini_bb11_4.png?v=3affed81e2","action":"레이업","tile":[-29,-33,250],"w":128.906,"h":171.875,"x":31.547,"lift":12.062,"number":[62,67,71,75]},{"src":"mini_bb11_5.png?v=7db06920b4","action":"팔짱 끼기","tile":[-40,-24,256],"w":102,"h":170,"x":38,"lift":0,"number":[62,78,73,81]}]},"bb10":{"name":"강백호 10번","f":[{"src":"mini_bb10_0.png?v=266624b0fd","action":"허리에 손 얹기","tile":[-40,-24,256],"w":104,"h":172,"x":36,"lift":0,"number":[63,74,75,83]},{"src":"mini_bb10_1.png?v=7becf7a896","action":"수비 자세","tile":[-38,-18,256],"w":154,"h":158,"x":14,"lift":0,"number":[60,78,71,86]},{"src":"mini_bb10_2.png?v=5354ac61c5","action":"박스아웃","tile":[-41,-20,256],"w":140,"h":162,"x":17,"lift":0,"number":[52,70,67,81]},{"src":"mini_bb10_3.png?v=2143b569c6","action":"리바운드","tile":[-36,-33,251],"w":82.359,"h":172.562,"x":48.32,"lift":11.219,"number":[63,72,75,80]},{"src":"mini_bb10_4.png?v=52d30b05c0","action":"덩크","tile":[-25,-38,256],"w":148,"h":168,"x":29,"lift":16,"number":[54,70,66,80]},{"src":"mini_bb10_5.png?v=8b49a38e2a","action":"승리 점프","tile":[-36,-34,256],"w":118,"h":154,"x":34,"lift":18,"number":[62,68,74,77]}]},"bb14":{"name":"정대만 14번","f":[{"src":"mini_bb14_0.png?v=eea5dafa9e","action":"손끝으로 공 돌리기","tile":[-43,-24,256],"w":108,"h":172,"x":31,"lift":0,"number":[66,70,78,80]},{"src":"mini_bb14_1.png?v=4d51b4af38","action":"패스 받기","tile":[-40,-22,256],"w":122,"h":168,"x":28,"lift":0,"number":[59,77,70,82]},{"src":"mini_bb14_2.png?v=9995f3bd90","action":"공 잡고 기회 보기","tile":[-38,-18,256],"w":126,"h":160,"x":28,"lift":0,"number":[59,70,70,80]},{"src":"mini_bb14_3.png?v=659504f551","action":"3점 슛","tile":[-33,-30,244],"w":83.875,"h":173.469,"x":47.062,"lift":10.312,"number":[66,68,76,77]},{"src":"mini_bb14_4.png?v=1bde50917e","action":"슛 팔로스루","tile":[-41,-24,256],"w":118,"h":170,"x":29,"lift":0,"number":[61,63,71,72]},{"src":"mini_bb14_5.png?v=7ea5fc1095","action":"숨 고르기","tile":[-40,-18,256],"w":118,"h":158,"x":30,"lift":0,"number":[64,68,75,75]}]},"coach":{"name":"안선생님","f":[{"src":"mini_coach_0.png?v=0e93ba1049","action":"뒷짐 지기","tile":[-41,-18,256],"w":106,"h":158,"x":35,"lift":0},{"src":"mini_coach_1.png?v=e58fee5eb1","action":"걷기","tile":[-36,-18,256],"w":128,"h":160,"x":28,"lift":0},{"src":"mini_coach_2.png?v=c25ba53aec","action":"안경 고쳐 쓰기","tile":[-34,-18,256],"w":120,"h":158,"x":34,"lift":0},{"src":"mini_coach_3.png?v=89efe6f4d4","action":"작전판 설명","tile":[-32,-20,256],"w":132,"h":162,"x":30,"lift":0},{"src":"mini_coach_4.png?v=110e90be4a","action":"타임아웃 신호","tile":[-36,-20,256],"w":110,"h":164,"x":38,"lift":0},{"src":"mini_coach_5.png?v=fd2631985e","action":"박수","tile":[-35,-20,256],"w":112,"h":162,"x":37,"lift":0}]},"girl":{"name":"채소연","f":[{"src":"mini_girl_0.png?v=ca5b3d835b","action":"공 안고 서기","tile":[-43,-20,256],"w":98,"h":162,"x":37,"lift":0},{"src":"mini_girl_1.png?v=2b3f3b7d89","action":"손 흔들기","tile":[-43,-18,256],"w":114,"h":160,"x":29,"lift":0},{"src":"mini_girl_2.png?v=61846603d8","action":"공 들고 달리기","tile":[-40,-18,256],"w":124,"h":160,"x":26,"lift":0},{"src":"mini_girl_3.png?v=04dedc2b57","action":"바운드 패스","tile":[-27,-18,256],"w":144,"h":158,"x":29,"lift":0},{"src":"mini_girl_4.png?v=da4fca84eb","action":"응원하기","tile":[-40,-20,256],"w":106,"h":162,"x":36,"lift":0},{"src":"mini_girl_5.png?v=b8d2590af6","action":"박수","tile":[-39,-20,256],"w":104,"h":164,"x":37,"lift":0}]},"sin":{"name":"꼬마 악마","owner":"Thug_-SiN","f":[{"src":"nick_sin_0.png?v=610f2a18c1","action":"팔짱 끼기","tile":[-39,-24,256],"w":118,"h":172,"x":29,"lift":0},{"src":"nick_sin_1.png?v=4ab2d81a54","action":"꼬리 흔들며 걷기","tile":[-44,-22,256],"w":128,"h":170,"x":18,"lift":0},{"src":"nick_sin_2.png?v=5ebcf51566","action":"낮게 날기","tile":[-40,-32,256],"w":170,"h":128,"x":2,"lift":32},{"src":"nick_sin_3.png?v=5ddb9324f2","action":"보라 불꽃","tile":[-34,-22,256],"w":174,"h":168,"x":6,"lift":0},{"src":"nick_sin_4.png?v=2446b083eb","action":"날아올라 환호","tile":[-39,-38,256],"w":136,"h":168,"x":21,"lift":16},{"src":"nick_sin_5.png?v=96788ebf6d","action":"주저앉기","tile":[-43,-12,256],"w":134,"h":152,"x":17,"lift":0}]},"op":{"name":"파워 로봇","owner":"Thug_Op","f":[{"src":"nick_op_0.png?v=3fbd3173eb","action":"주먹 맞대기","tile":[-34,-22,256],"w":134,"h":170,"x":26,"lift":0},{"src":"nick_op_1.png?v=d4f30a8acd","action":"행진","tile":[-34,-20,256],"w":172,"h":166,"x":8,"lift":0},{"src":"nick_op_2.png?v=5b8a3c0cad","action":"추진기로 돌진","tile":[-40,-35,256],"w":172,"h":152,"x":2,"lift":21},{"src":"nick_op_3.png?v=ee42385d8b","action":"주먹 뻗기","tile":[-36,-8,256],"w":176,"h":142,"x":4,"lift":0},{"src":"nick_op_4.png?v=96ca92f2a1","action":"양팔 들어 자랑하기","tile":[-38,-18,256],"w":176,"h":160,"x":2,"lift":0},{"src":"nick_op_5.png?v=8af35e94f4","action":"방전","tile":[-36,-4,256],"w":172,"h":132,"x":6,"lift":0}]},"zlord":{"name":"꼬마 군주","owner":"THug_[SOLIM]","f":[{"src":"nick_zlord_0.png?v=8c541d65ee","action":"가슴 펴기","tile":[-43,-24,256],"w":134,"h":172,"x":17,"lift":0},{"src":"nick_zlord_1.png?v=89f1451434","action":"뒤뚱뒤뚱 걷기","tile":[-41,-22,256],"w":140,"h":168,"x":17,"lift":0},{"src":"nick_zlord_2.png?v=a5c2edebb2","action":"네 발로 달리기","tile":[-38,-1,256],"w":174,"h":116,"x":2,"lift":7},{"src":"nick_zlord_3.png?v=c44d267b77","action":"기운 모으기","tile":[-38,-22,256],"w":140,"h":168,"x":20,"lift":0},{"src":"nick_zlord_4.png?v=fe77dc3709","action":"승리의 포효","tile":[-34,-26,256],"w":142,"h":176,"x":22,"lift":0},{"src":"nick_zlord_5.png?v=a403d1d982","action":"웅크리기","tile":[-37,-8,256],"w":128,"h":142,"x":27,"lift":0}]},"parasol":{"name":"양산 도사","owner":"Thug_YANGSSAN","f":[{"src":"nick_parasol_0.png?v=d27b8d44dd","action":"양산 메기","tile":[-39,-24,256],"w":130,"h":172,"x":23,"lift":0},{"src":"nick_parasol_1.png?v=1447766e55","action":"양산 들고 걷기","tile":[-41,-26,256],"w":136,"h":176,"x":19,"lift":0},{"src":"nick_parasol_2.png?v=c6a9595217","action":"양산 접고 달리기","tile":[-40,-18,256],"w":170,"h":148,"x":2,"lift":8},{"src":"nick_parasol_3.png?v=7bbb24406f","action":"바람 일으키기","tile":[-34,-10,256],"w":174,"h":146,"x":6,"lift":0},{"src":"nick_parasol_4.png?v=c3676f101a","action":"양산 위에 앉기","tile":[-31,-35,256],"w":134,"h":170,"x":29,"lift":13},{"src":"nick_parasol_5.png?v=e1b8431721","action":"양산 뒤집히기","tile":[-32,-20,256],"w":168,"h":164,"x":12,"lift":0}]},"host":{"name":"공방 방장","owner":"Thug_gongbang","f":[{"src":"nick_host_0.png?v=597cb205e4","action":"키보드 끼고 서기","tile":[-37,-24,256],"w":100,"h":172,"x":41,"lift":0},{"src":"nick_host_1.png?v=355b391e97","action":"헤드셋 고쳐 쓰기","tile":[-34,-24,256],"w":106,"h":172,"x":40,"lift":0},{"src":"nick_host_2.png?v=56300c59a8","action":"키보드 들고 달리기","tile":[-41,-27,256],"w":124,"h":166,"x":23,"lift":7},{"src":"nick_host_3.png?v=30802a8a78","action":"키보드 두드리기","tile":[-32,-18,256],"w":106,"h":160,"x":42,"lift":0},{"src":"nick_host_4.png?v=b5e0e28731","action":"왕관 들고 환호","tile":[-27,-37,256],"w":136,"h":164,"x":33,"lift":17},{"src":"nick_host_5.png?v=6b933123a3","action":"키보드에 엎드리기","tile":[-37,-8,256],"w":108,"h":140,"x":37,"lift":0}]},"sage":{"name":"황금 마법사","owner":"Thug_tOsS","f":[{"src":"nick_sage_0.png?v=623ef2bbe4","action":"수정 띄우기","tile":[-30,-27,256],"w":142,"h":170,"x":26,"lift":5},{"src":"nick_sage_1.png?v=caf0453127","action":"가볍게 떠서 이동","tile":[-36,-31,256],"w":162,"h":168,"x":10,"lift":9},{"src":"nick_sage_2.png?v=2b90b5a3f0","action":"순간 이동","tile":[-38,-15,256],"w":174,"h":124,"x":2,"lift":17},{"src":"nick_sage_3.png?v=bb299ba21f","action":"번개 폭풍","tile":[-34,-16,256],"w":172,"h":152,"x":8,"lift":2},{"src":"nick_sage_4.png?v=4f6b980b50","action":"수정 세 개 띄우기","tile":[-34,-35,256],"w":134,"h":170,"x":26,"lift":13},{"src":"nick_sage_5.png?v=cd9dea0e15","action":"무릎 꿇기","tile":[-37,-14,256],"w":152,"h":154,"x":13,"lift":0}]},"buttonbear":{"name":"단추 곰","owner":"thug_danchu","f":[{"src":"nick_buttonbear_0.png?v=c5291fe55d","action":"두 손 모으기","tile":[-38,-22,256],"w":120,"h":170,"x":28,"lift":0},{"src":"nick_buttonbear_1.png?v=ba76062f9c","action":"뒤뚱뒤뚱 걷기","tile":[-41,-20,256],"w":146,"h":166,"x":13,"lift":0},{"src":"nick_buttonbear_2.png?v=d3f77c1f32","action":"목도리 날리며 뛰기","tile":[-45,-31,256],"w":156,"h":158,"x":3,"lift":15},{"src":"nick_buttonbear_3.png?v=addb256aac","action":"단추 던지기","tile":[-36,-12,256],"w":174,"h":150,"x":6,"lift":0},{"src":"nick_buttonbear_4.png?v=9746abf170","action":"만세","tile":[-32,-35,256],"w":170,"h":166,"x":10,"lift":15},{"src":"nick_buttonbear_5.png?v=851488e295","action":"엎드리기","tile":[-38,14,256],"w":176,"h":94,"x":2,"lift":0}]},"carrot":{"name":"당근 대왕","owner":"Thug_kingcarrot","f":[{"src":"nick_carrot_0.png?v=8537a71d1f","action":"왕홀 짚기","tile":[-40,-24,256],"w":148,"h":172,"x":14,"lift":0},{"src":"nick_carrot_1.png?v=aa1f1d4288","action":"왕의 행진","tile":[-35,-22,256],"w":166,"h":168,"x":7,"lift":0},{"src":"nick_carrot_2.png?v=4d86c5c542","action":"전력 질주","tile":[-38,-25,256],"w":174,"h":158,"x":2,"lift":9},{"src":"nick_carrot_3.png?v=049bd834cb","action":"당근 소환","tile":[-34,-12,256],"w":174,"h":152,"x":6,"lift":0},{"src":"nick_carrot_4.png?v=9c629a760e","action":"왕관 반짝이며 만세","tile":[-37,-38,256],"w":148,"h":166,"x":17,"lift":16},{"src":"nick_carrot_5.png?v=aabdf81b24","action":"시든 당근","tile":[-34,0,256],"w":174,"h":126,"x":6,"lift":0}]},"lucky":{"name":"네잎클로버 고양이","owner":"Thug_Lucky","f":[{"src":"nick_lucky_0.png?v=d62f589df3","action":"행운 부르기","tile":[-38,-22,256],"w":136,"h":170,"x":22,"lift":0},{"src":"nick_lucky_1.png?v=aa83451408","action":"살금살금 걷기","tile":[-43,-22,256],"w":144,"h":170,"x":13,"lift":0},{"src":"nick_lucky_2.png?v=de7bf2527a","action":"가볍게 뛰기","tile":[-38,-26,256],"w":174,"h":146,"x":2,"lift":16},{"src":"nick_lucky_3.png?v=fdf163e47c","action":"클로버 마법","tile":[-36,-16,256],"w":176,"h":156,"x":4,"lift":0},{"src":"nick_lucky_4.png?v=cd9d44d3a0","action":"두 발 들고 환호","tile":[-28,-38,256],"w":160,"h":168,"x":20,"lift":16},{"src":"nick_lucky_5.png?v=72d0ce3dde","action":"풀이 죽어 앉기","tile":[-30,-14,256],"w":168,"h":158,"x":12,"lift":0}]},"striker":{"name":"꼬마 골잡이","owner":"thug_pippa_01","f":[{"src":"nick_striker_0.png?v=f87183e123","action":"공에 발 올리기","tile":[-40,-24,256],"w":106,"h":172,"x":34,"lift":0},{"src":"nick_striker_1.png?v=8ff387ba55","action":"공 들고 걷기","tile":[-37,-22,256],"w":96,"h":168,"x":43,"lift":0},{"src":"nick_striker_2.png?v=8274680f26","action":"돌파 드리블","tile":[-43,-26,256],"w":124,"h":164,"x":23,"lift":6},{"src":"nick_striker_3.png?v=9e21c3eca6","action":"강슛","tile":[-26,-22,256],"w":160,"h":162,"x":20,"lift":4},{"src":"nick_striker_4.png?v=161ca7473a","action":"무릎 슬라이딩","tile":[-37,-16,256],"w":124,"h":156,"x":29,"lift":0},{"src":"nick_striker_5.png?v=0323ddc297","action":"공 안고 앉기","tile":[-40,-10,256],"w":100,"h":144,"x":38,"lift":0}]},"inventor":{"name":"발명가 판다","owner":"Thug_XiaoMi","f":[{"src":"nick_inventor_0.png?v=61c484df7a","action":"드론 띄우기","tile":[-30,-22,256],"w":166,"h":170,"x":14,"lift":0},{"src":"nick_inventor_1.png?v=847a704c1e","action":"렌치 들고 걷기","tile":[-34,-22,256],"w":172,"h":168,"x":8,"lift":0},{"src":"nick_inventor_2.png?v=53e36a98e7","action":"추진기로 날기","tile":[-34,-11,256],"w":174,"h":102,"x":6,"lift":23},{"src":"nick_inventor_3.png?v=9325f11043","action":"드론 작동","tile":[-36,-14,256],"w":176,"h":152,"x":4,"lift":0},{"src":"nick_inventor_4.png?v=b356589109","action":"발명 성공","tile":[-34,-32,256],"w":172,"h":154,"x":8,"lift":18},{"src":"nick_inventor_5.png?v=4d445e2a94","action":"드론 방전","tile":[-29,-26,256],"w":160,"h":176,"x":19,"lift":0}]},"showman":{"name":"스타 마술사","owner":"Thug_show","f":[{"src":"nick_showman_0.png?v=6cf51c7aa7","action":"모자 인사","tile":[-35,-24,256],"w":104,"h":172,"x":41,"lift":0},{"src":"nick_showman_1.png?v=c9823328f1","action":"무대 걷기","tile":[-33,-24,256],"w":110,"h":174,"x":39,"lift":0},{"src":"nick_showman_2.png?v=a33a726716","action":"달려 나가기","tile":[-43,-27,256],"w":150,"h":164,"x":9,"lift":7},{"src":"nick_showman_3.png?v=5e59f22c54","action":"토끼 마술","tile":[-31,-20,256],"w":136,"h":166,"x":27,"lift":0},{"src":"nick_showman_4.png?v=c8e0bb1d84","action":"커튼콜","tile":[-32,-29,256],"w":148,"h":172,"x":20,"lift":5},{"src":"nick_showman_5.png?v=0456d4bb50","action":"모자에 쏙","tile":[-37,-12,256],"w":130,"h":150,"x":25,"lift":0}]},"namu":{"name":"통나무 장군","owner":"Thug_Namu","f":[{"src":"nick_namu_0.png?v=e73cac1770","action":"통나무 메기","tile":[7,16,192],"w":150,"h":162,"x":16,"lift":0},{"src":"nick_namu_1.png?v=e38c3ff0c8","action":"성큼 걷기","tile":[6,16,192],"w":143,"h":161,"x":20,"lift":0},{"src":"nick_namu_2.png?v=5c44021bcc","action":"통나무 끌고 뛰기","tile":[4,18,188],"w":172,"h":139,"x":5,"lift":6},{"src":"nick_namu_3.png?v=050aea3132","action":"통나무 휘두르기","tile":[1,25,180],"w":172,"h":143,"x":5,"lift":0},{"src":"nick_namu_4.png?v=a038553f4f","action":"꽃피는 만세","tile":[-2,12,192],"w":144,"h":168,"x":19,"lift":0},{"src":"nick_namu_5.png?v=2fbc9771b5","action":"새싹이 축","tile":[6,16,187],"w":139,"h":142,"x":22,"lift":0}]},"kkoti":{"name":"별빛 루키","owner":"Thug_KKOTI","f":[{"src":"nick_kkoti_0.png?v=1dd400b8ba","action":"헤드셋 조정","tile":[1,13,186],"w":117,"h":171,"x":33,"lift":0},{"src":"nick_kkoti_1.png?v=92e160b92c","action":"사뿐 걷기","tile":[-4,11,189],"w":111,"h":170,"x":36,"lift":0},{"src":"nick_kkoti_2.png?v=8cc7fd54f1","action":"전력 질주","tile":[12,10,192],"w":159,"h":159,"x":12,"lift":6},{"src":"nick_kkoti_3.png?v=4025581917","action":"별 발사","tile":[-8,7,192],"w":162,"h":170,"x":10,"lift":0},{"src":"nick_kkoti_4.png?v=a5a1bd3471","action":"주먹 불끈","tile":[3,9,191],"w":135,"h":171,"x":24,"lift":6},{"src":"nick_kkoti_5.png?v=eb08d7f553","action":"버튼 점검","tile":[-5,12,187],"w":133,"h":154,"x":24,"lift":0}]},"celrena":{"name":"달빛 부채술사","owner":"Thug_Celrena","f":[{"src":"nick_celrena_0.png?v=2ccd70749a","action":"부채 펼치기","tile":[5,14,188],"w":140,"h":171,"x":21,"lift":0},{"src":"nick_celrena_1.png?v=d8792c5897","action":"가볍게 걷기","tile":[9,14,188],"w":136,"h":171,"x":24,"lift":0},{"src":"nick_celrena_2.png?v=8e7f9b866d","action":"리본 휘날리기","tile":[-2,12,187],"w":173,"h":158,"x":5,"lift":6},{"src":"nick_celrena_3.png?v=5aadad9f1b","action":"초승달 바람","tile":[1,26,178],"w":173,"h":152,"x":5,"lift":0},{"src":"nick_celrena_4.png?v=2dcf8e0af7","action":"달빛 인사","tile":[4,19,184],"w":160,"h":170,"x":11,"lift":0},{"src":"nick_celrena_5.png?v=7d432b22f4","action":"잠시 쉬기","tile":[3,18,187],"w":147,"h":144,"x":18,"lift":0}]}},"v":"22bbda0626"};
+const THUG_CHARS = {"stage":{"w":182,"h":200,"base":10},"chars":{"zerg":{"name":"저그","f":[{"src":"mini_zerg_0.png?v=abb3af6450","action":"대기","tile":[-41,-8,256],"w":170,"h":140,"x":3,"lift":0},{"src":"mini_zerg_1.png?v=1811ba20a8","action":"냄새 맡기","tile":[-45,0,256],"w":162,"h":122,"x":3,"lift":0},{"src":"mini_zerg_2.png?v=32aa5326d1","action":"달리기","tile":[-23,24,226],"w":174.797,"h":104.172,"x":3.484,"lift":0.031},{"src":"mini_zerg_3.png?v=43997e5652","action":"도약","tile":[-41,-38,256],"w":168,"h":168,"x":3,"lift":16},{"src":"mini_zerg_4.png?v=ce2c08be37","action":"포효","tile":[-35,-26,256],"w":160,"h":174,"x":13,"lift":0},{"src":"mini_zerg_5.png?v=a0628fa892","action":"웅크려 자기","tile":[-37,-6,256],"w":150,"h":134,"x":17,"lift":0}]},"protoss":{"name":"프로토스","f":[{"src":"mini_protoss_0.png?v=91e21c69b3","action":"사이오닉 검 켜기","tile":[-36,-20,256],"w":152,"h":162,"x":16,"lift":0},{"src":"mini_protoss_1.png?v=e972047549","action":"걷기","tile":[-47,-22,256],"w":134,"h":166,"x":15,"lift":0},{"src":"mini_protoss_2.png?v=08991e6ba7","action":"달리기","tile":[-43,-16,256],"w":164,"h":154,"x":3,"lift":0},{"src":"mini_protoss_3.png?v=be30770d6d","action":"점프","tile":[-35,-36,256],"w":144,"h":156,"x":21,"lift":20},{"src":"mini_protoss_4.png?v=e843bf8588","action":"인사","tile":[-42,-18,256],"w":134,"h":158,"x":20,"lift":0},{"src":"mini_protoss_5.png?v=539cc39b74","action":"명상","tile":[-38,-18,256],"w":154,"h":158,"x":14,"lift":0}]},"terran":{"name":"테란","f":[{"src":"mini_terran_0.png?v=dd99e7b4ea","action":"대기","tile":[-42,-16,256],"w":138,"h":156,"x":18,"lift":0},{"src":"mini_terran_1.png?v=5d6c2080bc","action":"행군","tile":[-37,-16,256],"w":146,"h":156,"x":19,"lift":0},{"src":"mini_terran_2.png?v=5f1ba4e618","action":"달리기","tile":[-38,-16,256],"w":164,"h":154,"x":8,"lift":0},{"src":"mini_terran_3.png?v=fb85fd050b","action":"사격","tile":[-21,13,224],"w":175,"h":129.5,"x":3.5,"lift":0.25},{"src":"mini_terran_4.png?v=80b4dca6d5","action":"웅크리기","tile":[-33,0,256],"w":154,"h":122,"x":19,"lift":0},{"src":"mini_terran_5.png?v=38eaa40439","action":"경례","tile":[-32,-22,256],"w":158,"h":166,"x":18,"lift":0}]},"bb11":{"name":"서태웅 11번","f":[{"src":"mini_bb11_0.png?v=0b9282f977","action":"공 들고 서기","tile":[-36,-24,256],"w":104,"h":172,"x":40,"lift":0,"number":[63,70,73,79]},{"src":"mini_bb11_1.png?v=e3ef1958b9","action":"낮은 드리블","tile":[-38,-20,256],"w":136,"h":162,"x":22,"lift":0,"number":[61,75,70,81]},{"src":"mini_bb11_2.png?v=ac672097df","action":"돌파 드리블","tile":[-41,-20,256],"w":124,"h":162,"x":25,"lift":0,"number":[58,73,68,80]},{"src":"mini_bb11_3.png?v=ab750e3102","action":"체스트 패스","tile":[-27,-22,256],"w":154,"h":168,"x":25,"lift":0,"number":[53,73,62,81]},{"src":"mini_bb11_4.png?v=3affed81e2","action":"레이업","tile":[-29,-33,250],"w":128.906,"h":171.875,"x":31.547,"lift":12.062,"number":[62,67,71,75]},{"src":"mini_bb11_5.png?v=7db06920b4","action":"팔짱 끼기","tile":[-40,-24,256],"w":102,"h":170,"x":38,"lift":0,"number":[62,78,73,81]}]},"bb10":{"name":"강백호 10번","f":[{"src":"mini_bb10_0.png?v=266624b0fd","action":"허리에 손 얹기","tile":[-40,-24,256],"w":104,"h":172,"x":36,"lift":0,"number":[63,74,75,83]},{"src":"mini_bb10_1.png?v=7becf7a896","action":"수비 자세","tile":[-38,-18,256],"w":154,"h":158,"x":14,"lift":0,"number":[60,78,71,86]},{"src":"mini_bb10_2.png?v=5354ac61c5","action":"박스아웃","tile":[-41,-20,256],"w":140,"h":162,"x":17,"lift":0,"number":[52,70,67,81]},{"src":"mini_bb10_3.png?v=2143b569c6","action":"리바운드","tile":[-36,-33,251],"w":82.359,"h":172.562,"x":48.32,"lift":11.219,"number":[63,72,75,80]},{"src":"mini_bb10_4.png?v=52d30b05c0","action":"덩크","tile":[-25,-38,256],"w":148,"h":168,"x":29,"lift":16,"number":[54,70,66,80]},{"src":"mini_bb10_5.png?v=8b49a38e2a","action":"승리 점프","tile":[-36,-34,256],"w":118,"h":154,"x":34,"lift":18,"number":[62,68,74,77]}]},"bb14":{"name":"정대만 14번","f":[{"src":"mini_bb14_0.png?v=eea5dafa9e","action":"손끝으로 공 돌리기","tile":[-43,-24,256],"w":108,"h":172,"x":31,"lift":0,"number":[66,70,78,80]},{"src":"mini_bb14_1.png?v=4d51b4af38","action":"패스 받기","tile":[-40,-22,256],"w":122,"h":168,"x":28,"lift":0,"number":[59,77,70,82]},{"src":"mini_bb14_2.png?v=9995f3bd90","action":"공 잡고 기회 보기","tile":[-38,-18,256],"w":126,"h":160,"x":28,"lift":0,"number":[59,70,70,80]},{"src":"mini_bb14_3.png?v=659504f551","action":"3점 슛","tile":[-33,-30,244],"w":83.875,"h":173.469,"x":47.062,"lift":10.312,"number":[66,68,76,77]},{"src":"mini_bb14_4.png?v=1bde50917e","action":"슛 팔로스루","tile":[-41,-24,256],"w":118,"h":170,"x":29,"lift":0,"number":[61,63,71,72]},{"src":"mini_bb14_5.png?v=7ea5fc1095","action":"숨 고르기","tile":[-40,-18,256],"w":118,"h":158,"x":30,"lift":0,"number":[64,68,75,75]}]},"coach":{"name":"안선생님","f":[{"src":"mini_coach_0.png?v=0e93ba1049","action":"뒷짐 지기","tile":[-41,-18,256],"w":106,"h":158,"x":35,"lift":0},{"src":"mini_coach_1.png?v=e58fee5eb1","action":"걷기","tile":[-36,-18,256],"w":128,"h":160,"x":28,"lift":0},{"src":"mini_coach_2.png?v=c25ba53aec","action":"안경 고쳐 쓰기","tile":[-34,-18,256],"w":120,"h":158,"x":34,"lift":0},{"src":"mini_coach_3.png?v=89efe6f4d4","action":"작전판 설명","tile":[-32,-20,256],"w":132,"h":162,"x":30,"lift":0},{"src":"mini_coach_4.png?v=110e90be4a","action":"타임아웃 신호","tile":[-36,-20,256],"w":110,"h":164,"x":38,"lift":0},{"src":"mini_coach_5.png?v=fd2631985e","action":"박수","tile":[-35,-20,256],"w":112,"h":162,"x":37,"lift":0}]},"girl":{"name":"채소연","f":[{"src":"mini_girl_0.png?v=ca5b3d835b","action":"공 안고 서기","tile":[-43,-20,256],"w":98,"h":162,"x":37,"lift":0},{"src":"mini_girl_1.png?v=2b3f3b7d89","action":"손 흔들기","tile":[-43,-18,256],"w":114,"h":160,"x":29,"lift":0},{"src":"mini_girl_2.png?v=61846603d8","action":"공 들고 달리기","tile":[-40,-18,256],"w":124,"h":160,"x":26,"lift":0},{"src":"mini_girl_3.png?v=04dedc2b57","action":"바운드 패스","tile":[-27,-18,256],"w":144,"h":158,"x":29,"lift":0},{"src":"mini_girl_4.png?v=da4fca84eb","action":"응원하기","tile":[-40,-20,256],"w":106,"h":162,"x":36,"lift":0},{"src":"mini_girl_5.png?v=b8d2590af6","action":"박수","tile":[-39,-20,256],"w":104,"h":164,"x":37,"lift":0}]},"sin":{"name":"꼬마 악마","owner":"Thug_-SiN","f":[{"src":"nick_sin_0.png?v=610f2a18c1","action":"팔짱 끼기","tile":[-39,-24,256],"w":118,"h":172,"x":29,"lift":0},{"src":"nick_sin_1.png?v=4ab2d81a54","action":"꼬리 흔들며 걷기","tile":[-44,-22,256],"w":128,"h":170,"x":18,"lift":0},{"src":"nick_sin_2.png?v=5ebcf51566","action":"낮게 날기","tile":[-40,-32,256],"w":170,"h":128,"x":2,"lift":32},{"src":"nick_sin_3.png?v=5ddb9324f2","action":"보라 불꽃","tile":[-34,-22,256],"w":174,"h":168,"x":6,"lift":0},{"src":"nick_sin_4.png?v=2446b083eb","action":"날아올라 환호","tile":[-39,-38,256],"w":136,"h":168,"x":21,"lift":16},{"src":"nick_sin_5.png?v=96788ebf6d","action":"주저앉기","tile":[-43,-12,256],"w":134,"h":152,"x":17,"lift":0}]},"op":{"name":"파워 로봇","owner":"Thug_Op","f":[{"src":"nick_op_0.png?v=3fbd3173eb","action":"주먹 맞대기","tile":[-34,-22,256],"w":134,"h":170,"x":26,"lift":0},{"src":"nick_op_1.png?v=d4f30a8acd","action":"행진","tile":[-34,-20,256],"w":172,"h":166,"x":8,"lift":0},{"src":"nick_op_2.png?v=5b8a3c0cad","action":"추진기로 돌진","tile":[-40,-35,256],"w":172,"h":152,"x":2,"lift":21},{"src":"nick_op_3.png?v=ee42385d8b","action":"주먹 뻗기","tile":[-36,-8,256],"w":176,"h":142,"x":4,"lift":0},{"src":"nick_op_4.png?v=96ca92f2a1","action":"양팔 들어 자랑하기","tile":[-38,-18,256],"w":176,"h":160,"x":2,"lift":0},{"src":"nick_op_5.png?v=8af35e94f4","action":"방전","tile":[-36,-4,256],"w":172,"h":132,"x":6,"lift":0}]},"zlord":{"name":"꼬마 군주","owner":"THug_[SOLIM]","f":[{"src":"nick_zlord_0.png?v=8c541d65ee","action":"가슴 펴기","tile":[-43,-24,256],"w":134,"h":172,"x":17,"lift":0},{"src":"nick_zlord_1.png?v=89f1451434","action":"뒤뚱뒤뚱 걷기","tile":[-41,-22,256],"w":140,"h":168,"x":17,"lift":0},{"src":"nick_zlord_2.png?v=a5c2edebb2","action":"네 발로 달리기","tile":[-38,-1,256],"w":174,"h":116,"x":2,"lift":7},{"src":"nick_zlord_3.png?v=c44d267b77","action":"기운 모으기","tile":[-38,-22,256],"w":140,"h":168,"x":20,"lift":0},{"src":"nick_zlord_4.png?v=fe77dc3709","action":"승리의 포효","tile":[-34,-26,256],"w":142,"h":176,"x":22,"lift":0},{"src":"nick_zlord_5.png?v=a403d1d982","action":"웅크리기","tile":[-37,-8,256],"w":128,"h":142,"x":27,"lift":0}]},"parasol":{"name":"양산 도사","owner":"Thug_YANGSSAN","f":[{"src":"nick_parasol_0.png?v=d27b8d44dd","action":"양산 메기","tile":[-39,-24,256],"w":130,"h":172,"x":23,"lift":0},{"src":"nick_parasol_1.png?v=1447766e55","action":"양산 들고 걷기","tile":[-41,-26,256],"w":136,"h":176,"x":19,"lift":0},{"src":"nick_parasol_2.png?v=c6a9595217","action":"양산 접고 달리기","tile":[-40,-18,256],"w":170,"h":148,"x":2,"lift":8},{"src":"nick_parasol_3.png?v=7bbb24406f","action":"바람 일으키기","tile":[-34,-10,256],"w":174,"h":146,"x":6,"lift":0},{"src":"nick_parasol_4.png?v=c3676f101a","action":"양산 위에 앉기","tile":[-31,-35,256],"w":134,"h":170,"x":29,"lift":13},{"src":"nick_parasol_5.png?v=e1b8431721","action":"양산 뒤집히기","tile":[-32,-20,256],"w":168,"h":164,"x":12,"lift":0}]},"host":{"name":"공방 방장","owner":"Thug_gongbang","f":[{"src":"nick_host_0.png?v=597cb205e4","action":"키보드 끼고 서기","tile":[-37,-24,256],"w":100,"h":172,"x":41,"lift":0},{"src":"nick_host_1.png?v=355b391e97","action":"헤드셋 고쳐 쓰기","tile":[-34,-24,256],"w":106,"h":172,"x":40,"lift":0},{"src":"nick_host_2.png?v=56300c59a8","action":"키보드 들고 달리기","tile":[-41,-27,256],"w":124,"h":166,"x":23,"lift":7},{"src":"nick_host_3.png?v=30802a8a78","action":"키보드 두드리기","tile":[-32,-18,256],"w":106,"h":160,"x":42,"lift":0},{"src":"nick_host_4.png?v=b5e0e28731","action":"왕관 들고 환호","tile":[-27,-37,256],"w":136,"h":164,"x":33,"lift":17},{"src":"nick_host_5.png?v=6b933123a3","action":"키보드에 엎드리기","tile":[-37,-8,256],"w":108,"h":140,"x":37,"lift":0}]},"sage":{"name":"황금 마법사","owner":"Thug_tOsS","f":[{"src":"nick_sage_0.png?v=623ef2bbe4","action":"수정 띄우기","tile":[-30,-27,256],"w":142,"h":170,"x":26,"lift":5},{"src":"nick_sage_1.png?v=caf0453127","action":"가볍게 떠서 이동","tile":[-36,-31,256],"w":162,"h":168,"x":10,"lift":9},{"src":"nick_sage_2.png?v=2b90b5a3f0","action":"순간 이동","tile":[-38,-15,256],"w":174,"h":124,"x":2,"lift":17},{"src":"nick_sage_3.png?v=bb299ba21f","action":"번개 폭풍","tile":[-34,-16,256],"w":172,"h":152,"x":8,"lift":2},{"src":"nick_sage_4.png?v=4f6b980b50","action":"수정 세 개 띄우기","tile":[-34,-35,256],"w":134,"h":170,"x":26,"lift":13},{"src":"nick_sage_5.png?v=cd9dea0e15","action":"무릎 꿇기","tile":[-37,-14,256],"w":152,"h":154,"x":13,"lift":0}]},"buttonbear":{"name":"단추 곰","owner":"thug_danchu","f":[{"src":"nick_buttonbear_0.png?v=c5291fe55d","action":"두 손 모으기","tile":[-38,-22,256],"w":120,"h":170,"x":28,"lift":0},{"src":"nick_buttonbear_1.png?v=ba76062f9c","action":"뒤뚱뒤뚱 걷기","tile":[-41,-20,256],"w":146,"h":166,"x":13,"lift":0},{"src":"nick_buttonbear_2.png?v=d3f77c1f32","action":"목도리 날리며 뛰기","tile":[-45,-31,256],"w":156,"h":158,"x":3,"lift":15},{"src":"nick_buttonbear_3.png?v=addb256aac","action":"단추 던지기","tile":[-36,-12,256],"w":174,"h":150,"x":6,"lift":0},{"src":"nick_buttonbear_4.png?v=9746abf170","action":"만세","tile":[-32,-35,256],"w":170,"h":166,"x":10,"lift":15},{"src":"nick_buttonbear_5.png?v=851488e295","action":"엎드리기","tile":[-38,14,256],"w":176,"h":94,"x":2,"lift":0}]},"carrot":{"name":"당근 대왕","owner":"Thug_kingcarrot","f":[{"src":"nick_carrot_0.png?v=8537a71d1f","action":"왕홀 짚기","tile":[-40,-24,256],"w":148,"h":172,"x":14,"lift":0},{"src":"nick_carrot_1.png?v=aa1f1d4288","action":"왕의 행진","tile":[-35,-22,256],"w":166,"h":168,"x":7,"lift":0},{"src":"nick_carrot_2.png?v=4d86c5c542","action":"전력 질주","tile":[-38,-25,256],"w":174,"h":158,"x":2,"lift":9},{"src":"nick_carrot_3.png?v=049bd834cb","action":"당근 소환","tile":[-34,-12,256],"w":174,"h":152,"x":6,"lift":0},{"src":"nick_carrot_4.png?v=9c629a760e","action":"왕관 반짝이며 만세","tile":[-37,-38,256],"w":148,"h":166,"x":17,"lift":16},{"src":"nick_carrot_5.png?v=aabdf81b24","action":"시든 당근","tile":[-34,0,256],"w":174,"h":126,"x":6,"lift":0}]},"lucky":{"name":"네잎클로버 고양이","owner":"Thug_Lucky","f":[{"src":"nick_lucky_0.png?v=d62f589df3","action":"행운 부르기","tile":[-38,-22,256],"w":136,"h":170,"x":22,"lift":0},{"src":"nick_lucky_1.png?v=aa83451408","action":"살금살금 걷기","tile":[-43,-22,256],"w":144,"h":170,"x":13,"lift":0},{"src":"nick_lucky_2.png?v=de7bf2527a","action":"가볍게 뛰기","tile":[-38,-26,256],"w":174,"h":146,"x":2,"lift":16},{"src":"nick_lucky_3.png?v=fdf163e47c","action":"클로버 마법","tile":[-36,-16,256],"w":176,"h":156,"x":4,"lift":0},{"src":"nick_lucky_4.png?v=cd9d44d3a0","action":"두 발 들고 환호","tile":[-28,-38,256],"w":160,"h":168,"x":20,"lift":16},{"src":"nick_lucky_5.png?v=72d0ce3dde","action":"풀이 죽어 앉기","tile":[-30,-14,256],"w":168,"h":158,"x":12,"lift":0}]},"striker":{"name":"꼬마 골잡이","owner":"thug_pippa_01","f":[{"src":"nick_striker_0.png?v=f87183e123","action":"공에 발 올리기","tile":[-40,-24,256],"w":106,"h":172,"x":34,"lift":0},{"src":"nick_striker_1.png?v=8ff387ba55","action":"공 들고 걷기","tile":[-37,-22,256],"w":96,"h":168,"x":43,"lift":0},{"src":"nick_striker_2.png?v=8274680f26","action":"돌파 드리블","tile":[-43,-26,256],"w":124,"h":164,"x":23,"lift":6},{"src":"nick_striker_3.png?v=9e21c3eca6","action":"강슛","tile":[-26,-22,256],"w":160,"h":162,"x":20,"lift":4},{"src":"nick_striker_4.png?v=161ca7473a","action":"무릎 슬라이딩","tile":[-37,-16,256],"w":124,"h":156,"x":29,"lift":0},{"src":"nick_striker_5.png?v=0323ddc297","action":"공 안고 앉기","tile":[-40,-10,256],"w":100,"h":144,"x":38,"lift":0}]},"inventor":{"name":"발명가 판다","owner":"Thug_XiaoMi","f":[{"src":"nick_inventor_0.png?v=61c484df7a","action":"드론 띄우기","tile":[-30,-22,256],"w":166,"h":170,"x":14,"lift":0},{"src":"nick_inventor_1.png?v=847a704c1e","action":"렌치 들고 걷기","tile":[-34,-22,256],"w":172,"h":168,"x":8,"lift":0},{"src":"nick_inventor_2.png?v=53e36a98e7","action":"추진기로 날기","tile":[-34,-11,256],"w":174,"h":102,"x":6,"lift":23},{"src":"nick_inventor_3.png?v=9325f11043","action":"드론 작동","tile":[-36,-14,256],"w":176,"h":152,"x":4,"lift":0},{"src":"nick_inventor_4.png?v=b356589109","action":"발명 성공","tile":[-34,-32,256],"w":172,"h":154,"x":8,"lift":18},{"src":"nick_inventor_5.png?v=4d445e2a94","action":"드론 방전","tile":[-29,-26,256],"w":160,"h":176,"x":19,"lift":0}]},"showman":{"name":"스타 마술사","owner":"Thug_show","f":[{"src":"nick_showman_0.png?v=6cf51c7aa7","action":"모자 인사","tile":[-35,-24,256],"w":104,"h":172,"x":41,"lift":0},{"src":"nick_showman_1.png?v=c9823328f1","action":"무대 걷기","tile":[-33,-24,256],"w":110,"h":174,"x":39,"lift":0},{"src":"nick_showman_2.png?v=a33a726716","action":"달려 나가기","tile":[-43,-27,256],"w":150,"h":164,"x":9,"lift":7},{"src":"nick_showman_3.png?v=5e59f22c54","action":"토끼 마술","tile":[-31,-20,256],"w":136,"h":166,"x":27,"lift":0},{"src":"nick_showman_4.png?v=c8e0bb1d84","action":"커튼콜","tile":[-32,-29,256],"w":148,"h":172,"x":20,"lift":5},{"src":"nick_showman_5.png?v=0456d4bb50","action":"모자에 쏙","tile":[-37,-12,256],"w":130,"h":150,"x":25,"lift":0}]},"namu":{"name":"통나무 장군","owner":"Thug_Namu","f":[{"src":"nick_namu_0.png?v=e73cac1770","action":"통나무 메기","tile":[7,16,192],"w":150,"h":162,"x":16,"lift":0},{"src":"nick_namu_1.png?v=e38c3ff0c8","action":"성큼 걷기","tile":[6,16,192],"w":143,"h":161,"x":20,"lift":0},{"src":"nick_namu_2.png?v=5c44021bcc","action":"통나무 끌고 뛰기","tile":[4,18,188],"w":172,"h":139,"x":5,"lift":6},{"src":"nick_namu_3.png?v=050aea3132","action":"통나무 휘두르기","tile":[1,25,180],"w":172,"h":143,"x":5,"lift":0},{"src":"nick_namu_4.png?v=a038553f4f","action":"꽃피는 만세","tile":[-2,12,192],"w":144,"h":168,"x":19,"lift":0},{"src":"nick_namu_5.png?v=2fbc9771b5","action":"새싹이 축","tile":[6,16,187],"w":139,"h":142,"x":22,"lift":0}]},"kkoti":{"name":"별빛 루키","owner":"Thug_KKOTI","f":[{"src":"nick_kkoti_0.png?v=1dd400b8ba","action":"헤드셋 조정","tile":[1,13,186],"w":117,"h":171,"x":33,"lift":0},{"src":"nick_kkoti_1.png?v=92e160b92c","action":"사뿐 걷기","tile":[-4,11,189],"w":111,"h":170,"x":36,"lift":0},{"src":"nick_kkoti_2.png?v=8cc7fd54f1","action":"전력 질주","tile":[12,10,192],"w":159,"h":159,"x":12,"lift":6},{"src":"nick_kkoti_3.png?v=4025581917","action":"별 발사","tile":[-8,7,192],"w":162,"h":170,"x":10,"lift":0},{"src":"nick_kkoti_4.png?v=a5a1bd3471","action":"주먹 불끈","tile":[3,9,191],"w":135,"h":171,"x":24,"lift":6},{"src":"nick_kkoti_5.png?v=eb08d7f553","action":"버튼 점검","tile":[-5,12,187],"w":133,"h":154,"x":24,"lift":0}]},"celrena":{"name":"달빛 부채술사","owner":"Thug_Celrena","f":[{"src":"nick_celrena_0.png?v=2ccd70749a","action":"부채 펼치기","tile":[5,14,188],"w":140,"h":171,"x":21,"lift":0},{"src":"nick_celrena_1.png?v=d8792c5897","action":"가볍게 걷기","tile":[9,14,188],"w":136,"h":171,"x":24,"lift":0},{"src":"nick_celrena_2.png?v=8e7f9b866d","action":"리본 휘날리기","tile":[-2,12,187],"w":173,"h":158,"x":5,"lift":6},{"src":"nick_celrena_3.png?v=5aadad9f1b","action":"초승달 바람","tile":[1,26,178],"w":173,"h":152,"x":5,"lift":0},{"src":"nick_celrena_4.png?v=2dcf8e0af7","action":"달빛 인사","tile":[4,19,184],"w":160,"h":170,"x":11,"lift":0},{"src":"nick_celrena_5.png?v=7d432b22f4","action":"잠시 쉬기","tile":[3,18,187],"w":147,"h":144,"x":18,"lift":0}]},"reaper":{"name":"명부를 든 저승사자","owner":"thug_100981ey39","f":[{"src":"nick_reaper_0.png?v=7dcf91fd53","action":"명부 들기","tile":[-6,9,192],"w":125,"h":165,"x":29,"lift":0},{"src":"nick_reaper_1.png?v=27a254e4f7","action":"저승길 걷기","tile":[-5,7,192],"w":129,"h":165,"x":27,"lift":0},{"src":"nick_reaper_2.png?v=af1e2a44b4","action":"옷자락 휘날리기","tile":[3,4,192],"w":146,"h":162,"x":18,"lift":6},{"src":"nick_reaper_3.png?v=6075a573e7","action":"도깨비불 소환","tile":[-9,13,192],"w":138,"h":159,"x":23,"lift":0},{"src":"nick_reaper_4.png?v=2b7a228086","action":"명부 번쩍","tile":[-4,13,192],"w":164,"h":170,"x":10,"lift":0},{"src":"nick_reaper_5.png?v=ccd0152fce","action":"명부 다시 보기","tile":[3,18,187],"w":128,"h":150,"x":28,"lift":0}]}},"v":"331e54e3c0"};
 /* THUG 클랜 — 캐릭터 온몸 그림(2026-12-04, 전역 CH). 클랜 마스터 결정(12/4):
    - 프로필·꾸미기·맞대결의 큰 그림은 보이는 동안 여섯 동작을 반복하고, 누르면 바로 다음 동작으로 넘어감.
      목록의 작은 얼굴과 등급 테두리는 초상(portraits.*.js) 그대로.
@@ -7631,7 +7721,7 @@ const HALL = (() => {
   const coffeeId=p=>CH.hash('coffee:'+p.id).slice(0,10);
   function parseCoffee(raw){
     const grants=new Map();
-    if(typeof raw!=='string'||raw.length>2000||raw.length%13)return grants;
+    if(typeof raw!=='string'||raw.length>13000||raw.length%13)return grants;
     for(let n=0;n<raw.length;n+=13){
       const chunk=raw.slice(n,n+13),d=parseInt(chunk.slice(10),36);
       if(/^[0-9a-f]{10}[0-9a-z]{3}$/.test(chunk)&&d>=19000&&d<=Math.floor((Date.now()+32400000)/86400000)+1)
@@ -8520,7 +8610,7 @@ const CHEERS = (() => {
   const today=()=>Math.floor((Date.now()+32400000)/86400000);
   function unpack(s) {
     const rows=new Map();
-    if(typeof s!=='string'||s.length%12||s.length>2000)return rows;
+    if(typeof s!=='string'||s.length%12||s.length>24000)return rows;
     for(let i=0;i<s.length;i+=12){
       const chunk=s.slice(i,i+12);
       if(!/^[\w-]{8}[a-z\d]{3}[012]$/.test(chunk))continue;
@@ -9436,7 +9526,7 @@ const THUG_WEAR=(()=>{
   }
   function personal(key){
     const options={
-      namu:[6,10,9,2,9,6,6,2],kkoti:[2,5,6,4,7,2,4,6],celrena:[4,7,8,5,2,3,3,4],
+      reaper:[7,3,2,9,1,3,5,1],namu:[6,10,9,2,9,6,6,2],kkoti:[2,5,6,4,7,2,4,6],celrena:[4,7,8,5,2,3,3,4],
       default:[5,4,9,6,1,4,0,1]};
     return Object.assign(clean(),Object.fromEntries((options[key]||options.default).map((v,i)=>[keys[i],v])));
   }
@@ -9461,7 +9551,7 @@ const V = (() => {
   const hasName = (p, text) => [p.name, ...p.aliases].some((s) => s.toLowerCase().includes(text));
   const verified = () => typeof ME !== 'undefined' && ME.state() === 'ok' ? ME.person() : null;
   const internalSummary = () => `내전 ${fmt.num(DB.internalCount)}판(클랜원 간 래더 포함) · 점수 반영 ${fmt.num(DB.scoredCount)}판 · 승패 미확정 ${fmt.num(DB.internalCount - DB.scoredCount)}판 제외`;
-  const REL = { nemesis: '천적', rival: '숙적', prey: '밥' };
+  const REL = { nemesis: '나의 천적', rival: '숙적', prey: '내가 천적' };
   const byName = (x, y) => x.name.localeCompare(y.name, 'en', { sensitivity: 'base' });
   const lastT = (p) => { const g = (DB.byPerson.get(p.id) || [])[0]; return g ? g.time : Date.parse(p.last + 'T12:00:00Z'); };
   const activity = (p) => (p.away ? '자리 비움' : fmt.active(p.daysAgo));
@@ -10274,9 +10364,19 @@ const V = (() => {
     let shown = 10;
     const open = new Set();
     const rels = new Map(DB.relations(p.id).map((r) => [r.id, r]));
-    const fChips=pickMenu('상대 구분',[['clan','클랜원 '+nClan+'명'],['out','외부 '+nOut+'명'],['all','전체 '+all.length+'명']],filter,k=>{filter=st.oppF=k;shown=10;draw()});
+    const counts=new Map(Object.keys(REL).map(k=>[k,all.filter(e=>e.id&&rels.get(e.id)?.type===k).length]));
+    const labels=[['nemesis','나의 천적'],['prey','내가 천적인 상대'],['rival','숙적']];
+    const fChips=pickMenu('상대 구분',[['clan','클랜원 '+nClan+'명'],['out','외부 '+nOut+'명'],['all','전체 '+all.length+'명'],
+      ...labels.map(([k,t])=>[k,t+' '+counts.get(k)+'명',!counts.get(k)])],filter,k=>{
+        filter=k;
+        if(!counts.has(k))st.oppF=k;
+        shown=10;draw();
+      },'opp-group');
     const sChips=pickMenu('상대 전적 정렬',[['n','많이 만난 순'],['rate','승률순']],st.oppS,k=>{st.oppS=k;draw()});
     const sum = h('div', { class: 'opp-sum' });
+    const extraStats=h('div',{class:'opp-sum'});
+    const moreStats=h('details',{class:'opp-details'},h('summary',null,'최다 상대와 최고·최저 승률 보기'),extraStats);
+
     const list = h('ul', { class: 'opp' });
     const more = h('button', { type: 'button', class: 'btn sm wide' }, '더 보기');
     const foot = h('div', { class: 'pnl-foot' }, more);
@@ -10336,22 +10436,32 @@ const V = (() => {
     };
 
     const draw = () => {
-      const rows = all.filter((e) => filter === 'all' || (filter === 'clan' ? !!e.id : !e.id));
+      const rows = all.filter(e=>filter==='all'||(filter==='clan'?!!e.id:filter==='out'?!e.id:rels.get(e.id)?.type===filter));
       // 승률순은 3전 이상을 먼저(1전 100%가 맨 위에 오지 않게)
       if (st.oppS === 'rate') rows.sort((a, b) => (b.n >= MIN) - (a.n >= MIN) || b.rate - a.rate || b.n - a.n);
       const ok = rows.filter((e) => e.n >= MIN);
       const most = rows.slice().sort((a, b) => b.n - a.n || b.last - a.last)[0];
       let best = ok.slice().sort((a, b) => b.rate - a.rate || b.n - a.n)[0];
       let worst = ok.slice().sort((a, b) => a.rate - b.rate || b.n - a.n)[0];
-      if (ok.length === 1) { if (best.rate >= 0.5) worst = null; else best = null; }
+      if (ok.length === 1||best===worst) { if (best?.rate >= 0.5) worst = null; else best = null; }
       const noStruggle = !!worst && worst.rate >= 0.5; // 모두 이기고 있으면 '고전'이라 부르지 않음
       if (noStruggle) worst = null;
       sum.replaceChildren(
         sumCell('최다 상대', most, line),
         sumCell(`최고 승률 상대 (${MIN}전 이상)`, best, line),
-        noStruggle ? sumCell(`최저 승률 상대 (${MIN}전 이상)`, null, line, '없음', `${MIN}전 이상 상대 모두 승률 50% 넘음`)
+        noStruggle ? sumCell(`최저 승률 상대 (${MIN}전 이상)`, null, line, '없음', `${MIN}전 이상 상대 모두 승률 50% 이상`)
           : sumCell(`최저 승률 상대 (${MIN}전 이상)`, worst, line));
-      sum.hidden = !rows.length;
+      moreStats.hidden=filter!=='clan'||!rows.length;
+      if(filter==='clan'){
+        extraStats.replaceChildren(...sum.childNodes);
+        // 최다 상대와 상성은 별개다. 조건을 못 채우면 가장 높은 승률을 억지로 붙이지 않는다.
+        const top=k=>rows.filter(e=>rels.get(e.id)?.type===k)
+          .sort((a,b)=>b.n-a.n||Math.abs(b.w-b.l)-Math.abs(a.w-a.l)||b.last-a.last)[0];
+        sum.replaceChildren(sumCell('나의 천적',top('nemesis'),line,'없음','3판 이상 · 승률 25% 이하'),
+          sumCell('내가 천적인 상대',top('prey'),line,'없음','3판 이상 · 승률 75% 이상'),
+          sumCell('숙적',top('rival'),line,'없음','5판 이상 · 승률 40~60%'));
+      }
+      sum.hidden = !rows.length||counts.has(filter);
       list.replaceChildren(...rows.slice(0, shown).map((e) => row(e, `${p.id}-${all.indexOf(e)}`)));
       if (!rows.length) list.append(h('li', { class: 'empty' }, filter === 'clan' ? '클랜원과 붙은 경기 없음' : '맞는 상대 없음'));
       foot.hidden = rows.length <= shown;
@@ -10362,12 +10472,12 @@ const V = (() => {
         h('p', { class: 'note' }, LIVE ? '아직 등록된 1:1 경기가 없습니다.' : '이번 표본에는 이 사람의 1:1 경기가 없습니다. 표본은 12명의 최근 1:1 경기 20판씩이라 정식판에서 채워집니다.'));
     }
     draw();
-    return pnl('상대 전적', { id: 'pf-opponents', flush: true, cls: 'p-opp', right: h('span', { class: 'pnl-sub' }, '경기 기록 기준') },
+    return pnl('상대 전적', { id: 'pf-opponents', flush: true, cls: 'p-opp', right: h('span', { class: 'pnl-sub' }, p.short+' 기준') },
       h('div', { class: 'toolbar opp-tools' }, fChips, sChips),
-      sum,
+      sum, moreStats,
       h('div', { class: 'opp-head', 'aria-hidden': 'true' }, h('span', null, ''), h('span', null, '상대'), h('span', { class: 'opp-c' }, '판'), h('span', { class: 'opp-wl' }, '승패'), h('span', { class: 'opp-rate' }, '승률'), h('span', { class: 'opp-last' }, '마지막'), h('span', null, '')),
       list, foot,
-      h('p', { class: 'note' }, `줄을 누르면 그 상대와의 경기가 펼쳐집니다. 천적은 3전 이상 승률 25% 이하인 상대입니다. 숙적은 5전 이상 승률 40~60%인 상대입니다.${LIVE ? '' : ' 표본은 12명의 최근 1:1 경기 20판씩입니다.'}`));
+      h('p', { class: 'note' }, `클랜원끼리 3판 이상 만나 승률이 25% 이하면 ‘나의 천적’, 75% 이상이면 ‘내가 천적’입니다. 5판 이상에서 승률 40~60%는 ‘숙적’입니다. 요약에는 조건별로 가장 많이 만난 상대가 나옵니다.${LIVE ? '' : ' 표본은 12명의 최근 1:1 경기 20판씩입니다.'}`));
   }
 
   // 인증한 아이디만 요청할 수 있습니다. 서버에서 본인 확인 키로 대상을 결정합니다.
@@ -10633,6 +10743,11 @@ const V = (() => {
       h('p', { class: 'duel-meta' }, raceBadge(p.main), ' ', p.mmr ? [tier(p.mmr.cur), ` ${p.mmr.cur.v}`] : p.ladderHistory ? '래더 순위 밖' : '래더 기록 없음'));
 
     const v = DB.vs(A.id, B.id);
+    const relKind=DB.relationType(v.aw,v.bw);
+    const strong=v.aw>v.bw?A:B,weak=strong===A?B:A;
+    const relation=relKind?h('p',{class:'duel-relation'},
+      relKind==='rival'?'숙적 · '+A.short+' vs '+B.short:weak.short+'의 천적은 '+strong.short,
+      h('span',null,relKind==='rival'?' · '+v.games.length+'판':' · '+strong.short+' 기준 '+Math.max(v.aw,v.bw)+'승 '+Math.min(v.aw,v.bw)+'패')):null;
     const pr = DB.predict(A.id, B.id);
     const weights = DB.CFG.pred;
     const bar = (pa, big) => h('div', { class: 'pred' + (big ? ' big' : '') + (A.main === B.main ? ' same-race' : '') },
@@ -10690,7 +10805,7 @@ const V = (() => {
           h('div', { class: 'vs' }, h('span', { class: 'vs-x' }, 'VS'),
             h('p', { class: 'h2h' }, h('span', { class: v.aw > v.bw ? 'w' : '' }, v.aw), h('span', { class: 'c-dim' }, ':'), h('span', { class: v.bw > v.aw ? 'w' : '' }, v.bw)),
             h('span', { class: 'c-dim vs-l' }, '내전 전적')),
-          side(B, true))),
+          side(B, true)),relation),
         predPanel),
       h('div', { class: 'grid2' },
         pnl('능력치 비교', null,
@@ -11351,16 +11466,16 @@ const AD = (() => {
         if (!ask(`${ME.shown(g.name)}의 본인 확인을 모든 기기에서 끊을까요?`)) return;
         act(cut, 'thug_key_off_name', { p_name: g.name }, (r) => app.toast(`끊었습니다 · ${ME.shown(g.name)}${r && r.n ? ` (기기 ${r.n}개)` : ''}`), okSt);
       });
-      // 클랜전 표('vote' 칸)만 있는 줄은 꾸미기 없음(12/10). 지우면 그 사람의 아직 안 굳힌 표도 지워짐
-      const lr = looks[g.name];
-      const hasLook = !!lr && !(lr.look && typeof lr.look === 'object' && Object.keys(lr.look).every((k) => k === 'vote') && !(lr.lines && Object.values(lr.lines).some(Boolean)));
-      // 운영진 삭제 API는 한 행을 모두 지운다. 다른 기록이 섞인 경우 회원의 선택 초기화만 허용.
-      const protect=['pin','showcase','cheers','coffee','vote'].some(k=>lr?.look?.[k]);
+      const lr=looks[g.name];
+      const styleKeys=['race','form','fkey','color','medal','wd','follow','sex','p','c'];
+      const hasLook=!!lr&&(styleKeys.some(k=>lr.look?.[k]!=null)||Object.values(lr.lines||{}).some(Boolean));
+      const protectedRow=row=>!LIVE.club.profileSections&&Object.keys(row?.look||{}).some(k=>!styleKeys.includes(k));
+      const protect=protectedRow(lr);
       const clr=h('button',{type:'button',class:'btn sm',disabled:!hasLook||protect,title:protect?'대표 업적·명경기·반응 보호를 위해 본인이 프로필 편집에서 초기화하세요.':hasLook?null:'올린 꾸미기 없음'},protect?'본인 초기화만 가능':'꾸미기·대사 지우기');
       clr.addEventListener('click', async () => {
-        if (!ask(`${ME.shown(g.name)}이(가) 올린 꾸미기와 대사를 지울까요? 모두에게 처음 모습으로 보입니다.`)) return;
+        if(!ask(ME.shown(g.name)+' 님의 꾸미기와 대사를 초기화할까요? 대표 업적, 명경기, 반응과 투표 기록은 유지됩니다.'))return;
         clr.disabled = true;
-        if(!await LIVE.refreshClub({silent:true})||['pin','showcase','cheers','coffee','vote'].some(k=>LIVE.club.looks[g.name]?.look?.[k])){
+        if(!await LIVE.refreshClub({silent:true})||protectedRow(LIVE.club.looks[g.name])){
           clr.disabled=false;app.toast('최신 정보 확인이 필요하거나 다른 기록이 있어 삭제할 수 없습니다.');return;
         }
         const r = await LIVE.adminCall('thug_look_clear', { p_name: g.name });
@@ -16917,8 +17032,8 @@ const CD = (() => {
     cell(0, 0, '최장 연승', i && i.bs ? `${i.bs}연승` : '-', i ? `이변 승 ${i.up || 0}번` : '');
     cell(1, 0, '최다 상대', t1 ? nm(t1.o) : '-', t1 ? vs(t1) : '');
     cell(2, 0, '잘한 맵', d.maps[0] ? d.maps[0].m : '-', d.maps[0] ? `${d.maps[0].w}승 ${d.maps[0].l}패` : '5판 넘게 한 맵 없음');
-    cell(0, 1, '천적', d.nem ? nm(d.nem.o) : '없음', d.nem ? vs(d.nem) : '', d.nem ? C.loss : C.dimt);
-    cell(1, 1, '밥', d.prey ? nm(d.prey.o) : '없음', d.prey ? vs(d.prey) : '', d.prey ? C.win : C.dimt);
+    cell(0, 1, '나의 천적', d.nem ? nm(d.nem.o) : '없음', d.nem ? vs(d.nem) : '', d.nem ? C.loss : C.dimt);
+    cell(1, 1, '내가 천적인 상대', d.prey ? nm(d.prey.o) : '없음', d.prey ? vs(d.prey) : '', d.prey ? C.win : C.dimt);
     cell(2, 1, d.lgI ? '가장 긴 내전' : '가장 긴 경기', d.lg ? fmt.lenKo(d.lg.len) : '-', d.lg ? nm(d.lg.o) : '', null, d.lg && d.lg.map);
     y += 300;
     // 달마다 판 수
@@ -18564,7 +18679,7 @@ const AWD = (() => {
 /* THUG 클랜 — 개인 결산 '나의 2026'(#y2026--사람id, 전역 RCP), 2026-12-06. 대규모 업데이트 A 3번.
    숫자는 모두 한 덩어리의 year 칸(수집기가 창고의 모든 1:1 경기로 센 연간 요약, yearsum.js)에서 읽음.
    - 내전: 판 수·승패·승률·최장 연승·내전 점수(올해 첫 판 전 → 마지막, 최고)·이변 승
-   - 가장 많이 붙은 클랜원 3명, 천적(3판 이상, 진 판이 이긴 판보다 가장 많이 많은 상대)과 밥(반대)
+   - 가장 많이 붙은 클랜원 3명, 나의 천적과 내가 천적인 상대
    - 가장 긴 경기, 주 종족, 잘한 맵(5판 이상, 승률 순 3개), 달마다 판 수 막대(1:1 전체와 그 가운데 내전)
    - 받은 칭호와 메달, THUG 어워드 부문별 내 순위(AWD.myRanks: 확정 전 지금 순위, 확정 뒤 확정 순위)
    - 래더 최고점은 넣지 않음(명단 최고 점수는 여러 시즌이 섞임, 경기마다 붙은 g.mm은 본인 점수가 아님)
@@ -18587,8 +18702,9 @@ const RCP = (() => {
     const e = Y.p[p.id], i = e.i || null;
     const opp = i ? i.o || [] : [];
     const top3 = opp.slice(0, 3).map(([o, w, l]) => ({ o, w, l }));
-    const nemR = opp.filter(([, w, l]) => w + l >= 3 && l > w).sort((a, b) => (b[2] - b[1]) - (a[2] - a[1]) || b[2] - a[2] || (a[0] < b[0] ? -1 : 1))[0];
-    const preyR = opp.filter(([, w, l]) => w + l >= 3 && w > l).sort((a, b) => (b[1] - b[2]) - (a[1] - a[2]) || b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0];
+    const firstOf=type=>opp.filter(([,w,l])=>DB.relationType(w,l)===type)
+      .sort((a,b)=>(b[1]+b[2])-(a[1]+a[2])||Math.abs(b[1]-b[2])-Math.abs(a[1]-a[2])||String(a[0]).localeCompare(String(b[0])))[0];
+    const nemR=firstOf('nemesis'),preyR=firstOf('prey');
     const maps = Object.entries(e.mp || {}).map(([m, [w, l]]) => ({ m, w, l, r: w / (w + l) }))
       .sort((a, b) => b.r - a.r || (b.w + b.l) - (a.w + a.l) || (a.m < b.m ? -1 : 1)).slice(0, 3);
     const rc = Object.entries(e.rc || {}).sort((a, b) => b[1] - a[1]);
@@ -18673,9 +18789,9 @@ const RCP = (() => {
     if (i) {
       kids.push(pnl('최다 상대', null,
         h('ol', { class: 'rc-list' }, d.top3.map((x) => h('li', null, who(app, x.o), h('span', { class: 'rc-vs' }, vsTxt(x)))))));
-      kids.push(pnl('천적과 밥', '내전 3판 이상', h('div', { class: 'cells two' },
-        cell('천적', d.nem ? who(app, d.nem.o) : '없음', d.nem ? vsTxt(d.nem) : '나에게 더 많이 이긴 상대 없음'),
-        cell('밥', d.prey ? who(app, d.prey.o) : '없음', d.prey ? vsTxt(d.prey) : '내가 더 많이 이긴 상대 없음'))));
+      kids.push(pnl('올해의 상대 전적', '내전 3판 이상', h('div', { class: 'cells two' },
+        cell('나의 천적', d.nem ? who(app, d.nem.o) : '없음', d.nem ? vsTxt(d.nem) : '승률 25% 이하인 상대 없음'),
+        cell('내가 천적인 상대', d.prey ? who(app, d.prey.o) : '없음', d.prey ? vsTxt(d.prey) : '승률 75% 이상인 상대 없음'))));
     }
     kids.push(pnl('주요 기록', `1:1 ${fmt.num(d.e.n)}판 · ${d.e.d}일`, h('div', { class: 'cells' },
       cell('1:1 전체', wl(d.e.w, d.e.l), `내전 ${fmt.num(i ? i.n : 0)} · 래더 ${fmt.num(d.e.ld[0])} · 방 ${fmt.num(Math.max(0, d.e.n - d.e.ld[0] - (i ? i.n : 0)))}판`),
@@ -19257,7 +19373,12 @@ const ST = (() => {
     delete clean.vote;
     if (Array.isArray(keys) && keys.length) clean.showcase = keys.slice(0,3);
     if (!Object.keys(clean).length) clean = null;
-    const result = await LIVE.meCall('thug_look_put', { p_look: votes ? { ...clean, vote: votes } : clean, p_lines: lines });
+    // 새 저장소는 다른 화면의 동시 저장을 확인하고 선택한 부분만 바꾼다.
+    const part=selection?'pin':award?'coffee':reaction?'cheers':showcase!==undefined?'showcase':'style';
+    const request=LIVE.club.profileSections
+      ? {...clean,_profileV2:{part,before:{look:previous?.look??null,lines:previous?.lines??null}}}
+      : votes?{...clean,vote:votes}:clean;
+    const result = await LIVE.meCall('thug_look_put', {p_look:request,p_lines:lines});
     if (!result || !result.ok) return result;
     if (!(await LIVE.refreshClub({silent:!!reaction}))) return null;
     const row = LIVE.club.looks[n];
@@ -19268,6 +19389,10 @@ const ST = (() => {
       return keys.length === Object.keys(y).length && keys.every(k => same(x[k],y[k]));
     };
     const saved = { ...(row && row.look) }; delete saved.vote;
+    if(LIVE.club.profileSections&&part==='style'){
+      const fields=new Set(['race','form','fkey','color','medal','wd','follow','sex','p','c']);
+      for(const [k,v] of Object.entries(base||{}))if(!fields.has(k)&&k!=='vote')clean={...clean,[k]:v};
+    }
     if (!same(saved, JSON.parse(JSON.stringify(clean || {}))) || !same(linesClean(row && row.lines), linesClean(lines))) return {ok:false, reason:'conflict'};
     if (votes && Object.keys(votes).some(id => !myVotes()?.[id])) return {ok:false,reason:'conflict'};
     return result;
@@ -19720,7 +19845,7 @@ const ST = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "20da43bbd0"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "0cf52d4415"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
@@ -19795,6 +19920,7 @@ const ST = (() => {
     wars: c && Array.isArray(c.wars) ? c.wars : [],
     titles: c && Array.isArray(c.titles) ? c.titles : [],
     separateVotes: !!(c && c.separateVotes),
+    profileSections: c?.profileSections===true,
     ballots: c && isObj(c.ballots) ? c.ballots : {},
     looks: c && isObj(c.looks) ? c.looks : {},
     admins: c && Array.isArray(c.admins) ? c.admins.map(lcName).filter(Boolean) : [],
