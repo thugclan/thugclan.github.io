@@ -19244,7 +19244,7 @@ const AWD = (() => {
       make('wins','다승왕','올해 내전에서 이긴 판수가 많은 순입니다.','w',1,x=>fmt.num(x.w)+'승',x=>fmt.num(x.n)+'판'),
       make('games','다전왕','승패와 관계없이 내전을 많이 치른 순입니다.','n',1,x=>fmt.num(x.n)+'판',record),
       make('higher','대어 사냥꾼','현재 나보다 높은 티어의 상대 3명 이상과 총 10판 이상 치른 사람 중 승률이 높은 순입니다. 세부 티어까지 비교하며 수상 확정 시점의 티어로 마감합니다.','higherRate',0,x=>percent(x.higherRate),x=>record(x.tougher)+' · 상대 '+x.tougher.foes.size+'명'),
-      make('month','무패의 달','한 달에 내전 20판 이상을 치른 달 중 승률이 가장 높았던 한 달로 겨룹니다. 무패가 아니어도 입상할 수 있습니다.','peakRate',0,x=>percent(x.peakRate),x=>x.peak.month+'월 · '+record(x.peak)),
+      make('month','월간 최고 승률','내전을 20판 이상 치른 달만 집계합니다. 각자 승률이 가장 높았던 달의 기록으로 순위를 정합니다.','peakRate',0,x=>percent(x.peakRate),x=>x.peak.month+'월 · '+record(x.peak)),
       make('turn','천적 극복상','같은 상대와 10판 이상 치르고 첫 5판은 1승 이하, 최근 5판은 3승 이상이면 후보입니다. 개인별로 승률이 가장 많이 오른 상대 한 명을 기준으로 합니다.','turnGain',1,x=>'+'+x.turnGain+'%p',x=>(DB.byId.get(x.turn.foe)?.short||x.turn.foe)+' 상대 '+x.turn.first+'승 → '+x.turn.last+'승'),
       make('clutch','강심장','경기 직전까지 올해 5판 이상 맞붙고 상대 전적이 승률 40~60%였던 경기에서의 승률입니다. 상대 2명 이상, 총 10판 이상이 기준입니다.','closeRate',0,x=>percent(x.closeRate),x=>record(x.close)+' · 상대 '+x.close.foes.size+'명'),
       make('improve','발전상','올해 첫 20판과 최근 20판을 비교해 승률이 많이 오른 순입니다. 40판 이상, 8일 이상 참여하고 두 구간에서 각각 3명 이상과 맞붙어야 합니다.','gain',1,x=>'+'+x.gain+'%p',x=>x.first*5+'% → '+x.recent*5+'%'),
@@ -20750,7 +20750,7 @@ const ST = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "bb6828b0b5"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "358309a196"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
