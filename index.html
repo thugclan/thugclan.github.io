@@ -2359,7 +2359,11 @@ span.md-wrap > canvas.md {
 .adm-m-c select.field { flex: 0 1 300px; width: 300px; min-width: 0; }
 /* 캐릭터 무대: 옛 초상 틀의 가로 줄무늬는 빼고 가장자리 그림자만(12/4, 밝은 옷에 줄이 비침) */
 .comm.ch-on .comm-in::after { background: none; }
-/* 경기 줄 끝 작은 대결(최근 5판)·소식지 큰 제목 그림(12/4 chars.js duel·solo). 글자·효과 없이 캐릭터만 끊어 넘김 */
+/* 부츠와 소품에는 본체와 같은 그림의 해당 영역만 그린다. */
+.ch-stage .ch-detail{position:absolute;display:block;max-width:none;pointer-events:none;user-select:none;z-index:1}
+.ch-stage .ch-detail[hidden]{display:none}
+.ch-stage.away .ch-detail{filter:grayscale(.6) brightness(.8)}
+/* 최근 경기와 소식의 작은 캐릭터 */
 .ch-vs { display: inline-block; position: relative; width: 64px; height: 32px; overflow: hidden; vertical-align: -7px; margin-left: 6px; line-height: 0; pointer-events: none; }
 .ch-solo { display: block; position: relative; width: 64px; height: 64px; overflow: hidden; line-height: 0; }
 .ch-vf { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
@@ -3611,6 +3615,14 @@ a.wd-edit-link{background:#ffda77;color:#1d2335;min-height:36px;box-shadow:0 2px
 #view .opp-details[hidden]{display:none}
 #view #pf-opponents .pnl-sub{min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
 
+html[data-chmotion="light"] .ch-stage :is(.hf-orbit,.hf-burst)::before,
+html[data-chmotion="light"] .ch-stage::before,html[data-chmotion="light"] .ch-stage .hf-burst i,
+html[data-chmotion="still"] .hf-stage .hf-burst i{animation:none!important}
+
+.ch-stage>.wd-companion{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;z-index:2}
+html[data-chmotion="auto"] .ch-stage>.wd-companion{animation:ch-hover 2.9s ease-in-out infinite}
+@keyframes ch-hover{0%,100%{transform:translateY(0)}48%{transform:translateY(-2%)}}
+
 /* 프로필의 도트 업적과 명경기 전시 */
 .hf-wrap {display:grid;gap:16px;min-width:0}
 .hf-wrap .hf-block {scroll-margin-top:16px;min-width:0;overflow:hidden}
@@ -3687,19 +3699,18 @@ a.wd-edit-link{background:#ffda77;color:#1d2335;min-height:36px;box-shadow:0 2px
 .hf-burst i{position:absolute;width:5px;height:8px;background:#ffdb62;transform:rotate(var(--angle)) translateY(-63px)}
 .hf-burst i:nth-child(3n){background:#8bfff6}
 .hf-burst i:nth-child(3n+1){background:#ff8975}
-.hf-win>.hf-burst,.hf-special>.hf-burst{display:block}
+.hf-win>.hf-burst,.hf-special>.ch-result+.hf-burst{display:block}
 .hf-legend .hf-pixel{position:absolute;top:0;left:39%;width:22%;height:auto;z-index:2;image-rendering:pixelated;pointer-events:none}
 .hf-wings{position:absolute;inset:18% 0 15%;background:linear-gradient(#ffeb9e,#e99921 45%,#fff4ba 70%,#ffb120);clip-path:polygon(0 5%,48% 44%,52% 44%,100% 5%,97% 29%,86% 39%,95% 37%,90% 54%,77% 62%,89% 61%,80% 75%,61% 86%,50% 98%,39% 86%,20% 75%,11% 61%,23% 62%,10% 54%,5% 37%,14% 39%,3% 29%)}
 @media(prefers-reduced-motion:no-preference) {
  .hf-orbit::before{animation:hf-spark 1.8s ease-in-out infinite}
  .hf-aura::before{animation:hf-pulse 2.8s ease-in-out infinite}
  .hf-win>.hf-burst i {animation:hf-pop .75s ease-out var(--delay) both}
- .hf-special>.hf-burst i{animation:hf-finale 2.4s ease-out var(--delay) infinite}
+ .hf-special>.ch-result+.hf-burst i{animation:hf-pop .72s ease-out var(--delay) both}
 }
 @keyframes hf-spark{0%,100%{opacity:.2}50%{transform:translateY(-9px);opacity:1}}
 @keyframes hf-pulse{0%,100%{opacity:.64;transform:scale(.91)}50%{opacity:1;transform:scale(1.04)}}
 @keyframes hf-pop{0%{transform:rotate(var(--angle)) translateY(-23px);opacity:0}15%{opacity:1}100%{transform:rotate(var(--angle)) translateY(-95px);opacity:0}}
-@keyframes hf-finale{0%,47%{transform:rotate(var(--angle)) translateY(-20px);opacity:0}53%{opacity:1}87%,100%{transform:rotate(var(--angle)) translateY(-85px);opacity:0}}
 @media(max-width:520px){
  .hf-block .pnl-h{padding:6px 10px;gap:6px}
  .hf-in{padding:10px}
@@ -6929,7 +6940,7 @@ const IC = (() => {
 
 const THUG_CHARS = {"stage":{"w":182,"h":200,"base":10},"chars":{"zerg":{"name":"저그","f":[{"src":"mini_zerg_0.png?v=abb3af6450","action":"대기","tile":[-41,-8,256],"w":170,"h":140,"x":3,"lift":0},{"src":"mini_zerg_1.png?v=1811ba20a8","action":"냄새 맡기","tile":[-45,0,256],"w":162,"h":122,"x":3,"lift":0},{"src":"mini_zerg_2.png?v=32aa5326d1","action":"달리기","tile":[-23,24,226],"w":174.797,"h":104.172,"x":3.484,"lift":0.031},{"src":"mini_zerg_3.png?v=43997e5652","action":"도약","tile":[-41,-38,256],"w":168,"h":168,"x":3,"lift":16},{"src":"mini_zerg_4.png?v=ce2c08be37","action":"포효","tile":[-35,-26,256],"w":160,"h":174,"x":13,"lift":0},{"src":"mini_zerg_5.png?v=a0628fa892","action":"웅크려 자기","tile":[-37,-6,256],"w":150,"h":134,"x":17,"lift":0}]},"protoss":{"name":"프로토스","f":[{"src":"mini_protoss_0.png?v=91e21c69b3","action":"사이오닉 검 켜기","tile":[-36,-20,256],"w":152,"h":162,"x":16,"lift":0},{"src":"mini_protoss_1.png?v=e972047549","action":"걷기","tile":[-47,-22,256],"w":134,"h":166,"x":15,"lift":0},{"src":"mini_protoss_2.png?v=08991e6ba7","action":"달리기","tile":[-43,-16,256],"w":164,"h":154,"x":3,"lift":0},{"src":"mini_protoss_3.png?v=be30770d6d","action":"점프","tile":[-35,-36,256],"w":144,"h":156,"x":21,"lift":20},{"src":"mini_protoss_4.png?v=e843bf8588","action":"인사","tile":[-42,-18,256],"w":134,"h":158,"x":20,"lift":0},{"src":"mini_protoss_5.png?v=539cc39b74","action":"명상","tile":[-38,-18,256],"w":154,"h":158,"x":14,"lift":0}]},"terran":{"name":"테란","f":[{"src":"mini_terran_0.png?v=dd99e7b4ea","action":"대기","tile":[-42,-16,256],"w":138,"h":156,"x":18,"lift":0},{"src":"mini_terran_1.png?v=5d6c2080bc","action":"행군","tile":[-37,-16,256],"w":146,"h":156,"x":19,"lift":0},{"src":"mini_terran_2.png?v=5f1ba4e618","action":"달리기","tile":[-38,-16,256],"w":164,"h":154,"x":8,"lift":0},{"src":"mini_terran_3.png?v=fb85fd050b","action":"사격","tile":[-21,13,224],"w":175,"h":129.5,"x":3.5,"lift":0.25},{"src":"mini_terran_4.png?v=80b4dca6d5","action":"웅크리기","tile":[-33,0,256],"w":154,"h":122,"x":19,"lift":0},{"src":"mini_terran_5.png?v=38eaa40439","action":"경례","tile":[-32,-22,256],"w":158,"h":166,"x":18,"lift":0}]},"bb11":{"name":"서태웅 11번","f":[{"src":"mini_bb11_0.png?v=0b9282f977","action":"공 들고 서기","tile":[-36,-24,256],"w":104,"h":172,"x":40,"lift":0,"number":[63,70,73,79]},{"src":"mini_bb11_1.png?v=e3ef1958b9","action":"낮은 드리블","tile":[-38,-20,256],"w":136,"h":162,"x":22,"lift":0,"number":[61,75,70,81]},{"src":"mini_bb11_2.png?v=ac672097df","action":"돌파 드리블","tile":[-41,-20,256],"w":124,"h":162,"x":25,"lift":0,"number":[58,73,68,80]},{"src":"mini_bb11_3.png?v=ab750e3102","action":"체스트 패스","tile":[-27,-22,256],"w":154,"h":168,"x":25,"lift":0,"number":[53,73,62,81]},{"src":"mini_bb11_4.png?v=3affed81e2","action":"레이업","tile":[-29,-33,250],"w":128.906,"h":171.875,"x":31.547,"lift":12.062,"number":[62,67,71,75]},{"src":"mini_bb11_5.png?v=7db06920b4","action":"팔짱 끼기","tile":[-40,-24,256],"w":102,"h":170,"x":38,"lift":0,"number":[62,78,73,81]}]},"bb10":{"name":"강백호 10번","f":[{"src":"mini_bb10_0.png?v=266624b0fd","action":"허리에 손 얹기","tile":[-40,-24,256],"w":104,"h":172,"x":36,"lift":0,"number":[63,74,75,83]},{"src":"mini_bb10_1.png?v=7becf7a896","action":"수비 자세","tile":[-38,-18,256],"w":154,"h":158,"x":14,"lift":0,"number":[60,78,71,86]},{"src":"mini_bb10_2.png?v=5354ac61c5","action":"박스아웃","tile":[-41,-20,256],"w":140,"h":162,"x":17,"lift":0,"number":[52,70,67,81]},{"src":"mini_bb10_3.png?v=2143b569c6","action":"리바운드","tile":[-36,-33,251],"w":82.359,"h":172.562,"x":48.32,"lift":11.219,"number":[63,72,75,80]},{"src":"mini_bb10_4.png?v=52d30b05c0","action":"덩크","tile":[-25,-38,256],"w":148,"h":168,"x":29,"lift":16,"number":[54,70,66,80]},{"src":"mini_bb10_5.png?v=8b49a38e2a","action":"승리 점프","tile":[-36,-34,256],"w":118,"h":154,"x":34,"lift":18,"number":[62,68,74,77]}]},"bb14":{"name":"정대만 14번","f":[{"src":"mini_bb14_0.png?v=eea5dafa9e","action":"손끝으로 공 돌리기","tile":[-43,-24,256],"w":108,"h":172,"x":31,"lift":0,"number":[66,70,78,80]},{"src":"mini_bb14_1.png?v=4d51b4af38","action":"패스 받기","tile":[-40,-22,256],"w":122,"h":168,"x":28,"lift":0,"number":[59,77,70,82]},{"src":"mini_bb14_2.png?v=9995f3bd90","action":"공 잡고 기회 보기","tile":[-38,-18,256],"w":126,"h":160,"x":28,"lift":0,"number":[59,70,70,80]},{"src":"mini_bb14_3.png?v=659504f551","action":"3점 슛","tile":[-33,-30,244],"w":83.875,"h":173.469,"x":47.062,"lift":10.312,"number":[66,68,76,77]},{"src":"mini_bb14_4.png?v=1bde50917e","action":"슛 팔로스루","tile":[-41,-24,256],"w":118,"h":170,"x":29,"lift":0,"number":[61,63,71,72]},{"src":"mini_bb14_5.png?v=7ea5fc1095","action":"숨 고르기","tile":[-40,-18,256],"w":118,"h":158,"x":30,"lift":0,"number":[64,68,75,75]}]},"coach":{"name":"안선생님","f":[{"src":"mini_coach_0.png?v=0e93ba1049","action":"뒷짐 지기","tile":[-41,-18,256],"w":106,"h":158,"x":35,"lift":0},{"src":"mini_coach_1.png?v=e58fee5eb1","action":"걷기","tile":[-36,-18,256],"w":128,"h":160,"x":28,"lift":0},{"src":"mini_coach_2.png?v=c25ba53aec","action":"안경 고쳐 쓰기","tile":[-34,-18,256],"w":120,"h":158,"x":34,"lift":0},{"src":"mini_coach_3.png?v=89efe6f4d4","action":"작전판 설명","tile":[-32,-20,256],"w":132,"h":162,"x":30,"lift":0},{"src":"mini_coach_4.png?v=110e90be4a","action":"타임아웃 신호","tile":[-36,-20,256],"w":110,"h":164,"x":38,"lift":0},{"src":"mini_coach_5.png?v=fd2631985e","action":"박수","tile":[-35,-20,256],"w":112,"h":162,"x":37,"lift":0}]},"girl":{"name":"채소연","f":[{"src":"mini_girl_0.png?v=ca5b3d835b","action":"공 안고 서기","tile":[-43,-20,256],"w":98,"h":162,"x":37,"lift":0},{"src":"mini_girl_1.png?v=2b3f3b7d89","action":"손 흔들기","tile":[-43,-18,256],"w":114,"h":160,"x":29,"lift":0},{"src":"mini_girl_2.png?v=61846603d8","action":"공 들고 달리기","tile":[-40,-18,256],"w":124,"h":160,"x":26,"lift":0},{"src":"mini_girl_3.png?v=04dedc2b57","action":"바운드 패스","tile":[-27,-18,256],"w":144,"h":158,"x":29,"lift":0},{"src":"mini_girl_4.png?v=da4fca84eb","action":"응원하기","tile":[-40,-20,256],"w":106,"h":162,"x":36,"lift":0},{"src":"mini_girl_5.png?v=b8d2590af6","action":"박수","tile":[-39,-20,256],"w":104,"h":164,"x":37,"lift":0}]},"sin":{"name":"꼬마 악마","owner":"Thug_-SiN","f":[{"src":"nick_sin_0.png?v=610f2a18c1","action":"팔짱 끼기","tile":[-39,-24,256],"w":118,"h":172,"x":29,"lift":0},{"src":"nick_sin_1.png?v=4ab2d81a54","action":"꼬리 흔들며 걷기","tile":[-44,-22,256],"w":128,"h":170,"x":18,"lift":0},{"src":"nick_sin_2.png?v=5ebcf51566","action":"낮게 날기","tile":[-40,-32,256],"w":170,"h":128,"x":2,"lift":32},{"src":"nick_sin_3.png?v=5ddb9324f2","action":"보라 불꽃","tile":[-34,-22,256],"w":174,"h":168,"x":6,"lift":0},{"src":"nick_sin_4.png?v=2446b083eb","action":"날아올라 환호","tile":[-39,-38,256],"w":136,"h":168,"x":21,"lift":16},{"src":"nick_sin_5.png?v=96788ebf6d","action":"주저앉기","tile":[-43,-12,256],"w":134,"h":152,"x":17,"lift":0}]},"op":{"name":"파워 로봇","owner":"Thug_Op","f":[{"src":"nick_op_0.png?v=3fbd3173eb","action":"주먹 맞대기","tile":[-34,-22,256],"w":134,"h":170,"x":26,"lift":0},{"src":"nick_op_1.png?v=d4f30a8acd","action":"행진","tile":[-34,-20,256],"w":172,"h":166,"x":8,"lift":0},{"src":"nick_op_2.png?v=5b8a3c0cad","action":"추진기로 돌진","tile":[-40,-35,256],"w":172,"h":152,"x":2,"lift":21},{"src":"nick_op_3.png?v=ee42385d8b","action":"주먹 뻗기","tile":[-36,-8,256],"w":176,"h":142,"x":4,"lift":0},{"src":"nick_op_4.png?v=96ca92f2a1","action":"양팔 들어 자랑하기","tile":[-38,-18,256],"w":176,"h":160,"x":2,"lift":0},{"src":"nick_op_5.png?v=8af35e94f4","action":"방전","tile":[-36,-4,256],"w":172,"h":132,"x":6,"lift":0}]},"zlord":{"name":"꼬마 군주","owner":"THug_[SOLIM]","f":[{"src":"nick_zlord_0.png?v=8c541d65ee","action":"가슴 펴기","tile":[-43,-24,256],"w":134,"h":172,"x":17,"lift":0},{"src":"nick_zlord_1.png?v=89f1451434","action":"뒤뚱뒤뚱 걷기","tile":[-41,-22,256],"w":140,"h":168,"x":17,"lift":0},{"src":"nick_zlord_2.png?v=a5c2edebb2","action":"네 발로 달리기","tile":[-38,-1,256],"w":174,"h":116,"x":2,"lift":7},{"src":"nick_zlord_3.png?v=c44d267b77","action":"기운 모으기","tile":[-38,-22,256],"w":140,"h":168,"x":20,"lift":0},{"src":"nick_zlord_4.png?v=fe77dc3709","action":"승리의 포효","tile":[-34,-26,256],"w":142,"h":176,"x":22,"lift":0},{"src":"nick_zlord_5.png?v=a403d1d982","action":"웅크리기","tile":[-37,-8,256],"w":128,"h":142,"x":27,"lift":0}]},"parasol":{"name":"양산 도사","owner":"Thug_YANGSSAN","f":[{"src":"nick_parasol_0.png?v=d27b8d44dd","action":"양산 메기","tile":[-39,-24,256],"w":130,"h":172,"x":23,"lift":0},{"src":"nick_parasol_1.png?v=1447766e55","action":"양산 들고 걷기","tile":[-41,-26,256],"w":136,"h":176,"x":19,"lift":0},{"src":"nick_parasol_2.png?v=c6a9595217","action":"양산 접고 달리기","tile":[-40,-18,256],"w":170,"h":148,"x":2,"lift":8},{"src":"nick_parasol_3.png?v=7bbb24406f","action":"바람 일으키기","tile":[-34,-10,256],"w":174,"h":146,"x":6,"lift":0},{"src":"nick_parasol_4.png?v=c3676f101a","action":"양산 위에 앉기","tile":[-31,-35,256],"w":134,"h":170,"x":29,"lift":13},{"src":"nick_parasol_5.png?v=e1b8431721","action":"양산 뒤집히기","tile":[-32,-20,256],"w":168,"h":164,"x":12,"lift":0}]},"host":{"name":"공방 방장","owner":"Thug_gongbang","f":[{"src":"nick_host_0.png?v=597cb205e4","action":"키보드 끼고 서기","tile":[-37,-24,256],"w":100,"h":172,"x":41,"lift":0},{"src":"nick_host_1.png?v=355b391e97","action":"헤드셋 고쳐 쓰기","tile":[-34,-24,256],"w":106,"h":172,"x":40,"lift":0},{"src":"nick_host_2.png?v=56300c59a8","action":"키보드 들고 달리기","tile":[-41,-27,256],"w":124,"h":166,"x":23,"lift":7},{"src":"nick_host_3.png?v=30802a8a78","action":"키보드 두드리기","tile":[-32,-18,256],"w":106,"h":160,"x":42,"lift":0},{"src":"nick_host_4.png?v=b5e0e28731","action":"왕관 들고 환호","tile":[-27,-37,256],"w":136,"h":164,"x":33,"lift":17},{"src":"nick_host_5.png?v=6b933123a3","action":"키보드에 엎드리기","tile":[-37,-8,256],"w":108,"h":140,"x":37,"lift":0}]},"sage":{"name":"황금 마법사","owner":"Thug_tOsS","f":[{"src":"nick_sage_0.png?v=623ef2bbe4","action":"수정 띄우기","tile":[-30,-27,256],"w":142,"h":170,"x":26,"lift":5},{"src":"nick_sage_1.png?v=caf0453127","action":"가볍게 떠서 이동","tile":[-36,-31,256],"w":162,"h":168,"x":10,"lift":9},{"src":"nick_sage_2.png?v=2b90b5a3f0","action":"순간 이동","tile":[-38,-15,256],"w":174,"h":124,"x":2,"lift":17},{"src":"nick_sage_3.png?v=bb299ba21f","action":"번개 폭풍","tile":[-34,-16,256],"w":172,"h":152,"x":8,"lift":2},{"src":"nick_sage_4.png?v=4f6b980b50","action":"수정 세 개 띄우기","tile":[-34,-35,256],"w":134,"h":170,"x":26,"lift":13},{"src":"nick_sage_5.png?v=cd9dea0e15","action":"무릎 꿇기","tile":[-37,-14,256],"w":152,"h":154,"x":13,"lift":0}]},"buttonbear":{"name":"단추 곰","owner":"thug_danchu","f":[{"src":"nick_buttonbear_0.png?v=c5291fe55d","action":"두 손 모으기","tile":[-38,-22,256],"w":120,"h":170,"x":28,"lift":0},{"src":"nick_buttonbear_1.png?v=ba76062f9c","action":"뒤뚱뒤뚱 걷기","tile":[-41,-20,256],"w":146,"h":166,"x":13,"lift":0},{"src":"nick_buttonbear_2.png?v=d3f77c1f32","action":"목도리 날리며 뛰기","tile":[-45,-31,256],"w":156,"h":158,"x":3,"lift":15},{"src":"nick_buttonbear_3.png?v=addb256aac","action":"단추 던지기","tile":[-36,-12,256],"w":174,"h":150,"x":6,"lift":0},{"src":"nick_buttonbear_4.png?v=9746abf170","action":"만세","tile":[-32,-35,256],"w":170,"h":166,"x":10,"lift":15},{"src":"nick_buttonbear_5.png?v=851488e295","action":"엎드리기","tile":[-38,14,256],"w":176,"h":94,"x":2,"lift":0}]},"carrot":{"name":"당근 대왕","owner":"Thug_kingcarrot","f":[{"src":"nick_carrot_0.png?v=8537a71d1f","action":"왕홀 짚기","tile":[-40,-24,256],"w":148,"h":172,"x":14,"lift":0},{"src":"nick_carrot_1.png?v=aa1f1d4288","action":"왕의 행진","tile":[-35,-22,256],"w":166,"h":168,"x":7,"lift":0},{"src":"nick_carrot_2.png?v=4d86c5c542","action":"전력 질주","tile":[-38,-25,256],"w":174,"h":158,"x":2,"lift":9},{"src":"nick_carrot_3.png?v=049bd834cb","action":"당근 소환","tile":[-34,-12,256],"w":174,"h":152,"x":6,"lift":0},{"src":"nick_carrot_4.png?v=9c629a760e","action":"왕관 반짝이며 만세","tile":[-37,-38,256],"w":148,"h":166,"x":17,"lift":16},{"src":"nick_carrot_5.png?v=aabdf81b24","action":"시든 당근","tile":[-34,0,256],"w":174,"h":126,"x":6,"lift":0}]},"lucky":{"name":"네잎클로버 고양이","owner":"Thug_Lucky","f":[{"src":"nick_lucky_0.png?v=d62f589df3","action":"행운 부르기","tile":[-38,-22,256],"w":136,"h":170,"x":22,"lift":0},{"src":"nick_lucky_1.png?v=aa83451408","action":"살금살금 걷기","tile":[-43,-22,256],"w":144,"h":170,"x":13,"lift":0},{"src":"nick_lucky_2.png?v=de7bf2527a","action":"가볍게 뛰기","tile":[-38,-26,256],"w":174,"h":146,"x":2,"lift":16},{"src":"nick_lucky_3.png?v=fdf163e47c","action":"클로버 마법","tile":[-36,-16,256],"w":176,"h":156,"x":4,"lift":0},{"src":"nick_lucky_4.png?v=cd9d44d3a0","action":"두 발 들고 환호","tile":[-28,-38,256],"w":160,"h":168,"x":20,"lift":16},{"src":"nick_lucky_5.png?v=72d0ce3dde","action":"풀이 죽어 앉기","tile":[-30,-14,256],"w":168,"h":158,"x":12,"lift":0}]},"striker":{"name":"꼬마 골잡이","owner":"thug_pippa_01","f":[{"src":"nick_striker_0.png?v=f87183e123","action":"공에 발 올리기","tile":[-40,-24,256],"w":106,"h":172,"x":34,"lift":0},{"src":"nick_striker_1.png?v=8ff387ba55","action":"공 들고 걷기","tile":[-37,-22,256],"w":96,"h":168,"x":43,"lift":0},{"src":"nick_striker_2.png?v=8274680f26","action":"돌파 드리블","tile":[-43,-26,256],"w":124,"h":164,"x":23,"lift":6},{"src":"nick_striker_3.png?v=9e21c3eca6","action":"강슛","tile":[-26,-22,256],"w":160,"h":162,"x":20,"lift":4},{"src":"nick_striker_4.png?v=161ca7473a","action":"무릎 슬라이딩","tile":[-37,-16,256],"w":124,"h":156,"x":29,"lift":0},{"src":"nick_striker_5.png?v=0323ddc297","action":"공 안고 앉기","tile":[-40,-10,256],"w":100,"h":144,"x":38,"lift":0}]},"inventor":{"name":"발명가 판다","owner":"Thug_XiaoMi","f":[{"src":"nick_inventor_0.png?v=61c484df7a","action":"드론 띄우기","tile":[-30,-22,256],"w":166,"h":170,"x":14,"lift":0},{"src":"nick_inventor_1.png?v=847a704c1e","action":"렌치 들고 걷기","tile":[-34,-22,256],"w":172,"h":168,"x":8,"lift":0},{"src":"nick_inventor_2.png?v=53e36a98e7","action":"추진기로 날기","tile":[-34,-11,256],"w":174,"h":102,"x":6,"lift":23},{"src":"nick_inventor_3.png?v=9325f11043","action":"드론 작동","tile":[-36,-14,256],"w":176,"h":152,"x":4,"lift":0},{"src":"nick_inventor_4.png?v=b356589109","action":"발명 성공","tile":[-34,-32,256],"w":172,"h":154,"x":8,"lift":18},{"src":"nick_inventor_5.png?v=4d445e2a94","action":"드론 방전","tile":[-29,-26,256],"w":160,"h":176,"x":19,"lift":0}]},"showman":{"name":"스타 마술사","owner":"Thug_show","f":[{"src":"nick_showman_0.png?v=6cf51c7aa7","action":"모자 인사","tile":[-35,-24,256],"w":104,"h":172,"x":41,"lift":0},{"src":"nick_showman_1.png?v=c9823328f1","action":"무대 걷기","tile":[-33,-24,256],"w":110,"h":174,"x":39,"lift":0},{"src":"nick_showman_2.png?v=a33a726716","action":"달려 나가기","tile":[-43,-27,256],"w":150,"h":164,"x":9,"lift":7},{"src":"nick_showman_3.png?v=5e59f22c54","action":"토끼 마술","tile":[-31,-20,256],"w":136,"h":166,"x":27,"lift":0},{"src":"nick_showman_4.png?v=c8e0bb1d84","action":"커튼콜","tile":[-32,-29,256],"w":148,"h":172,"x":20,"lift":5},{"src":"nick_showman_5.png?v=0456d4bb50","action":"모자에 쏙","tile":[-37,-12,256],"w":130,"h":150,"x":25,"lift":0}]},"namu":{"name":"통나무 장군","owner":"Thug_Namu","f":[{"src":"nick_namu_0.png?v=e73cac1770","action":"통나무 메기","tile":[7,16,192],"w":150,"h":162,"x":16,"lift":0},{"src":"nick_namu_1.png?v=e38c3ff0c8","action":"성큼 걷기","tile":[6,16,192],"w":143,"h":161,"x":20,"lift":0},{"src":"nick_namu_2.png?v=5c44021bcc","action":"통나무 끌고 뛰기","tile":[4,18,188],"w":172,"h":139,"x":5,"lift":6},{"src":"nick_namu_3.png?v=050aea3132","action":"통나무 휘두르기","tile":[1,25,180],"w":172,"h":143,"x":5,"lift":0},{"src":"nick_namu_4.png?v=a038553f4f","action":"꽃피는 만세","tile":[-2,12,192],"w":144,"h":168,"x":19,"lift":0},{"src":"nick_namu_5.png?v=2fbc9771b5","action":"새싹이 축","tile":[6,16,187],"w":139,"h":142,"x":22,"lift":0}]},"kkoti":{"name":"별빛 루키","owner":"Thug_KKOTI","f":[{"src":"nick_kkoti_0.png?v=1dd400b8ba","action":"헤드셋 조정","tile":[1,13,186],"w":117,"h":171,"x":33,"lift":0},{"src":"nick_kkoti_1.png?v=92e160b92c","action":"사뿐 걷기","tile":[-4,11,189],"w":111,"h":170,"x":36,"lift":0},{"src":"nick_kkoti_2.png?v=8cc7fd54f1","action":"전력 질주","tile":[12,10,192],"w":159,"h":159,"x":12,"lift":6},{"src":"nick_kkoti_3.png?v=4025581917","action":"별 발사","tile":[-8,7,192],"w":162,"h":170,"x":10,"lift":0},{"src":"nick_kkoti_4.png?v=a5a1bd3471","action":"주먹 불끈","tile":[3,9,191],"w":135,"h":171,"x":24,"lift":6},{"src":"nick_kkoti_5.png?v=eb08d7f553","action":"버튼 점검","tile":[-5,12,187],"w":133,"h":154,"x":24,"lift":0}]},"celrena":{"name":"달빛 부채술사","owner":"Thug_Celrena","f":[{"src":"nick_celrena_0.png?v=2ccd70749a","action":"부채 펼치기","tile":[5,14,188],"w":140,"h":171,"x":21,"lift":0},{"src":"nick_celrena_1.png?v=d8792c5897","action":"가볍게 걷기","tile":[9,14,188],"w":136,"h":171,"x":24,"lift":0},{"src":"nick_celrena_2.png?v=8e7f9b866d","action":"리본 휘날리기","tile":[-2,12,187],"w":173,"h":158,"x":5,"lift":6},{"src":"nick_celrena_3.png?v=5aadad9f1b","action":"초승달 바람","tile":[1,26,178],"w":173,"h":152,"x":5,"lift":0},{"src":"nick_celrena_4.png?v=2dcf8e0af7","action":"달빛 인사","tile":[4,19,184],"w":160,"h":170,"x":11,"lift":0},{"src":"nick_celrena_5.png?v=7d432b22f4","action":"잠시 쉬기","tile":[3,18,187],"w":147,"h":144,"x":18,"lift":0}]},"reaper":{"name":"명부를 든 저승사자","owner":"thug_100981ey39","f":[{"src":"nick_reaper_0.png?v=7dcf91fd53","action":"명부 들기","tile":[-6,9,192],"w":125,"h":165,"x":29,"lift":0},{"src":"nick_reaper_1.png?v=27a254e4f7","action":"저승길 걷기","tile":[-5,7,192],"w":129,"h":165,"x":27,"lift":0},{"src":"nick_reaper_2.png?v=af1e2a44b4","action":"옷자락 휘날리기","tile":[3,4,192],"w":146,"h":162,"x":18,"lift":6},{"src":"nick_reaper_3.png?v=6075a573e7","action":"도깨비불 소환","tile":[-9,13,192],"w":138,"h":159,"x":23,"lift":0},{"src":"nick_reaper_4.png?v=2b7a228086","action":"명부 번쩍","tile":[-4,13,192],"w":164,"h":170,"x":10,"lift":0},{"src":"nick_reaper_5.png?v=ccd0152fce","action":"명부 다시 보기","tile":[3,18,187],"w":128,"h":150,"x":28,"lift":0}]}},"v":"331e54e3c0"};
 /* THUG 클랜 — 캐릭터 온몸 그림(2026-12-04, 전역 CH). 클랜 마스터 결정(12/4):
-   - 프로필·꾸미기·맞대결의 큰 그림은 보이는 동안 여섯 동작을 반복하고, 누르면 바로 다음 동작으로 넘어감.
+   - 전신은 보이는 동안 캐릭터별로 재생하며 누르면 선택한 동작 뒤에 원래 자세로 돌아옵니다.
      목록의 작은 얼굴과 등급 테두리는 초상(portraits.*.js) 그대로.
    - 누가 어떤 캐릭터인지는 운영진이 사람마다 정함(운영진 화면 '클랜원' 구역). 본인은 못 바꿈. 정하지 않았으면:
      ① 이름이 캐릭터와 같은 클랜원은 그 캐릭터(NAME_CHR, 2026-12-05 클랜 마스터 "강백호 스킨같은것도 적용이 안되어있다는데")
@@ -6950,7 +6961,6 @@ const CH = (() => {
   const RACE_CHR = { T: 'terran', Z: 'zerg', P: 'protoss' };
   const PREFIX = 'chr-';
   const RECENT = 30; // 랜덤: 최근 1:1 경기 몇 판으로 종족을 셀지
-  const POSE_MS = [1000, 400, 400, 600, 800, 600]; // 기본 자세는 길게, 걷기와 달리기는 짧게
   const ok = () => !!M && IDS.length > 0;
   const nameOf = (id) => (M && M.chars[id] ? M.chars[id].name : '');
 
@@ -7096,6 +7106,7 @@ const CH = (() => {
     });
     const imgs = [];
     const mk = (n) => {
+      if(imgs[n])return imgs[n];
       const f = C.f[n];
       const im = new Image();
       im.className = 'ch-img';
@@ -7132,63 +7143,13 @@ const CH = (() => {
       }, { once: true });
     }
 
-    let cur = 0, timer = 0, alive = true;
-    let visible = typeof IntersectionObserver === 'undefined';
-    const observer = visible ? null : new IntersectionObserver((entries) => {
-      if (!box.isConnected) return dispose(); // 꾸미기 미리 보기를 교체한 경우
-      visible = entries[entries.length - 1].isIntersecting;
-      schedule();
-    });
-    // 대기는 자동으로 움직이고 승패는 직접 고르거나 결과를 미리 볼 때만 표시한다.
-    let pref=THUG_WEAR.clean(o.look?.wd),sequence=0,forced=null,desired=0;
-    const rest=()=>pref.pose?pref.pose-1:0;
-    function display(n){
-      desired=n;
-      if(!imgs[n]){for(let i=imgs.length;i<=n;i++)mk(i)}
-      const im=imgs[n];
-      if(!im.complete||!im.naturalWidth){
-        if(!im.complete)im.addEventListener('load',()=>{if(alive&&desired===n)display(n)},{once:true});
-        return;
-      }
-      if(cur!==n){imgs[cur].hidden=true;im.hidden=false;cur=n;}
-      box.classList.toggle('hf-win',n===ACT[cid]?.win);
-    }
-    function schedule(){
-      clearTimeout(timer);
-      if(!alive||!visible||document.hidden||!first.naturalWidth||forced!==null)return;
-      const mode=THUG_WEAR.mode();
-      for(let n=imgs.length;n<C.f.length;n++)mk(n);
-      if(mode==='still'||pref.pose){display(rest());return;}
-      timer=setTimeout(()=>{
-        if(!alive||!box.isConnected)return dispose();
-        if(document.hidden||!visible)return;
-        const loop=mode==='light'?[0,1,0]:[0,1,2,1,0,3];
-        sequence=(sequence+1)%loop.length;
-        display(loop[sequence]);schedule();
-      },cur===0?(mode==='light'?3500:2100):cur===3?850:480);
-    }
-    function preview(n){
-      clearTimeout(timer);
-      forced=Number.isInteger(n)&&n>=0&&n<C.f.length?n:null;
-      sequence=0;
-      display(forced??rest());
-      schedule();
-    }
-    function play(){
-      if(!alive||document.hidden)return;
-      clearTimeout(timer);
-      const target=pref.tap?pref.tap-1:ACT[cid]?.atk??3;
-      display(target);
-      timer=setTimeout(()=>{if(alive)preview(forced)},1000);
-    }
-    box.poseOptions=s=>{const changed=pref.pose!==s.pose;pref=s;if(changed)preview(null)};
-    box.previewPose=preview;
-    box.poseLabels=C.f.map(f=>f.action);
+    let alive=true;
+    const stopMotion=playerFor(box,C,cid,p,z,flip,imgs,mk,THUG_WEAR.clean(o.look?.wd));
     box.setAttribute('aria-label',p.name+' · '+C.name+' · 누르면 동작 재생');
     box.title='누르면 동작 재생';
 
-    box.addEventListener('click', play);
-    box.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(); } });
+    box.addEventListener('click',box.play);
+    box.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if(!e.repeat)box.play(); } });
     // 맞대결에서 양쪽 이름표와 그림이 각자 차지하는 폭을 넘지 않게 맞춘다.
     let resizer;
     if(o.zoom && typeof ResizeObserver!=='undefined'){
@@ -7206,9 +7167,7 @@ const CH = (() => {
     function dispose() {
       resizer?.disconnect();
       alive = false;
-      clearTimeout(timer);
-      observer?.disconnect();
-      document.removeEventListener('visibilitychange', schedule);
+      stopMotion();
       window.removeEventListener('thug:club', onClub);
     }
     // 운영진이 캐릭터를 바꾸면 보던 화면의 그림도 그 자리에서 바꿈
@@ -7217,25 +7176,14 @@ const CH = (() => {
       dispose();
       out.replaceWith(stage(app, p, o));
     };
-    observer?.observe(box);
-    first.addEventListener('load',()=>{if(alive){if(forced===null)display(rest());schedule();}},{once:true});
     box.release=dispose;
-    document.addEventListener('visibilitychange', schedule);
     window.addEventListener('thug:club', onClub);
     if (!o.editing && app && app.onLeave) app.onLeave(dispose);
-    box.play = play;
     THUG_WEAR.apply(out,o.look||app?.lookOf?.(p));
     return out;
   }
 
-  /* ---------- 작은 대결·움직이는 큰 제목 그림(2026-12-04 원장님 "이대로 넣기") ----------
-     채널 소식의 최근 5판 줄 끝(views.js)에 두 캐릭터가 마주 섬 → 한 대 → 쓰러짐을 끊어 넘기는 64x32 그림(duel).
-     소식지 띠 큰 제목 그림 자리(news.js, 64px)는 그 사람 캐릭터가 서 있음 ↔ 승리 동작(solo).
-     글자·체력 막대·효과는 넣지 않음(원장님 "너무 복잡하게", "좀 더 간단하게는 안돼?", "너무 커 화면이").
-     경기 캐릭터: 운영진이 정한 것, 없으면 그 판에서 고른 종족(클랜 밖 상대도). 한 장 200ms, 12장 되풀이.
-     동작 설정은 브라우저별로 저장한다. 지정하지 않으면 운영체제의 움직임 줄이기 설정을 따른다.
-     시안·찍기 도구: 클로드코드 폴더 output/THUG_싸움장면_캐릭터_20261204/(simple2.html) */
-  // 캐릭터마다 쓰는 시트 칸. atk 공격 · hurt 맞음(null이면 하얗게 번쩍) · down 쓰러짐(null이면 서기 그림을 뒤로 눕힘) · win 승리 · range 떨어져서 공격
+  // 특기, 피격, 패배, 승리 자세와 원거리 동작 여부. 없는 자세는 대기나 방어로 대신한다.
   const ACT = {
     terran: { atk: 3, hurt: 4, down: null, win: 5, range: 1 },
     zerg: { atk: 3, hurt: 1, down: 5, win: 4 },
@@ -7250,132 +7198,470 @@ const CH = (() => {
       atk:3, hurt:null, win:4, down:5, range:['op','zlord','namu'].includes(k) ? 0 : 1,
     }])),
   };
-  const TICK = 200, LOOP = 12;
-  const PLAN = ['s', 's', 's', 'h', 'h', 'd', 'd', 'd', 'd', 'd', 'd', 'd']; // 마주 섬 3장 → 한 대 2장 → 쓰러짐 7장
-  const DUEL = { w: 64, h: 32, z: 0.16, base: 1 }; // 캐릭터 키 25px쯤(가장 높이 뛰는 그림도 칸 안)
-  const SOLO = { w: 64, h: 64, base: 3 };
-
-  // 그림 하나를 같은 박자로 넘기는 시계 하나. 화면에서 빠진 그림은 다음 박자에 놓음. 탭이 숨으면 쉬고 정지 모드에서는 움직이지 않는다
-  const anims = new Set();
-  let tk = 0, tn = 0;
-  function tick() {
-    if (document.hidden) return;
-    const stop=THUG_WEAR.mode()==='still';
-    tn = (tn + 1) % LOOP;
-    for (const a of anims) {
-      if (!a.el.isConnected) { if (a.seen || ++a.wait > 150) anims.delete(a); continue; } // 붙기 전(30초까지)은 기다림
-      a.seen = true;
-      if(stop)continue;
-      const rect=a.el.getBoundingClientRect();
-      if(rect.bottom>=0&&rect.top<=innerHeight)a.step(tn);
+  // 하나의 시계로 화면 안의 도트만 재생한다. 숨긴 시간은 동작 시간에 더하지 않는다.
+  const moving=new Set(), clips=new WeakMap();
+  let raf=0, lastFrame=-Infinity;
+  function motionMode(){return document.documentElement.dataset.chmotion||'auto'}
+  function wake(){
+    if(!raf&&!document.hidden&&moving.size)raf=requestAnimationFrame(run);
+  }
+  function run(now){
+    raf=0;
+    if(document.hidden)return;
+    const mode=motionMode(),step=1000/(mode==='light'?12:24);
+    if(now-lastFrame>=step-0.4){
+      lastFrame=now-((now-lastFrame>step*2||now-lastFrame<step)?0:(now-lastFrame)%step);
+      for(const clip of moving){
+        if(!clip.el.isConnected){clip.stop();continue}
+        if(clip.last!=null)clip.time+=Math.min(100,now-clip.last);
+        clip.last=now;
+        if(!clip.render(mode))moving.delete(clip);
+      }
     }
-    if (!anims.size) { clearInterval(tk); tk = 0; }
+    wake();
   }
-  function animate(el, step) {
-    step(THUG_WEAR.mode()==='still'?0:tn);
-    anims.add({ el, step, seen: false, wait: 0 });
-    if (!tk) tk = setInterval(tick, TICK);
+  function visible(clip,on){
+    if(clip.closed||on===clip.shown)return;
+    clip.shown=on;
+    clip.last=null;
+    if(on){if(clip.render(motionMode()))moving.add(clip);wake()}
+    else moving.delete(clip);
+  }
+  const inView=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+    for(const e of entries){
+      const clip=clips.get(e.target);
+      if(!clip)continue;
+      if(!clip.el.isConnected){clip.stop();continue}
+      visible(clip,e.isIntersecting&&e.intersectionRect.width>0&&e.intersectionRect.height>0);
+    }
+  }):null;
+  function trackMotion(el,frame){
+    const clip={el,time:0,last:null,closed:false,shown:false,mode:'',
+      render(mode){
+        if(clip.mode!==mode){clip.mode=mode;clip.time=0;clip.last=null}
+        const play=frame(clip.time,mode);
+        return play==null?mode!=='still':play;
+      },
+      restart(){
+        if(clip.closed)return;
+        clip.time=0;clip.last=null;
+        if(clip.render(motionMode())&&clip.shown)moving.add(clip);else moving.delete(clip);
+        wake();
+      },
+      stop(){
+        if(clip.closed)return;
+        clip.closed=true;moving.delete(clip);clips.delete(el);inView?.unobserve(el);
+      }
+    };
+    clips.set(el,clip);
+    clip.render(motionMode());
+    if(inView)inView.observe(el);
+    else queueMicrotask(()=>{if(el.isConnected)visible(clip,true)});
+    return clip;
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden&&raf){cancelAnimationFrame(raf);raf=0}
+    for(const clip of moving)clip.last=null;
+    lastFrame=-Infinity;wake();
+  });
+  window.addEventListener('thug:motion',()=>{
+    for(const el of document.querySelectorAll('.ch-stage,.ch-vs,.ch-solo'))clips.get(el)?.restart();
+  });
+
+  // 각 행은 동작 번호, 유지 시간(ms), 시작·끝 위치, 동작 종류. 좌우 반전은 마지막에 한 번만 적용한다.
+  const stepIn=[1,210,-3,1,'step'],stepOut=[1,230,4,0,'step'];
+  const dash=[stepIn,[2,245,-2,6,'run'],stepOut];
+  const walk=[[1,320,-3,3,'step']];
+  const strike=[1,175,-2,-4,'step'];
+  const acts={
+    zerg:[[[1,660,0,2,'sniff']],[[1,310,0,-2,'sniff'],[2,145,-2,1,'run'],[3,475,-3,7,'leap'],[1,210,4,0,'settle']]],
+    protoss:[[[1,225,0,2,'step'],[2,290,-2,8,'run'],stepOut],[[1,210,0,-2,'step'],[3,560,-3,5,'leap'],[1,210,5,0,'settle']]],
+    terran:[dash,[[1,210,0,1,'step'],[3,400,1,0,'shot'],[1,265,1,0,'step']]],
+    bb11:[[[1,490,0,0,'bounce'],[2,235,-2,6,'run'],[1,330,2,0,'bounce']],[[1,295,0,0,'bounce'],[3,510,0,1,'pass']]],
+    bb10:[[[1,370,0,0,'brace'],[2,300,-1,-3,'brace'],[1,280,0,0,'settle']],[[1,220,0,0,'brace'],[3,510,0,0,'leap'],[1,200,0,0,'settle']]],
+    bb14:[[[1,400,0,0,'brace'],[2,530,-3,0,'brace']],[[2,355,0,-2,'brace'],[3,500,0,3,'leap'],[4,425,1,0,'hold']]],
+    coach:[[[2,900,0,0,'hold']],[[2,450,0,0,'hold'],[3,1360,0,0,'hold'],[2,330,0,0,'hold']]],
+    girl:[[[1,810,0,0,'hold']],[[2,300,-5,2,'run'],[3,535,0,1,'pass']]],
+    sin:[[[1,200,-2,2,'step'],[2,570,-1,7,'fly'],stepOut],[[1,190,0,-2,'brace'],[3,560,-3,0,'cast']]],
+    op:[[[1,240,-4,0,'step'],[2,420,-1,5,'fly'],[1,200,1,0,'settle']],[strike,[3,310,-3,1,'hit'],[1,245,0,0,'settle']]],
+    zlord:[dash,[[1,225,0,-3,'step'],[3,740,-2,2,'cast']]],
+    parasol:[walk,[stepIn,[2,240,0,5,'run'],[3,575,-4,0,'cast'],[1,215,0,0,'step']]],
+    host:[[[1,780,0,0,'hold']],[[1,415,0,0,'hold'],[3,1030,0,0,'keys'],[1,260,0,0,'hold']]],
+    sage:[[[1,350,-3,1,'fly'],[2,355,0,5,'fly'],[1,350,4,0,'fly']],[[1,360,-2,-3,'fly'],[3,500,-4,0,'cast']]],
+    buttonbear:[dash,[strike,[3,480,-2,0,'cast']]],
+    carrot:[dash,[strike,[3,500,-3,0,'cast']]],
+    lucky:[[[1,220,-2,0,'step'],[2,370,-1,4,'leap'],stepOut],[[1,245,0,-2,'brace'],[3,745,-2,0,'cast']]],
+    striker:[[[1,300,-3,0,'step'],[2,280,-3,5,'run'],stepOut],[[1,220,-5,-1,'step'],[2,195,-3,4,'run'],[3,450,-5,0,'kick']]],
+    inventor:[[[1,350,-2,0,'step'],[2,570,-5,1,'fly'],[1,245,1,0,'step']],[[1,345,0,0,'step'],[3,850,-2,0,'cast']]],
+    showman:[walk,[[1,250,-2,1,'step'],[3,965,-2,1,'cast']]],
+    namu:[walk,[strike,[2,245,-1,2,'run'],[3,385,-4,4,'hit'],[1,200,2,0,'settle']]],
+    kkoti:[dash,[[1,245,0,-3,'step'],[3,465,-5,3,'shot'],[1,200,2,0,'settle']]],
+    celrena:[walk,[[1,220,0,-3,'step'],[2,275,-3,3,'run'],[3,640,-3,3,'cast'],[1,255,0,0,'step']]],
+    reaper:[[[1,280,-5,0,'step'],[2,350,-4,7,'run'],[1,260,6,0,'step']],[[1,300,0,-3,'step'],[3,1300,-2,0,'summon'],[1,235,0,0,'step']]]
+  };
+  const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
+  const arc=t=>4*t*(1-t);
+  const ease=t=>t*t*(3-2*t);
+  const outCubic=t=>1-(1-t)**3;
+  // 몸과 떨어진 소품만 원래 도트 그대로 떼어 별도 경로를 준다. 좌표는 182×200 무대 기준.
+  const props={
+    'reaper:3':['flame',143,62,165,62,165,104,135,104,132,100,132,81,139,75],
+    'inventor:0':['drone',135,32,182,32,182,97,142,97,132,94,128,72,135,64],
+    'sage:0':['crystal',148,66,170,66,170,111,147,111,137,101,137,89,142,83],
+    'bb11:3':['pass',140,81,182,81,182,126,140,126],
+    'girl:3':['floor',142,146,180,146,180,190,128,190,128,157,137,154],
+    'kkoti:3':['star',137,94,178,94,178,137,139,137,139,120,137,114],
+    'striker:3':['kick',143,113,149,100,180,100,180,143,149,143,142,132],
+    'namu:3':['leaf',108,96,134,96,134,115,108,115],
+    'celrena:3':['moon',123,61,180,61,180,142,159,147,134,145,151,127,153,101,141,85,123,79],
+    'parasol:3':['wind',148,93,182,93,182,134,145,134,149,117],
+    'buttonbear:3':['toss',129,77,182,77,182,150,128,150],
+    'host:3':['keys',122,106,153,106,153,137,135,137,122,126]
+
+  };
+
+
+  // 원화에서 지정한 소품의 윤곽을 따라 본체와 분리한다.
+  // 복사된 레이어도 같은 픽셀 격자를 따라가며 별도 그림을 요청하지 않는다.
+  function layers(el, im, f, cid, n, z, flip){
+    const [x,y,size]=f.tile, bounds=props[cid+':'+n];
+    const copy=()=>{
+      const layer=im.cloneNode(false);
+      layer.className='ch-detail';layer.removeAttribute('data-action');
+      layer.hidden=true;el.append(layer);
+      return layer;
+    };
+    let detail=null,baseClip='',kind='';
+    const unit=v=>+(100*v/size).toFixed(4)+'%';
+    if(bounds){
+      detail=copy();
+      kind=bounds[0];
+      const polygon=[];
+      for(let i=1;i<bounds.length;i+=2)polygon.push(unit(bounds[i]-x)+' '+unit(bounds[i+1]-y));
+      detail.style.clipPath='polygon('+polygon.join(',')+')';
+      baseClip='polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,'+polygon.join(',')+','+polygon[0]+')';
+    }else if(cid==='bb11'&&n===1){
+      // 낮은 드리블에서 손과 공 사이의 간격은 유지하고 무릎·팔의 반동은 발과 따로 움직인다.
+      detail=copy();kind='bounce';
+      const low=unit(154-y);
+      const a=unit(61-x),b=unit(110-x);
+      const edge=a+' '+low+','+a+' 100%,'+b+' 100%,'+b+' '+low;
+      baseClip='polygon(0 0,100% 0,100% '+low+','+b+' '+low+','+b+' 100%,'+a+' 100%,'+a+' '+low+',0 '+low+')';
+      detail.style.clipPath='polygon(0 100%,0 '+low+','+edge+',100% '+low+',100% 100%)';
+    }else if(n===0&&!f.lift){
+      // 숨을 들이쉴 때 발끝은 남겨 두고, 무릎 위만 최대 두 칸 움직인다.
+      const seam=({zerg:164,protoss:169,terran:169,bb11:165,bb14:160,coach:172,namu:168,kkoti:165,celrena:174,reaper:173})[cid]||167;
+      detail=copy();kind='feet';
+      baseClip='inset(0 0 '+unit(size-seam+y)+' 0)';
+      detail.style.clipPath='inset('+unit(seam-y)+' 0 0 0)';
+    }
+    const number=im.nextElementSibling?.matches('.ch-number')?im.nextElementSibling:null;
+    const mirror=flip?' scaleX(-1)':'';
+    const transform=(dx,dy)=>'translate('+Math.round(dx*z)*(flip?-1:1)+'px,'+Math.round(dy*z)+'px)';
+    let last='',lastDetail='',split=false;
+    function hide(){
+      im.hidden=true;
+      if(detail)detail.hidden=true;
+    }
+    function draw(dx,dy,phase,ms,breath,animate){
+      const separate=!!detail&&animate&&detail.naturalWidth>0;
+      if(separate!==split){
+        split=separate;
+        im.style.clipPath=split?baseClip:'';
+        if(detail)detail.hidden=!split;
+      }
+      if(im.hidden)im.hidden=false;
+      const main=transform(dx,dy+(split&&kind==='feet'?breath:0));
+      if(last!==main){
+        last=main;
+        im.style.transform=main+mirror;
+        if(number)number.style.transform=main;
+      }
+      if(!separate)return;
+      if(detail.hidden)detail.hidden=false;
+      let x0=dx,y0=dy;
+      const u=phase,rad=ms*Math.PI/1000;
+      switch(kind){
+        case 'flame':
+          x0+=2*Math.sin(rad*2.1);
+          y0+=4-11*outCubic(Math.min(1,u*2.4))+3*Math.sin(rad*2.5);
+          break;
+        case 'drone': x0+=Math.sin(rad)*2-1;y0+=Math.cos(rad*1.25)*4;break;
+        case 'crystal': y0-=3+Math.sin(rad*1.4)*3;break;
+        case 'star': x0-=21*(1-outCubic(u));y0-=3*arc(u);break;
+        case 'leaf': x0+=15*u-5;y0-=12*arc(u)+6*u;break;
+        case 'moon': x0-=8*(1-outCubic(u));y0-=6*arc(u);break;
+        case 'wind': x0-=7*(1-u);y0-=5*arc(u);break;
+        case 'toss': x0-=14*(1-outCubic(u));y0-=10*arc(u);break;
+        case 'keys': y0-=5*arc((u*3)%1);break;
+        case 'bounce': y0=0;break;
+        case 'pass': x0-=7*(1-u);y0+=9*u*u-5*arc(u);break;
+        case 'kick': x0=-4*(1-u);y0+=3-22*outCubic(u);break;
+        case 'floor': x0+=12*u-6;y0-=u<.44?15*(1-(u/.44)**2):12*arc((u-.44)/.56);break;
+      }
+      const next=transform(x0,y0);
+      if(lastDetail!==next){lastDetail=next;detail.style.transform=next+mirror}
+    }
+    return {hide,draw};
   }
 
-  // 0x0 상자(발 자리) 안에 쓸 동작만 깔아 둠. flip이면 왼쪽을 봄. 무대(182x200)에서 발은 가운데·받침 줄 위
+  function playerFor(box,C,cid,p,z,flip,imgs,mk,initial){
+    const parts=[], moves=acts[cid]||[walk,dash];
+    const seed=parseInt(hash(String(p.id||p.name||cid)).slice(0,6),16);
+    const breathCycle=2440+seed%850;
+    const stillA=1630+seed%1160,stillB=2060+(seed*17)%1380;
+    const sequence=[];
+    let duration=0;
+    function cue(n,ms,from=0,to=0,way='hold'){
+      sequence.push({n,ms,from,to,way,at:duration});duration+=ms;
+    }
+    function phrase(list){for(const args of list)cue(...args)}
+    cue(0,stillA,0,0,'wait');phrase(moves[0]);
+    cue(0,stillB,0,0,'wait');phrase(moves[1]);
+    let pref=initial,forced=null,manual=null,cur=0,ready=false,dead=false,previousMode=motionMode();
+    const rest=()=>pref.pose?pref.pose-1:0;
+    const state=()=>forced??rest();
+    const base=()=>parts[cur];
+    const prepare=()=>{
+      if(ready)return;
+      ready=true;
+      for(let i=0;i<C.f.length;i++)if(!imgs[i])mk(i);
+    };
+    // 화면을 벗어나면 경과 시간도 진행하지 않는다. 늦게 도착한 이미지는 현재 자세를 덮지 않는다.
+    const available=i=>imgs[i]?.complete&&imgs[i].naturalWidth>0;
+    function show(n,x=0,y=0,u=0,ms=0,air=0,animate=true){
+      if(!available(n))return;
+      if(!parts[n])parts[n]=layers(box,imgs[n],C.f[n],cid,n,z,flip);
+      if(n!==cur){
+        if(base())base().hide();else imgs[cur].hidden=true;
+        cur=n;
+        box.classList.toggle('hf-win',n===ACT[cid]?.win);
+      }
+      const f=C.f[n];
+      const dx=clamp(Math.round(x),Math.ceil(1-f.x),Math.floor(M.stage.w-1-f.x-f.w));
+      const dy=clamp(Math.round(y),Math.ceil(1-(M.stage.h-M.stage.base-f.h-f.lift)),Math.round(f.lift));
+      base().draw(dx,dy,u,ms,air,animate);
+    }
+    function idle(ms,mode,start=0,end=0){
+      const cycle=(ms+seed%breathCycle)*(Math.PI*2/breathCycle);
+      const b=(1-Math.cos(cycle))*.5;
+      const bend=Math.max(Math.round((mode==='light'?1:2)*b),Math.round(start*3),Math.round(end*3));
+      show(0,0,C.f[0].lift?4*b-2:0,0,ms,bend);
+    }
+    function perform(c,t,ms){
+      const {n,way,from,to}=c;
+      const f=C.f[n],u=clamp(t/c.ms,0,1);
+      let x=from+(to-from)*ease(u),y=0;
+      if(way==='step')y=-2*arc(u);
+      if(way==='run'||way==='leap'||way==='fly'){
+        const lift=Math.max(f.lift,way==='run'?4:way==='leap'?12:6);
+        y=f.lift-lift*arc(u);
+      }
+      if(way==='bounce')y=-6*(2*u-1)**2;
+      if(way==='sniff')x+=Math.sin(4*Math.PI*u);
+      if(way==='hit'||way==='shot'||way==='cast'||way==='kick'){
+        const release=outCubic(Math.min(1,u*3.6));
+        x=from+(to-from)*release;
+        if(way==='hit'||way==='shot')x-=(way==='hit'?4:2)*ease(clamp((u-.28)/.72,0,1));
+        if(f.lift>0)y=f.lift*(1-arc(u));
+      }
+      if(way==='keys')x=Math.sin(u*10*Math.PI);
+      show(n,x,y,u,ms,0);
+    }
+    function render(ms,mode){
+      if(dead||!available(0))return false;
+      if(previousMode!==mode){manual=null;previousMode=mode;}
+      if(ms===0)offset=0;
+      if(ms>0&&mode==='auto'&&forced===null&&!pref.pose)prepare();
+      if(manual){
+        const {n,path,hold}=manual;
+        if(!available(n)&&!imgs[n]?.complete&&ms<2400)return true;
+        if(manual.start==null)manual.start=ms;
+        const t=ms-manual.start;
+        if(t<hold&&available(n)){
+          if(mode==='still')show(n,0,0,0,0,0,false);
+          else if(n===0)idle(t,mode);
+          else perform(path,t,ms);
+          return true;
+        }
+        manual=null;
+        show(state(),0,0,0,0,0,false);
+        if(mode==='auto'&&forced==null&&!pref.pose)offset=ms;
+      }
+      const n=state();
+      if(mode==='still'||pref.pose||forced!==null){
+        show(n,0,0,0,0,0,false);
+        return false;
+      }
+      if(mode==='light'){idle(ms,mode);return true}
+      const t=(ms-offset)%duration;
+      const c=sequence.find(k=>t<k.at+k.ms)||sequence[0],local=t-c.at;
+      if(c.way==='wait')idle(ms,mode,ms>=stillA?Math.max(0,1-local/150):0,Math.max(0,1-(c.ms-local)/220));
+      else perform(c,local,ms);
+      return true;
+    }
+    let offset=0;
+    const clip=trackMotion(box,render);
+    const restart=()=>{offset=0;clip.restart()};
+    const ensure=n=>{
+      if(!imgs[n])mk(n);
+      if(!available(n)&&!imgs[n].complete)imgs[n].addEventListener('load',()=>{if(!dead&&state()===n&&!manual)restart()},{once:true});
+    };
+    function action(n){
+      const step=sequence.find(k=>k.n===n&&k.way!=='settle');
+      const path=step?{...step}:{n,from:0,to:0,way:C.f[n].lift>1?'leap':'hold'};
+      path.ms=clamp(step?.ms||930,520,1300);
+      return {n,path,hold:Math.max(path.ms,path.way==='leap'?path.ms:880)};
+    }
+    function preview(n){
+      forced=Number.isInteger(n)&&n>=0&&n<C.f.length?n:null;
+      manual=forced===ACT[cid]?.atk&&motionMode()==='auto'?action(forced):null;
+      ensure(state());restart();
+    }
+    function play(){
+      if(dead||document.hidden)return;
+      const n=pref.tap?pref.tap-1:ACT[cid]?.atk??3;
+      ensure(n);
+      manual=action(n);
+      restart();
+    }
+    box.poseOptions=s=>{
+      const changed=pref.pose!==s.pose;
+      pref=s;
+      if(changed)preview(null);
+    };
+    box.previewPose=preview;
+    box.poseLabels=C.f.map(f=>f.action);
+    box.play=play;
+    if(!available(0))imgs[0].addEventListener('load',()=>{if(!dead)restart()},{once:true});
+    if(state())ensure(state());
+    return ()=>{dead=true;clip.stop()};
+  }
+
+
+  // 각 줄의 대기 시간을 달리하고 같은 경기의 두 사람은 한 시계를 공유한다.
+  let miniSerial = 0;
+  const miniEase = (t, a, b) => {
+    const u = Math.max(0, Math.min(1, (t - a) / (b - a)));
+    return u * u * (3 - 2 * u);
+  };
+  const miniArc = (t, a, b) => {
+    const u = (t - a) / (b - a);
+    return u > 0 && u < 1 ? 4 * u * (1 - u) : 0;
+  };
+
+  // 기본 그림을 먼저 표시한다. 다음 그림이 준비되지 않았으면 빈 칸을 보이지 않는다.
   function figure(cid, ns, z, flip) {
-    const C = M.chars[cid], CX = M.stage.w / 2;
-    const box = h('span', { class: 'ch-vf' });
+    const frames = M.chars[cid].f, box = h('span', { class: 'ch-vf' });
     const imgs = [];
-    for (const n of ns) {
-      const f = C.f[n];
+    let cur = 0, px, py, ready = false;
+    function add(n) {
+      if (n == null || imgs[n]) return;
       const im = new Image();
       im.alt = '';
       im.decoding = 'async';
       im.draggable = false;
-      position(im, f, z, flip, true);
-      im.hidden = true;
-      im.src = 'assets/chars/' + f.src;
+      position(im, frames[n], z, flip, true);
+      im.hidden = n !== 0;
+      im.src = 'assets/chars/' + frames[n].src;
       box.append(im);
       imgs[n] = im;
     }
-    const at = (n) => C.f[n];
+    add(0);
     return {
       box, imgs,
-      front: (n) => (at(n).x + at(n).w - CX) * z, // 상대 쪽으로 나온 폭(뒤집혀도 같음)
-      back: (n) => (CX - at(n).x) * z, // 등 쪽 폭(뒤로 누우면 바닥 아래로 들어갈 만큼)
-      len: (n) => (at(n).h + at(n).lift) * z, // 발에서 머리 끝까지(누우면 가로 길이)
-      set(n, x, y, o = {}) {
-        imgs.forEach((im, k) => { if (im) im.hidden = k !== n; });
-        const rot = o.rot || 0;
-        box.style.transform = `translate(${x.toFixed(1)}px,${(y - (rot ? (CX - at(n).x) * z : 0)).toFixed(1)}px)` + (rot ? ` rotate(${rot}deg)` : '');
-        imgs[n].style.filter = o.flash ? 'brightness(2.2)' : '';
+      prepare() { if (!ready) { ns.forEach(add); ready = true; } },
+      front: n => (frames[n].x + frames[n].w - M.stage.w / 2) * z,
+      back: n => (M.stage.w / 2 - frames[n].x) * z,
+      set(n, x, floor, height = 1, hop = 0) {
+        if (n !== 0 && (!imgs[n] || !imgs[n].naturalWidth)) n = 0;
+        if (cur !== n) {
+          imgs[cur].hidden = true;
+          imgs[n].hidden = false;
+          cur = n;
+        }
+        // 타일에 이미 그려진 공중 높이를 동작의 정점에서만 전부 사용한다.
+        const f = frames[n], lift = f.lift * z;
+        const y = floor + lift - Math.min(floor - 0.5 - f.h * z, lift * height + hop);
+        x = Math.round(x * 10) / 10;
+        const yy = Math.round(y * 10) / 10;
+        if (x === px && yy === py) return;
+        px = x; py = yy;
+        box.style.transform = `translate(${x}px,${yy}px)`;
       },
     };
   }
 
-  // 경기 기록 한 사람(g.p의 항목)의 캐릭터: 운영진 지정 → 이름이 같은 캐릭터 → 그 판 종족 → 그 사람 기본
   function ofPlayer(x) {
     const p = x && x.id && DB.byId ? DB.byId.get(x.id) : null;
     return (p && (assigned(p) || byName(p))) || (x && RACE_CHR[x.r]) || (p ? byRace(p) : 'terran');
   }
 
-  // a·b: 줄에 먼저 적힌 쪽(왼쪽)과 상대(오른쪽), aWon: 왼쪽이 이겼는지. 그림이 없는 판이면 null
+  // 양쪽 발의 기준점은 16, 48. 근접 동작은 실제 그림의 앞쪽 끝으로 이동 거리를 정한다.
   function duel(a, b, aWon) {
     if (!ok()) return null;
     const ids = [ofPlayer(a), ofPlayer(b)];
-    if (!ids.every((c) => M.chars[c] && ACT[c])) return null;
-    const { w: W, h: H, z } = DUEL, FLOOR = H - DUEL.base;
-    const u = (n) => Math.max(1, Math.round(n * z / 0.44)); // 시안(배율 0.44)에서 정한 거리를 이 크기로
+    if (!ids.every(c => M.chars[c] && ACT[c])) return null;
     const el = h('span', { class: 'ch-vs', 'aria-hidden': 'true', 'data-chr': ids.join(' ') });
-    const F = ids.map((cid, i) => {
-      const R = ACT[cid];
-      const f = figure(cid, [...new Set([0, R.atk, R.win, R.hurt, R.down].filter((n) => n != null))], z, i === 1);
+    const wi = aWon ? 0 : 1, dir = aWon ? 1 : -1;
+    const w = ACT[ids[wi]], l = ACT[ids[1 - wi]];
+    const hurt = l.hurt ?? 0, down = l.down ?? hurt;
+    const figs = ids.map((cid, i) => {
+      const f = figure(cid, i === wi ? [1, w.atk, w.win] : [1, hurt, down], 0.16, i === 1);
       el.append(f.box);
-      return { ...f, R };
+      return f;
     });
-    const wi = aWon ? 0 : 1, li = 1 - wi, Wn = F[wi], Ls = F[li];
-    const fwd = aWon ? 1 : -1; // 이긴 쪽이 나아가는 쪽 = 진 쪽이 밀려 쓰러지는 쪽
-    const X0 = [Math.round(W * 0.25), Math.round(W * 0.75)];
-    const step = (k) => {
-      const s = k % LOOP, ph = PLAN[s];
-      let wn = 0, wx = X0[wi], wy = FLOOR, ln = 0, lx = X0[li], rot = 0, flash = false;
-      if (ph === 'h') {
-        wn = Wn.R.atk;
-        ln = Ls.R.hurt == null ? 0 : Ls.R.hurt;
-        lx += fwd * u(4);
-        flash = s === 3;
-        if (Wn.R.range) wx += fwd * u(6);
-        else { // 맞붙는 캐릭터는 몸이 닿을 때까지 다가감
-          const reach = Wn.front(wn) + Ls.front(ln) - u(6);
-          wx = fwd > 0 ? Math.max(wx + u(6), lx - reach) : Math.min(wx - u(6), lx + reach);
-        }
-      } else if (ph === 'd') {
-        wn = Wn.R.win;
-        if (s % 2) wy -= u(2);
-        if (Ls.R.down != null) ln = Ls.R.down;
-        else { // 뒤로 누움. 머리까지 칸 안에 들어오게 발을 안쪽으로
-          rot = fwd * 90;
-          const len = Ls.len(0);
-          lx = fwd > 0 ? Math.min(lx + u(6), W - 2 - len) : Math.max(lx - u(6), 2 + len);
-        }
+    const winner = figs[wi], loser = figs[1 - wi];
+    const reach = winner.front(w.atk) + loser.front(0);
+    const step = Math.max(3, 32 - reach + 1.5 - 2.5);
+    const recoil = Math.min(3.6, 15.5 - Math.max(loser.back(0), loser.back(1), loser.back(hurt), loser.back(down)));
+    let celebrating=false;
+    const wait = 740 + (++miniSerial * 547 % 1301);
+    trackMotion(el, (ms, mode) => {
+      const light = mode === 'light';
+      const t = (mode === 'still' ? 0 : ms / (light ? 1.45 : 1)) % (wait + 2900) - wait;
+      if (ms > 0 && mode !== 'still') { winner.prepare(); loser.prepare(); }
+      const hit = w.range ? 730 : 600;
+      const close = w.range ? (light ? 1 : 3) : step;
+      const approach = w.range && light ? 0 : 2.5;
+      const brace = light ? 0 : miniArc(t, 0, 240);
+      const push = miniEase(t, 185, 600) - miniEase(t, 825, 1290);
+      const kick = miniEase(t, hit, hit + 210) - miniEase(t, 2260, 2770);
+      const dx = close * push - brace - (light ? 0 : 0.85 * miniArc(t, hit, hit + 250));
+      const advance = approach * (miniEase(t, 55, 435) - miniEase(t, hit, hit + 210)) - recoil * kick;
+      let wn = 0, ln = 0, height = 1;
+      if (t >= 440 && t < 875) {
+        wn = w.atk;
+        height = miniArc(t, 440, 875);
+      } else if (t >= 1340 && t < 2240) {
+        wn = w.win;
+        height = miniArc(t, 1340, 2240);
+      } else if (!light && ((t >= 90 && t < 440) || (!w.range && t >= 875 && t < 1210))) {
+        wn = 1;
       }
-      Wn.set(wn, wx, wy);
-      Ls.set(ln, lx, FLOOR, { rot, flash });
-    };
-    animate(el, step);
+      if (t >= hit && t < 2260) ln = t < hit + 280 ? hurt : down;
+      else if (!light && ((t >= 130 && t < 400) || (t >= 2300 && t < 2600))) ln = 1;
+      const won=mode==='auto'&&t>=1340&&t<2240;
+      if(won!==celebrating){celebrating=won;el.classList.toggle('ch-result',won)}
+      winner.set(wn, 32 + dir * (dx - 16), 31, height);
+      loser.set(ln, 32 + dir * (16 - advance), 31, 1, light ? 0 : 0.95 * miniArc(t, hit, hit + 250));
+    });
     return el;
   }
 
-  // 소식지 띠 큰 제목 그림(64px): 그 사람 캐릭터가 서 있음 ↔ 승리 동작(3장씩). 배율은 캐릭터마다 칸에 꽉 차게.
-  // 서기 그림을 못 받으면 fallback()(옛 초상)으로 바꿈
+  // 64px 소식지 그림. 두 자세에 같은 배율을 쓰고 환호 후 발을 원래 위치에 내린다.
   function solo(p, fallback) {
     if (!ok() || !p) return null;
     const cid = of(p), C = M.chars[cid], R = ACT[cid];
     if (!C || !R) return null;
-    const { w: W, h: H, base } = SOLO, CX = M.stage.w / 2;
+    const CX = M.stage.w / 2;
     let z = 1;
     for (const n of [0, R.win]) {
       const f = C.f[n];
-      z = Math.min(z, (H - base - 3) / (f.h + f.lift), (W / 2 - 2) / Math.max(CX - f.x, f.x + f.w - CX, 1));
+      z = Math.min(z, 58 / (f.h + f.lift), 30 / Math.max(CX - f.x, f.x + f.w - CX, 1));
     }
     const el = h('span', { class: 'ch-solo', role: 'img', 'aria-label': `${p.name} 캐릭터 ${C.name}`, 'data-chr': cid });
-    const f = figure(cid, [0, R.win], z, false);
+    const f = figure(cid, [R.win], z, false);
     el.append(f.box);
     if (fallback) {
       f.imgs[0].addEventListener('error', () => {
@@ -7383,12 +7669,19 @@ const CH = (() => {
         if (fb && el.isConnected) el.replaceWith(fb);
       }, { once: true });
     }
-    animate(el, (k) => {
-      const s = k % LOOP, on = Math.floor(s / 3) % 2 === 1;
-      f.set(on ? R.win : 0, W / 2, H - base - (on && s % 3 === 1 ? 2 : 0));
+    const wait = 1550 + (++miniSerial * 379 % 1201);
+    trackMotion(el, (ms, mode) => {
+      const light = mode === 'light';
+      const t = (mode === 'still' ? 0 : ms / (light ? 1.55 : 1)) % (wait + 1840) - wait;
+      if (ms > 0 && mode !== 'still') f.prepare();
+      const on = t >= 220 && t < 1490;
+      const shift = light ? 0 : miniEase(t, 110, 490) - miniEase(t, 1300, 1730) - 0.7 * miniArc(t, 0, 210);
+      const lift = on ? miniArc(t, 220, 1490) : 1;
+      f.set(on ? R.win : 0, 32 + shift, 61, lift);
     });
     return el;
   }
+
 
   const api = { ok, IDS, nameOf, idOf, isRow, rows, assigned, byName, of, basic, put, stage, badges, hash, ACT, ofPlayer, duel, solo };
   try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.THUG_CH = api; } catch (e) { /* 시험용(이 PC)만 */ }
@@ -9500,7 +9793,16 @@ const THUG_WEAR=(()=>{
     return s;
   }
   const pack=s=>'a'+keys.map(k=>(s[k]||0).toString(36)).join('');
-  const mode=()=>{const v=store.get('thug.motion','');return ['auto','light','still'].includes(v)?v:UT.reduced?'still':'auto'};
+  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  const mode=()=>{const v=store.get('thug.motion','');return ['auto','light','still'].includes(v)?v:reduced?.matches?'still':'auto'};
+  function syncMotion(){
+    const next=mode();
+    if(document.documentElement.dataset.chmotion===next)return;
+    document.documentElement.dataset.chmotion=next;
+    window.dispatchEvent(new Event('thug:motion'));
+  }
+  reduced?.addEventListener?.('change',syncMotion);
+  window.addEventListener('storage',e=>{if(e.key==='thug.motion'||e.key===null)syncMotion()});
   function mark(s,layer){
     const size=layer==='seal'?16:0;
     const el=h('canvas',{class:'wd-'+layer,width:size||182,height:size||200,'aria-hidden':'true'});
@@ -9516,9 +9818,17 @@ const THUG_WEAR=(()=>{
     fig.style.setProperty('--wd-tint',color);
     box.classList.toggle('wd-quiet',!!s.reward);
     box.classList.toggle('wd-has-back',!!s.back);
-    box.querySelectorAll('.wd-back,.wd-front').forEach(c=>c.remove());
+    box.querySelectorAll('.wd-back,.wd-front,.wd-companion').forEach(c=>c.remove());
     if(s.scene||s.base||s.back)box.prepend(mark(s,'back'));
-    if(s.spark||s.pet)box.append(mark(s,'front'));
+    if([4,6,7,9,11].includes(s.pet)){
+      const front=mark({...s,pet:0},'front'),pet=mark({...s,spark:0},'front');
+      const g=front.getContext('2d');
+      // 동반자의 그림자는 발판에 고정한다.
+      g.drawImage(pet,0,184,182,16,0,184,182,16);
+      pet.getContext('2d').clearRect(0,184,182,16);
+      pet.className='wd-companion';
+      box.append(front,pet);
+    }else if(s.spark||s.pet)box.append(mark(s,'front'));
     if(cap){cap.dataset.plate=String(s.plate);cap.dataset.tint=String(s.tint)}
     name?.querySelector('.wd-seal')?.remove();
     if(s.seal&&name)name.prepend(mark(s,'seal'));
@@ -9530,11 +9840,11 @@ const THUG_WEAR=(()=>{
       default:[5,4,9,6,1,4,0,1]};
     return Object.assign(clean(),Object.fromEntries((options[key]||options.default).map((v,i)=>[keys[i],v])));
   }
-  return {groups,labels,keys,clean,pack,mode,mark,apply,personal};
+  return {groups,labels,keys,clean,pack,mode,syncMotion,mark,apply,personal};
 })();
 
 
-document.documentElement.dataset.chmotion=THUG_WEAR.mode();
+THUG_WEAR.syncMotion();
 
 /* THUG 클랜 — 화면: 채널(홈), 서열, 전적, 프로필, 맞대결, 꾸미기 */
 const V = (() => {
@@ -11057,14 +11367,14 @@ const V = (() => {
           const btn=action(caption,()=>{
             if(store.set('thug.motion',val)){
               for(const b of modes.children)b.setAttribute('aria-pressed',String(b===btn));
-              document.documentElement.dataset.chmotion=val;
+              W.syncMotion();
               playback('basic');
               app.toast('이 브라우저의 동작 설정을 바꿨습니다.');
             }else app.toast('브라우저에 저장하지 못했습니다.');
           });
           btn.setAttribute('aria-pressed',String(val===W.mode()));modes.append(btn);
         }
-        optional.append(h('h2',null,'캐릭터 움직임'),modes,h('p',{class:'wd-desc'},'이 브라우저에 바로 적용됩니다. 정지해도 직접 눌러 동작을 볼 수 있습니다.'),skinPicker(),
+        optional.append(h('h2',null,'캐릭터 움직임'),modes,h('p',{class:'wd-desc'},'‘가볍게’는 전신의 대기 동작만 남기고 작은 대결은 천천히 재생합니다. ‘정지’에서도 캐릭터를 누르면 한 번 움직입니다.'),skinPicker(),
           h('a',{class:'btn wd-account',href:'#me'},'본인 확인 · 계정 관리'));
       }
       drawPreview();
@@ -19845,7 +20155,7 @@ const ST = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "0cf52d4415"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "a977c388a8"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
