@@ -5748,7 +5748,7 @@ function buildRecords(S, basisOnly = false, scoresOnly = false) {
   const COL = ' · 모은 경기 기준';
   const INT = ' · 서열 대상자끼리 치른 내전 중 래더와 부전승 제외';
   const kst = (t) => new Date(t + 9 * 3600e3);
-  const mapName = (m) => String(m || '').replace(/^[^\p{L}\p{N}]+/u, '').replace(/\biCCup\b/gi, '').replace(/\s+v?\d+(\.\d+)*\s*$/i, '').replace(/\s+/g, ' ').trim();
+  const mapName = (m) => String(m || '').replace(/^\s*\(\d{1,2}\)\s*/, '').replace(/^[^\p{L}\p{N}]+/u, '').replace(/\biCCup\b/gi, '').replace(/\s+v?\d+(\.\d+)*\s*$/i, '').replace(/\s+/g, ' ').trim();
   const RN = { T: '테란', Z: '저그', P: '토스' };
 
   // 모은 경기(이 사이트가 받은 1:1 경기)로 센 사람별 숫자
@@ -5847,7 +5847,9 @@ function buildRecords(S, basisOnly = false, scoresOnly = false) {
   for (const g of games) { const mk = mapName(g.map); if (mk) mapCount.set(mk, (mapCount.get(mk) || 0) + 1); }
   for (const [mk] of [...mapCount].filter(([, n]) => n >= TC.mapPool).sort((a, b) => b[1] - a[1])) {
     const slug = /^[\x20-\x7e]+$/.test(mk) ? mk.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') : '';
-    def({ id: 'map-' + (slug || UT.hash(mk).toString(36)), k: `${mk} 강자`, w: 66, d: `${mk} 승수와 승률 기준으로 선정`, rule: `${mk} 이긴 판 수 1위(${TC.mapMin}판 이상 · 승률 ${fmt.pct(TC.mapRate)} 이상 · 같으면 승률이 높은 쪽 · 한 사람이 한 맵만 받을 수 있어 다른 맵에서 선정됐다면 다음 순위로 넘어감${COL})`,
+    // 맵 이름의 인원수 접두어를 정리해도 기존 칭호 설정과 장착 ID는 보존한다.
+    const mapId=slug==='python'?'4-python':slug||UT.hash(mk).toString(36);
+    def({ id: 'map-' + mapId, k: `${mk} 강자`, w: 66, d: `${mk} 승수와 승률 기준으로 선정`, rule: `${mk} 이긴 판 수 1위(${TC.mapMin}판 이상 · 승률 ${fmt.pct(TC.mapRate)} 이상 · 같으면 승률이 높은 쪽 · 한 사람이 한 맵만 받을 수 있어 다른 맵에서 선정됐다면 다음 순위로 넘어감${COL})`,
       mapOne: true, sortV: (v, p) => { const e = col(p).maps.get(mk); return v + e.w / (e.w + e.l) / 2; },
       pick: () => every(ranked, (p) => { const e = col(p).maps.get(mk); return e && e.w + e.l >= TC.mapMin && e.w / (e.w + e.l) >= TC.mapRate ? e.w : null; }, () => true),
       why: (v, p) => { const e = col(p).maps.get(mk); return `${mk} ${e.w}승 ${e.l}패`; } });
@@ -19154,10 +19156,10 @@ const AWD = (() => {
 
   /* ---------- 순위 ---------- */
   // 같은 값은 같은 등수, 그다음 등수는 건너뜀(1, 1, 3). YS.awards와 같은 규칙
-  function rank(rows, top = 3) {
-    rows.sort((a, b) => b.v - a.v || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+  function rank(rows, top = 3, compare=(a,b)=>b.v-a.v) {
+    rows.sort((a, b) => compare(a,b) || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
     let r = 0;
-    rows.forEach((x, k) => { x.rank = k > 0 && rows[k - 1].v === x.v ? rows[k - 1].rank : (r = k + 1); });
+    rows.forEach((x, k) => { x.rank = k > 0 && compare(rows[k - 1],x) === 0 ? rows[k - 1].rank : (r = k + 1); });
     return rows.filter((x) => x.rank <= top).map(({ key, ...x }) => x);
   }
   const okP = (id) => { const p = id ? DB.byId.get(id) : null; return !!p && p.ranked !== false; };
@@ -19173,10 +19175,11 @@ const AWD = (() => {
       for (const m of list || []) if (m && c[m.kind] != null && Number.isFinite(m.date) && kstYear(m.date) === y) c[m.kind]++;
       const n = c.gold + c.silver + c.bronze;
       if (!n) continue;
-      rows.push({ ids: [id], key: id, v: c.gold * 10000 + c.silver * 100 + c.bronze,
+      rows.push({ ids: [id], key: id, medals:c,
         num: `금 ${c.gold} · 은 ${c.silver} · 동 ${c.bronze}`, sub:'' });
     }
-    return { k:'league',label:'리그 메달 순위',rule:`${y}년 리그 금메달 수가 많은 순입니다. 금메달 수가 같으면 은메달, 동메달 순으로 비교합니다.`,rows:rank(rows,top) };
+    const ordered=rank(rows,top,(a,b)=>b.medals.gold-a.medals.gold||b.medals.silver-a.medals.silver||b.medals.bronze-a.medals.bronze);
+    return { k:'league',label:'리그 메달 순위',rule:`${y}년 리그 금메달 수가 많은 순입니다. 금메달 수가 같으면 은메달, 동메달 순으로 비교합니다.`,rows:ordered };
   }
   // 클랜전 에이스: 그해 클랜전 세트 승 수
   function warCat(y, top) {
@@ -19205,7 +19208,8 @@ const AWD = (() => {
   const activityKeys=['days','weeks','return','resolve'];
   const ORDER=[...contestKeys,...activityKeys,'league','war','giant','grow','raceT','raceZ','raceP','rival','loss'];
   const subtitles={war:'클랜전 세트 다승',raceT:'테란 다승',raceZ:'저그 다승',raceP:'프로토스 다승'};
-  const tierValue=p=>p.mix?p.mix.g*5-(p.mix.t||1):0;
+  // 0은 미배정 전용이다. 설거지 5티어부터 킹 1티어까지 1~30, 갓은 31.
+  const tierValue=p=>!p.mix?0:p.mix.g===7?31:p.mix.g*5-p.mix.t+1;
   const percent=v=>(Math.round(v*1000)/10).toFixed(1).replace(/\.0$/,'')+'%';
   const record=s=>fmt.num(s.w)+'승 '+fmt.num(s.n-s.w)+'패';
 
@@ -20790,7 +20794,7 @@ const ST = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "62c984af52"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "61d45773d2"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
