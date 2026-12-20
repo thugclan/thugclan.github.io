@@ -3898,6 +3898,14 @@ html[data-chmotion="auto"] .ch-stage>.wd-companion{animation:ch-hover 2.9s ease-
 @media(max-width:360px){.hf-tiles{gap:4px}.hf-tiles>.hf-grade{font-size:11px}.hf-tiles>.hf-grade small{font-size:10px}.hf-actions .btn{padding:6px 9px}}
 
 
+.hf-tiles>.hf-label{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px}
+.hf-label>span{font:600 12px/1.4 Pre,sans-serif;color:var(--link)}
+.hf-tiles>.hf-volume{min-height:108px;gap:1px;font:720 14px/1.4 Pre,sans-serif;word-break:keep-all}
+.hf-volume b{font:750 13px/1.4 Pre,sans-serif;color:var(--sys)}
+.hf-volume small{font:550 12px/1.5 Pre,sans-serif}
+.hf-volume.locked b{color:var(--sub)}
+@media(max-width:400px){.hf-tiles>.hf-volume{font-size:13px}.hf-volume small,.hf-label>span{font-size:11px}}
+
 /* 프로필 기록과 축하 */
 .cr-panel .pnl-h{justify-content:space-between;gap:10px}
 .cr-panel-in{padding:8px 14px 14px;display:grid;gap:8px;min-width:0}
@@ -4934,7 +4942,7 @@ const MD = (() => {
   // 전적 화면과 연간 결산이 함께 쓰는 내전 점수와 이변 기준.
   const CFG = { eloStart: 1000, kNew: 40, kStd: 24, kNewN: 10, upset: 150, upsetMin: 5, upsetWindow: 10, tz: 9 };
   // 시상식 기준(원장님 12/5: 성장상은 내전 점수로, 래더 최고점 부문은 뺌)
-  const AW = { rateMin: 20, rateOpp: 5, runOpp: 3, growMin: 20, top: 3 }; // 12/6 원장님: 승률은 상대 5명 이상, 연승은 그 연승 안에 상대 3명 이상
+  const AW = { rateMin: 100, rateOpp: 5, runOpp: 3, growMin: 20, top: 3 }; // 12/6 원장님: 승률은 상대 5명 이상, 연승은 그 연승 안에 상대 3명 이상
 
   const kstDate = (time) => new Date(time + CFG.tz * 3600e3); // getUTC*로 읽으면 한국 시각
   const dayOf = (time) => kstDate(time).toISOString().slice(0, 10);
@@ -5109,6 +5117,42 @@ const MD = (() => {
     return rows.filter((x) => x.rank <= top);
   }
 
+  // 같은 해에 치른 내전만 사용한다. 맞대결은 이번 경기 결과를 반영하기 전에 판정한다.
+  function form(events,level,levelOf){
+    const stat=()=>({n:0,w:0,foes:new Set()});
+    const add=(s,g)=>{s.n++;if(g.win)s.w++;s.foes.add(g.foe)};
+    const tougher=stat(),close=stat(),months=new Map(),rivals=new Map(),run=new Set();
+    let w=0,bd=0,streak=0,turn=null;
+    for(const g of events){
+      if(g.win){w++;streak++;run.add(g.foe);if(run.size>=AW.runOpp)bd=Math.max(bd,streak);}
+      else{run.clear();streak=0;}
+      const month=+g.day.slice(5,7),bucket=months.get(month)||{...stat(),month};
+      add(bucket,g);months.set(month,bucket);
+      if(level>0&&levelOf(g.foe)>level)add(tougher,g);
+      const pair=rivals.get(g.foe)||{wins:0,n:0,first:0,last:[]};
+      if(pair.n>=5&&pair.wins*5>=2*pair.n&&pair.wins*5<=3*pair.n)add(close,g);
+      pair.n++;
+      if(g.win)pair.wins++;
+      if(pair.n<=5)pair.first=pair.wins;
+      pair.last.push(+g.win);if(pair.last.length>5)pair.last.shift();
+      rivals.set(g.foe,pair);
+    }
+    for(const [foe,r] of rivals){
+      if(r.n<10||r.first>1)continue;
+      const last=r.last.reduce((a,b)=>a+b,0);
+      if(last<3)continue;
+      const delta=(last-r.first)*20;
+      if(!turn||delta>turn.delta||delta===turn.delta&&r.n>turn.n)
+        turn={foe,first:r.first,last,delta,n:r.n};
+    }
+    const peak=[...months.values()].filter(s=>s.n>=20).sort((a,b)=>b.w*a.n-a.w*b.n||b.n-a.n||a.month-b.month)[0];
+    const eligible=(s,minFoes)=>s.n>=10&&s.foes.size>=minFoes&&s.w>0?s.w/s.n:null;
+    return {n:events.length,w,l:events.length-w,bd,no:rivals.size,tougher,close,turn,peak,
+      higherRate:eligible(tougher,3),closeRate:eligible(close,2),
+      peakRate:peak?.w?peak.w/peak.n:null,turnGain:turn?.delta};
+  }
+
+
   // 기록으로 셀 수 있는 부문(리그·클랜전·대상은 사이트가 운영진 기록으로 따로 셈)
   // Y: build()의 결과, opt: { ok(id) → 받을 수 있는 사람(정식·테스터 등), rateMin, growMin, top }
   function awards(Y, opt) {
@@ -5116,12 +5160,15 @@ const MD = (() => {
     const ok = o.ok || (() => true);
     const ppl = Object.entries((Y && Y.p) || {}).filter(([id, e]) => ok(id) && e.i);
     const per = (val, min) => ppl.map(([id, e]) => ({ ids: [id], key: id, v: val(e.i, e), e })).filter((x) => x.v != null && x.v >= (min == null ? 1 : min));
+    const annual=(val,min)=>o.form
+      ? [...o.form].filter(([id])=>ok(id)).map(([id,i])=>({ids:[id],key:id,v:val(i),e:{i}})).filter(x=>x.v!=null&&x.v>=min)
+      : per(val,min);
     const RN = { T: '테란', Z: '저그', P: '프로토스' };
     // 12/6 원장님 최종안: 내전왕·명경기 뺌, 최다패 더함, 이름은 'A 무게 있게' 묶음. 열쇠(k)는 그대로 둠
     const list = [
-      { k: 'irate', label: '무결점', rule: `내전 승률 1위(내전 ${o.rateMin}판 이상이고 상대한 클랜원이 ${o.rateOpp}명 이상)`, rows: per((i) => (i.n >= o.rateMin && (i.no || 0) >= o.rateOpp ? i.w / i.n : null), 0), sub: (x) => `${x.e.i.w}승 ${x.e.i.l}패 · 상대 ${x.e.i.no}명` },
-      { k: 'streak', label: '멈추지 않는 자', rule: `내전 최장 연승(그 연승 안에 서로 다른 상대가 ${o.runOpp}명 이상)`, rows: per((i) => i.bd || null, 2), sub: (x) => `${x.v}연승` },
-      { k: 'giant', label: '거인 사냥꾼', rule: '이변 승리 횟수 1위. ' + upsetRule, rows: per((i) => i.up), sub: (x) => `${x.v}번` },
+      { k: 'irate', label: '승률왕', rule: `내전 ${o.rateMin}판 이상, 상대 ${o.rateOpp}명 이상인 사람 중 승률이 높은 순입니다.`, rows: annual((i) => (i.n >= o.rateMin && (i.no || 0) >= o.rateOpp ? i.w / i.n : null), 0), sub: (x) => `${x.e.i.w}승 ${x.e.i.l}패 · 상대 ${x.e.i.no}명` },
+      { k: 'streak', label: '연승왕', rule: `가장 길게 이어간 내전 연승을 봅니다. 연승 중 ${o.runOpp}명 이상을 이겨야 합니다.`, rows: annual((i) => i.bd || null, 2), sub: (x) => `${x.v}연승` },
+      { k: 'giant', label: '이변 최다승', rule: '이변 승리 횟수 1위. ' + upsetRule, rows: per((i) => i.up), sub: (x) => `${x.v}번` },
       { k: 'grow', label: '대기만성', rule: `내전 점수가 가장 많이 오른 클랜원(내전 ${o.growMin}판 이상 · 처음 10판을 마친 점수에서 올해 마지막 점수까지)`,
         rows: per((i) => (i.n >= o.growMin && i.e && i.e.g != null ? i.e.g : null)), sub: (x) => `${x.e.i.e.b} → ${x.e.i.e.e}` },
       ...[['T', '강철 사령관'], ['Z', '군단의 군주'], ['P', '황금 함대장']].map(([r, nm]) => ({ k: 'race' + r, label: nm, rule: `${RN[r]} 내전 승수 1위`, rows: per((i) => (i.r[r] ? i.r[r][0] : null)), sub: (x) => `${RN[r]} ${x.e.i.r[r][0]}승 ${x.e.i.r[r][1]}패` })),
@@ -5138,7 +5185,7 @@ const MD = (() => {
     return list;
   }
 
-  const YS = { CFG, AW, build, awards, eloRun, isUpset, upsetRule };
+  const YS = { CFG, AW, build, form, awards, eloRun, isUpset, upsetRule };
   if (typeof module === 'object' && module && module.exports) module.exports = YS;
   else root.YS = YS;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -7952,14 +7999,42 @@ const THUG_HONORS = (() => {
   const day = time => new Date(time + 9 * 3600000).toISOString().slice(0,10);
   const ranks=[['joker','조커',1600],['jack','잭',1700],['ace','에이스',1800],['king','킹',1900],['god','갓',2000]];
   const special=['breaker','duel','reverse'];
+  // 캐릭터 성장의 기존 보상과 실전 훈장의 판수는 분리한다.
+  const volume=[
+    ['fifty',50,'단골손님'],['hundred',100,'내전 중독'],['twohundred',200,'붙박이'],
+    ['threehundred',300,'내전 지박령'],['fivehundred',500,'스타에 진심인 자'],
+    ['sevenhundred',700,'현생 어디 감'],['thousand',1000,'배틀넷 명예시민']
+  ];
+  const claimed=new Map(volume.map(([k,n])=>[n,k]));
+  const rulesAt=Date.parse('2026-12-21T00:00:51+09:00');
+  function counted(g){
+    const p=g.p;
+    return !g.lad&&!g.walkover&&(!g.kind||g.kind==='internal')&&p?.length===2&&
+      p[0].id!=null&&p[1].id!=null&&p[0].id!==p[1].id&&
+      ((p[0].w===1&&p[1].w===0)||(p[0].w===0&&p[1].w===1));
+  }
+  // 모든 시점의 내전은 전적 묶음에 실린다. 첫 적용 전 묶음도 같은 규칙으로 즉시 표시한다.
+  function withVolume(info,times){
+    const badges={...info.badges},proof={...info.proof};
+    const known=Number.isInteger(info.playN);
+    for(const [n,k] of claimed){
+      if(!known){delete badges[k];delete proof[k];}
+      const t=times[n-1];
+      if(t!=null&&(!proof[k]||t<proof[k].t)){
+        badges[k]=day(t);
+        proof[k]={t,n,backfill:t<=rulesAt||!!proof[k]};
+      }
+    }
+    return {...info,playN:Math.max(known?info.playN:0,times.length),badges,proof};
+  }
+
   const badges = [
     ['first','첫 발자국','내전 첫 승'],
     ['break','인간 승리','한 상대에게 내리 5판 이상 진 뒤 첫 승리'],
     ['rival','천적 극복','5판 이상 붙어 승률이 20% 이하였던 상대에게 승리'],
     ['tour','도장 깨기','서로 다른 클랜원 20명에게 승리'],
     ['races','삼족 정복','한국 시간 하루에 테란·저그·프로토스를 상대로 1대1 승리'],
-    ['hundred','백전노장','내전 100판'],
-    ['thousand','천판의 사나이','내전 1,000판'],
+    ...volume.map(([k,n,title])=>[k,title,'누적 내전 '+n.toLocaleString('ko-KR')+'판. 래더·부전승·승패 미확정 경기는 제외합니다.']),
     ['peak','한계 돌파','수집한 일별 래더 최고 점수 경신'],
     ['back','다시 돌아왔다','1대1 경기를 30일 이상 쉰 뒤 첫 승리'],
     ...ranks.map(([k,name,v])=>[k,name+' 달성',k==='god'?'종합 2,000점 이상. 최근 90일 내전에서 최고 래더 2,000점 이상인 상대 4명 이상과 12판 이상 치르고 승률 70% 이상을 기록하세요. 상대별 최근 3판까지 셉니다.':'등급전 '+v.toLocaleString('ko-KR')+'점 달성. 이후 등급이 내려가도 카드는 남습니다.']),
@@ -8024,7 +8099,7 @@ const THUG_HONORS = (() => {
           track={...track,tiersAt:prev?.tiersAt??stamp,qualified};
         }
       }
-      rows.set(p.id, { key, badges, give, high, lastPeak, track, proof:{...old?.proof}, run:0, beat:new Set(), n:0, rivals:new Map(), beaten:new Set(), races:new Set(), last:0, back:false });
+      rows.set(p.id, { key, badges, give, high, lastPeak, track, proof:{...old?.proof}, run:0, beat:new Set(), n:0, times:[], rivals:new Map(), beaten:new Set(), races:new Set(), last:0, back:false });
     }
     const result = new Map();
     for (const g of games.slice().sort((a,b) => a.t < b.t ? -1 : a.t > b.t ? 1 : 0)) {
@@ -8064,8 +8139,7 @@ const THUG_HONORS = (() => {
         const member = rows.has(foe.id);
         if (member) {
           r.n++;
-          if (r.n === 100) r.give('hundred',date);
-          if (r.n === 1000) r.give('thousand',date);
+          if(counted(g))r.times.push(time);
         }
         const opponent = member ? foe.id : foe.n ? 'external:' + foe.n.toLowerCase() : null;
         if (!opponent) continue;
@@ -8087,76 +8161,73 @@ const THUG_HONORS = (() => {
     }
     for (const [id,r] of rows) {
       const n = Math.max(r.n, ledger?.[r.key]?.n || 0);
-      const entry = { n, badges:r.badges };
+      const entry=withVolume({n,badges:r.badges,proof:r.proof,playN:ledger?.[r.key]?.playN},r.times);
+      // 승급 카드는 운영진이 기록한 대회 결과까지 합쳐 매번 다시 판정한다.
+      for(const [k] of ranks){delete entry.badges[k];delete entry.proof[k];}
+      if(!Object.keys(entry.proof).length)delete entry.proof;
       if(r.track)entry.track=r.track;
-      if(Object.keys(r.proof).length)entry.proof=r.proof;
       if (r.lastPeak) entry.lastPeak=r.lastPeak;
       if (ledger) ledger[r.key] = { ...entry, high:r.high };
       result.set(id,entry);
     }
     return result;
   }
-  // 개편 전 달성한 카드는 당시 기준으로 유지한다. 첫 관측은 새 승급 소식에서 제외한다.
+  // 과거 관측값에도 현행 환산식과 대회 가감점을 적용한다. 해당 등급을 한 번 달성하면 하락해도 유지한다.
   function promotions(info,person,events,now,bonus) {
     const track=info.track,points=track?.points;
-    if(!points?.length)return info;
     const tiers=typeof THUG_TIERS==='undefined'?require('./model.js').tiers:THUG_TIERS;
     const badges={...info.badges},proof={...info.proof},advances=[];
+    for(const [k] of ranks){delete badges[k];delete proof[k];}
+    if(!points?.length){
+      const m=person?.mix;
+      if(m)for(const [i,[k]] of ranks.entries())if(m.g>=i+3){
+        badges[k]=day(now);proof[k]={t:now,score:m.score,seed:true};
+      }
+      return {...info,badges,proof,advances};
+    }
     const limit=bonus.days*DAY;
     const since=track.tiersAt??now;
-    const oldRanks=[['joker',1550],['jack',1700],['king',1850],['god',2150]];
     const times=new Set(points.map(x=>x[0]));
     const conditions=track.qualified||[];
     for(const [at] of conditions)times.add(at);
-    const switchAt=bonus.warSince;
-    if(switchAt>=points[0][0]&&switchAt<=now)times.add(switchAt);
     times.add(since);
     for(const e of events){
       if(e.t>=points[0][0]&&e.t<=now)times.add(e.t);
       const expires=e.t+limit+1;
       if(expires>=points[0][0]&&expires<=now)times.add(expires);
     }
-    let i=0,j=0,v=null,last=null,qualified=false,prior=null,high=-1;
+    let i=0,j=0,v=null,qualified=false,prior=null,high=-1;
     for(const t of [...times].sort((a,b)=>a-b)){
       if(t>now)break;
       while(i<points.length&&points[i][0]<=t)v=points[i++][1];
       while(j<conditions.length&&conditions[j][0]<=t)qualified=conditions[j++][1];
-      if(v==null){last=null;prior=null;continue;}
+      if(v==null){prior=null;continue;}
       let war=0,league=0;
       for(const e of events){
         if(e.t>t||e.t<t-limit)continue;
         if(e.k!=='war')league+=e.pt;
-        else if(t<switchAt)league+=e.win?6:1;
         else war+=e.pt;
       }
       league=Math.min(bonus.max,league);
       const plus=Math.min(bonus.max,league+Math.min(bonus.warCap??5,Math.max(-(bonus.warCap??5),war)));
       const total=v+plus;
-      if(t<since){
-        for(const [k,cut] of oldRanks)if(total>=cut&&!badges[k]){
-          badges[k]=day(t);
-          proof[k]={t,score:total,previous:last,seed:t===track.seed,legacy:true};
-        }
-        last=total;
-        continue;
-      }
       const m=tiers.gradeOf(total,plus-league,qualified);
       const seed=t===since||t===track.seed||!prior;
       const level=m.g*5-(m.t||5);
-      if(!seed&&level>high){
+      if(t>since&&!seed&&level>high){
         advances.push({t,from:prior.name,to:m.name,before:prior.score,score:m.score,grade:m.g,promoted:m.g>prior.g});
       }
       high=Math.max(high,level);
-      for(const [k,,cut] of ranks)if((k==='god'?m.g===7:m.score>=cut)&&!badges[k]){
+      for(const [i,[k]] of ranks.entries())if(m.g>=i+3&&!badges[k]){
         badges[k]=day(t);
-        proof[k]={t,score:m.score,previous:prior?.score??null,seed};
+        proof[k]={t,score:m.score,previous:prior?.score??null,seed,backfill:t<since||t<=rulesAt};
       }
       prior=m;
     }
     return {...info,badges,proof,advances};
   }
 
-  return { badges, ranks, special, promotions, levels, calculate, day };
+  return { badges, ranks, special, promotions, levels, calculate, day, volume, counted, withVolume };
 })();
 if (typeof module === 'object' && module.exports) module.exports = THUG_HONORS;
 
@@ -8233,7 +8304,9 @@ const HALL = (() => {
   const badgeName=k=>badges.find(([key])=>key===k)?.[1]||'업적';
   const promoted=new WeakMap();
   const rankKeys=THUG_HONORS.ranks.map(r=>r[0]);
-  const trophyKeys=[...rankKeys,...THUG_HONORS.special];
+  const playGoals=new Map(THUG_HONORS.volume.map(([k,n])=>[k,n]));
+  const trophyKeys=[...rankKeys,...THUG_HONORS.special,...playGoals.keys()];
+  const legacyVolume=new WeakMap();
   const hasBadge=(p,k)=>badges.some(([id])=>id===k)&&!!earned(p).badges[k];
   const pinOf=(app,p)=>{const k=app.pinned(p);return k&&hasBadge(p,k)?k:null;};
   function pinTag(app,p){
@@ -8247,7 +8320,6 @@ const HALL = (() => {
     const foe=id=>DB.byId.get(id)?.short||'상대';
     const rank=THUG_HONORS.ranks.find(([id])=>id===k);
     if(rank){
-      if(r?.legacy)return '개편 전 달성 · 당시 종합 '+fmt.num(r.score)+'점';
       if(r)return (r.seed?'기존 달성 · ':'')+(k==='god'?'종합 ':'등급전 ')+(r.previous!=null?fmt.num(r.previous)+'점 → ':'')+fmt.num(r.score)+'점';
       if(p.mix&&k==='god'){
         const q=p.godStats;
@@ -8255,6 +8327,8 @@ const HALL = (() => {
       }
       if(p.mix&&p.mix.score<rank[2])return '등급전 '+fmt.num(p.mix.score)+'점 · '+fmt.num(rank[2]-p.mix.score)+'점 남음';
     }
+    const goal=playGoals.get(k);
+    if(goal)return '내전 '+fmt.num(stats.playN)+'판'+(stats.playN<goal?' · '+fmt.num(goal-stats.playN)+'판 남음':' · '+fmt.num(goal)+'판 달성');
     if(!r)return '';
     if(k==='breaker'){
       const best=stats.proof.best;
@@ -8269,14 +8343,14 @@ const HALL = (() => {
     return trophyKeys.filter(k=>info.badges[k]&&info.proof?.[k]).map(k=>{
       const r=info.proof[k];
       return {kind:'badge-'+k,badge:k,seed:!!r.seed,legacy:!!r.legacy,title:badgeName(k),detail:describe(p,k,info),
-        t:r.t,backfill:r.t<=(info.track?.seed||0),value:k,priority:9+rankKeys.indexOf(k),foe:r.foe};
+        t:r.t,backfill:!!r.backfill||r.t<=(info.track?.seed||0),value:k,priority:9+rankKeys.indexOf(k),foe:r.foe};
     });
   }
   let fallback, fallbackGames;
   function earned(p){
     const base=autoEarned(p),when=coffeeDay(p);
     let info=base;
-    if(base.track){
+    if(base.track||p.mix||rankKeys.some(k=>base.badges[k])){
       const last=promoted.get(p);
       if(last&&last.base===base&&last.mix===p.mix)info=last.info;
       else {
@@ -8288,9 +8362,16 @@ const HALL = (() => {
     return {...info,badges:{...info.badges,coffee:when}};
   }
   function autoEarned(p) {
-    if (p.honors?.badges) return p.honors;
+    if(p.honors?.badges){
+      if(Number.isInteger(p.honors.playN))return p.honors;
+      if(!legacyVolume.has(p)){
+        const times=(DB.byPerson.get(p.id)||[]).filter(THUG_HONORS.counted).map(g=>g.time).sort((a,b)=>a-b);
+        legacyVolume.set(p,THUG_HONORS.withVolume(p.honors,times));
+      }
+      return legacyVolume.get(p);
+    }
     if (fallbackGames !== DB.games) { fallback = calculate(DB.all, DB.games); fallbackGames = DB.games; }
-    return fallback.get(p.id) || { n:0, badges:{} };
+    return fallback.get(p.id) || { n:0,playN:0,badges:{} };
   }
   const level = p => earned(p).n;
   const button = (text, cls, fn) => h('button',{type:'button',class:cls,onclick:fn},text);
@@ -8491,6 +8572,46 @@ const HALL = (() => {
         bar(1,13,14,2,ink);bar(3,11,10,3,gold);bar(6,7,4,5,red);star(7,6,white);star(12,2,gold);break;
       case 'races':
         gem(5,1,gold,burn);gem(1,8,green,'#158463');gem(9,8,'#c397ff','#793abe');break;
+      case 'fifty':
+        // 청동 방패
+        bar(3,2,10,8,'#a4512a');bar(2,3,12,5,burn);
+        for(let j=0;j<5;j++){bar(3+j,9+j,10-j*2,1,'#a4512a');bar(4+j,8+j,8-j*2,1,'#ffae76');}
+        bar(4,3,8,6,'#ffd298');bar(5,4,6,5,'#843720');bar(6,9,4,2,burn);
+        star(7,6,white);bar(3,2,4,1,light);break;
+      case 'twohundred':
+        // 에메랄드와 월계수
+        for(let i=0;i<4;i++)for(const left of [true,false]){
+          const x=left?i:14-i;
+          bar(x,5+i*2,2,3,'#198968');bar(x,4+i*2,1,2,green);
+        }
+        bar(4,12,8,2,gold);bar(7,13,2,2,light);
+        for(let j=-4;j<=4;j++){const d=4-Math.abs(j);
+          bar(7-d,6+j,2*d+2,1,'#0d947b');bar(7-d,5+j,d+1,1,'#61fac0');}
+        star(7,4,white);bar(8,6,2,3,'#22dca3');break;
+      case 'threehundred':
+        // 보랏빛 유령
+        bar(3,4,10,9,'#7045bc');bar(5,2,6,12,'#ae77ff');bar(4,3,8,8,'#ceb2ff');
+        bar(2,8,2,6,'#8453e0');bar(12,8,2,6,'#8453e0');bar(3,6,10,6,'#ab79ff');
+        bar(4,6,8,4,ink);bar(5,6,2,3,light);bar(9,6,2,3,light);
+        bar(5,3,3,1,white);star(1,3,gold);star(14,10,light);break;
+      case 'fivehundred':
+        // 불꽃 별
+        for(const [x,y,h] of [[1,6,5],[3,3,10],[5,5,9],[7,0,15],[9,4,10],[11,3,10],[13,7,4]]){
+          bar(x,y,2,h,'#cb3346');bar(x,y+2,2,h-3,'#ff7a27');
+        }
+        bar(3,8,10,3,gold);bar(5,6,6,7,gold);bar(7,4,2,10,light);
+        bar(5,8,6,2,white);bar(7,6,2,6,white);break;
+      case 'sevenhundred':
+        // 날개 달린 모래시계
+        wing(0);wing(1);
+        bar(3,1,10,2,gold);bar(3,13,10,2,gold);
+        for(let j=0;j<5;j++){
+          for(const y of [3+j,12-j]){
+            bar(4+j,y,8-2*j,1,white);
+            if(j<3)bar(5+j,y,6-2*j,1,j===0&&y<7?'#78c5ff':burn);
+          }
+        }
+        bar(7,7,2,3,light);bar(6,11,4,1,gold);bar(5,12,6,1,gold);star(2,3,white);break;
       case 'hundred':
         bar(3,1,4,6,azure);bar(9,1,4,6,red);bar(5,4,6,4,blue);bar(3,7,10,6,burn);bar(5,5,6,10,burn);bar(4,7,8,5,gold);bar(5,6,6,7,gold);star(7,9,white);bar(9,8,1,3,light);break;
       case 'thousand':
@@ -8592,8 +8713,6 @@ const HALL = (() => {
     const [,title,rule]=badges.find(([k])=>k===key);
     const stats=earned(p),when=stats.badges[key];
     let status=when?when.replaceAll('-','.')+' 획득':'미획득';
-    const goal=key==='hundred'?100:key==='thousand'?1000:0;
-    if(!when&&goal&&stats.n<goal)status=fmt.num(stats.n)+'판 달성 · '+fmt.num(goal-stats.n)+'판 남음';
     if(!when&&key==='tour'){
       const opponents=new Set((DB.byPerson.get(p.id)||[]).filter(g=>g.internal&&g.winner>=0&&g.p[g.winner].id===p.id).map(g=>g.p[1-g.winner].id));
       if(opponents.size<20)status=opponents.size+'명에게 승리 · '+(20-opponents.size)+'명 남음';
@@ -8663,7 +8782,7 @@ const HALL = (() => {
     const tiles=h('div',{class:'hf-tiles'});
     const selected=pinOf(app,p);
     const list=[...badges].sort((a,b)=>{
-      const order=k=>rankKeys.includes(k)?0:THUG_HONORS.special.includes(k)?1:k===coffeeKey?3:2;
+      const order=k=>rankKeys.includes(k)?0:playGoals.has(k)?1:THUG_HONORS.special.includes(k)?2:k===coffeeKey?4:3;
       return order(a[0])-order(b[0]);
     });
     const request=app.state.newsTrophy;
@@ -8705,21 +8824,33 @@ const HALL = (() => {
           actions.append(wear);
         }
       }
-      const index=list.findIndex(([key])=>key===k);
-      const end=index<4?3:Math.min(16,6+3*Math.floor((index-4)/3));
-      tilesByKey.get(list[end][0]).after(details);
+      // 5개 등급과 7개 판수 훈장의 줄 길이가 다르므로 선택한 버튼의 실제 행을 따른다.
+      const row=active.dataset.row;
+      const last=[...tilesByKey.values()].filter(el=>el.dataset.row===row).at(-1);
+      last.after(details);
       if(top!==null){
         const shift=active.getBoundingClientRect().top-top;
         if(shift)window.scrollBy({top:shift,behavior:'instant'});
       }
     }
-    for(const [key,title] of list) {
-      const rank=rankKeys.includes(key);
-      if(key==='joker'||key==='breaker'||key==='first')tiles.append(h('h3',{class:'hf-label'},rank?'승급':key==='breaker'?'명승부':'개인 기록'));
-      const b=button([], 'hf-badge'+(got[key]?'':' locked')+(rank?' hf-grade':'')+(selected===key?' hf-pinned':''),()=>select(key));
+    const nextMedal=THUG_HONORS.volume.find(([,n])=>stats.playN<n);
+    const rows=[rankKeys.slice(0,3),rankKeys.slice(3),[...playGoals.keys()].slice(0,3),[...playGoals.keys()].slice(3,5),[...playGoals.keys()].slice(5),THUG_HONORS.special];
+    const simple=list.map(([k])=>k).filter(k=>!trophyKeys.includes(k)&&k!==coffeeKey);
+    for(let i=0;i<simple.length;i+=3)rows.push(simple.slice(i,i+3));
+    rows.push([coffeeKey]);
+    const headings={joker:'등급 달성',fifty:'판수 훈장',breaker:'명승부',first:'개인 기록'};
+    for(const [key,title] of list){
+      const rank=rankKeys.includes(key),goal=playGoals.get(key);
+      if(headings[key])tiles.append(h('h3',{class:'hf-label'},headings[key],
+        key==='fifty'?h('span',null,fmt.num(stats.playN)+'판'+(nextMedal?' · 다음 훈장까지 '+fmt.num(nextMedal[1]-stats.playN)+'판':' · 모두 획득')):null));
+      const b=button([], 'hf-badge'+(got[key]?'':' locked')+(rank?' hf-grade':'')+(goal?' hf-volume':'')+(selected===key?' hf-pinned':''),()=>select(key));
+      const row=rows.findIndex(group=>group.includes(key));
+      b.dataset.row=row;
+      b.style.gridColumn='span '+12/rows[row].length;
       b.dataset.badge=key;
-      b.setAttribute('aria-label',title+(got[key]?' 획득':' 미획득')+(selected===key?' · 대표 업적':''));
-      b.append(pixel(key),h('span',null,title),h('small',null,stats.proof?.[key]?.seed?'기존 달성':got[key]?shortDate(got[key]):rank?fmt.num(THUG_HONORS.ranks.find(x=>x[0]===key)[2])+'점':'미획득'));
+      b.setAttribute('aria-label',title+(goal?' '+fmt.num(goal)+'판':'')+(got[key]?' 획득':' 미획득')+(selected===key?' · 대표 업적':''));
+      const stamp=stats.proof?.[key]?.seed?'기존 달성':got[key]?shortDate(got[key]):rank?fmt.num(THUG_HONORS.ranks.find(x=>x[0]===key)[2])+'점':goal?fmt.num(Math.max(0,goal-stats.playN))+'판 남음':'미획득';
+      b.append(pixel(key),h('span',null,title),...(goal?[h('b',null,fmt.num(goal)+'판')]:[]),h('small',null,stamp));
       if(key===coffeeKey){
         b.classList.add('hf-coffee');
         if(!got[key])b.querySelector('small').textContent='방장 수여';
@@ -8736,7 +8867,7 @@ const HALL = (() => {
       h('span',{class:'hf-next'},next?next[1]+'까지 '+fmt.num(next[0]-n)+'판':'전설의 왕관과 날개 획득')),
       h('ol',null,levels.map(([at,title])=>h('li',{class:at<=n?'earned':''},
         h('b',null,fmt.num(at)+'판'),h('span',null,title),h('span',null,at<=n?'사용 중':fmt.num(at-n)+'판 남음')))),
-      h('p',{class:'note'},'승패가 정해진 내전을 셉니다. 한 번 받은 보상은 계속 쓸 수 있습니다.'));
+      h('p',{class:'note'},'캐릭터 성장은 클랜원끼리 만난 래더 경기도 포함합니다. 판수 훈장은 래더를 제외합니다. 이미 받은 성장 보상은 계속 쓸 수 있습니다.'));
     return h('section',{id:'pf-honors',class:'pnl hf-block'},
       h('div',{class:'pnl-h'},h('h2',null,'개인 업적'),h('span',{class:'hf-count'},count+' / '+badges.length)),
       h('div',{class:'hf-in'},tiles,grantControls(app,p,got.coffee),growth));
@@ -17575,7 +17706,7 @@ const CD = (() => {
       const a=activity;
       const detail=a.gain>0?'첫 20판 '+a.first+'승 → 최근 20판 '+a.recent+'승 (+'+a.gain+'%p)':
         [a.weeks>1?'최장 '+a.weeks+'주 연속 출전':'',a.comeback?'당일 설욕 '+a.comeback+'일':''].filter(Boolean).join(' · ');
-      text(x,'활동상 집계 '+a.n+'판 · '+a.days+'일 출전'+(detail?'   /   '+detail:''),L,y+4,F.s,'#b6ddff',{max:CW,full:true});
+      text(x,'시상 기준 '+a.n+'판 · '+a.days+'일 출전'+(detail?'   /   '+detail:''),L,y+4,F.s,'#b6ddff',{max:CW,full:true});
       y+=52;
     }
     const T = (d.titles || []).filter((t) => t && t.k);
@@ -17623,7 +17754,7 @@ const CD = (() => {
         const name=r.n.join(' · '),cap=c.sp?'특별상':(tied?'공동 ':'')+r.rank+'위';
         lab(cap,xx+45,yy-13,tied?82:64,color,tied?19:21);
         lab(name,xx+(tied?132:116),yy-13,tied?244:260,'#fff',24);
-        if(r.num)lab([r.num,c.k==='improve'||c.k==='grow'?r.sub:''].filter(Boolean).join('  ·  '),xx+46,yy+18,328,'#add2ff',21);
+        if(r.num)lab([r.num,['improve','grow','month','higher','turn','clutch','irate','wins'].includes(c.k)?r.sub:''].filter(Boolean).join('  ·  '),xx+46,yy+18,328,'#add2ff',21);
       });
       y+=h;
     });
@@ -18730,7 +18861,8 @@ const NS = (() => {
         seen.add(e.t);
         const foe=e.foe&&DB.byId.get(e.foe);
         const who=foe&&ok(foe)?[p.id,foe.id]:[p.id];
-        const title=nm(p)+', '+(foe?'‘'+e.title+'’ 달성':e.title);
+        const goal=THUG_HONORS.volume.find(([k])=>k===e.badge);
+        const title=goal?nm(p)+', 내전 '+fmt.num(goal[1])+'판 · '+e.title+' 획득':nm(p)+', '+(foe?'‘'+e.title+'’ 달성':e.title);
         out.push({...art('trophy',111,e.t,[x=>x.title],{title},e.detail,'#p--'+p.id,who,p),badge:e.badge});
       }
     }
@@ -19041,12 +19173,17 @@ const AWD = (() => {
   }
   // 기록 부문(YS) 숫자 글씨
   const NUM = {
-    irate: (x) => fmt.pct(x.v), streak: (x) => `${x.v}연승`, giant: (x) => `${x.v}번`,
+    irate: (x) => percent(x.v), streak: (x) => `${x.v}연승`, giant: (x) => `${x.v}번`,
     grow: (x) => `+${x.v}점`, raceT: (x) => `${x.v}승`, raceZ: (x) => `${x.v}승`, raceP: (x) => `${x.v}승`,
     rival: (x) => `${x.v}판`, war: (x) => `${x.v}승`, loss: (x) => `${x.v}패`,
   };
-  // 활동과 발전 부문 다음에 기존 기록 부문을 표시한다.
-  const ORDER = ['improve','days','weeks','return','irate', 'streak', 'league', 'war', 'giant', 'grow', 'raceT', 'raceZ', 'raceP', 'rival', 'loss'];
+  const contestKeys=['wins','irate','games','streak','improve','higher','month','turn','clutch'];
+  const activityKeys=['days','weeks','return'];
+  const ORDER=[...contestKeys,...activityKeys,'league','war','giant','grow','raceT','raceZ','raceP','rival','loss'];
+  const tierValue=p=>p.mix?p.mix.g*5-(p.mix.t||1):0;
+  const percent=v=>(Math.round(v*1000)/10).toFixed(1).replace(/\.0$/,'')+'%';
+  const record=s=>fmt.num(s.w)+'승 '+fmt.num(s.n-s.w)+'패';
+
 
   // 참여한 날짜와 주는 모두 한국 시간이다. 계정명이 아니라 합쳐진 회원 ID로 센다.
   const milestones=[
@@ -19057,10 +19194,10 @@ const AWD = (() => {
   let activityCache;
   function activityData(){
     const y=YEAR(), eligible=DB.ranked.filter(p=>okP(p.id));
-    const key=y+'|'+eligible.map(p=>p.id).join('|');
+    const key=y+'|'+eligible.map(p=>p.id+':'+tierValue(p)).join('|');
     if(activityCache?.games===DB.games&&activityCache.key===key)return activityCache;
     const byPlayer=new Map(eligible.map(p=>[p.id,{p,events:[]}]));
-    const games=DB.games.filter(g=>g.internal&&!g.lad&&!g.walkover&&g.winner>=0&&g.p[1-g.winner]?.w===0&&
+    const games=DB.games.filter(g=>g.internal&&THUG_HONORS.counted(g)&&
       Number.isFinite(g.time)&&kstYear(g.time)===y&&g.p.every(o=>byPlayer.has(o.id))).sort((a,b)=>a.time-b.time||a.i-b.i);
     for(const g of games){
       const day=KEY_RAW(g.time),week=Math.floor((Date.parse(day)/86400000+3)/7);
@@ -19068,7 +19205,8 @@ const AWD = (() => {
     }
     for(const x of byPlayer.values()){
       const e=x.events,seen=new Map(),revenge=new Set();
-      x.n=e.length;x.days=new Set(e.map(g=>g.day)).size;
+      Object.assign(x,YS.form(e,tierValue(x.p),id=>tierValue(byPlayer.get(id).p)));
+      x.days=new Set(e.map(g=>g.day)).size;
       let last,run=0;x.weeks=0;
       for(const g of e){
         if(last!==g.week){run=last===g.week-1?run+1:1;last=g.week;x.weeks=Math.max(x.weeks,run)}
@@ -19101,8 +19239,14 @@ const AWD = (() => {
   function activeAwards(top){
     const list=Array.from(activityData().byPlayer.values());
     const make=(k,label,rule,field,min,number,sub)=>({k,label,rule,
-      rows:rank(list.filter(x=>x[field]>=min).map(x=>({key:x.p.id,ids:[x.p.id],v:x[field],num:number(x),sub:sub(x)})),top)});
+      rows:rank(list.filter(x=>x[field]!=null&&x[field]>=min).map(x=>({key:x.p.id,ids:[x.p.id],v:x[field],num:number(x),sub:sub(x)})),top)});
     return [
+      make('wins','다승왕','올해 내전에서 이긴 판수가 많은 순입니다.','w',1,x=>fmt.num(x.w)+'승',x=>fmt.num(x.n)+'판'),
+      make('games','다전왕','승패와 관계없이 내전을 많이 치른 순입니다.','n',1,x=>fmt.num(x.n)+'판',record),
+      make('higher','대어 사냥꾼','현재 나보다 높은 티어의 상대 3명 이상과 총 10판 이상 치른 사람 중 승률이 높은 순입니다. 세부 티어까지 비교하며 수상 확정 시점의 티어로 마감합니다.','higherRate',0,x=>percent(x.higherRate),x=>record(x.tougher)+' · 상대 '+x.tougher.foes.size+'명'),
+      make('month','무패의 달','한 달에 내전 20판 이상을 치른 달 중 승률이 가장 높았던 한 달로 겨룹니다. 무패가 아니어도 입상할 수 있습니다.','peakRate',0,x=>percent(x.peakRate),x=>x.peak.month+'월 · '+record(x.peak)),
+      make('turn','천적 극복상','같은 상대와 10판 이상 치르고 첫 5판은 1승 이하, 최근 5판은 3승 이상이면 후보입니다. 개인별로 승률이 가장 많이 오른 상대 한 명을 기준으로 합니다.','turnGain',1,x=>'+'+x.turnGain+'%p',x=>(DB.byId.get(x.turn.foe)?.short||x.turn.foe)+' 상대 '+x.turn.first+'승 → '+x.turn.last+'승'),
+      make('clutch','강심장','경기 직전까지 올해 5판 이상 맞붙고 상대 전적이 승률 40~60%였던 경기에서의 승률입니다. 상대 2명 이상, 총 10판 이상이 기준입니다.','closeRate',0,x=>percent(x.closeRate),x=>record(x.close)+' · 상대 '+x.close.foes.size+'명'),
       make('improve','발전상','올해 첫 20판과 최근 20판을 비교해 승률이 많이 오른 순입니다. 40판 이상, 8일 이상 참여하고 두 구간에서 각각 3명 이상과 맞붙어야 합니다.','gain',1,x=>'+'+x.gain+'%p',x=>x.first*5+'% → '+x.recent*5+'%'),
       make('days','출석왕','내전을 치른 날짜가 많은 순입니다. 하루에 여러 판을 해도 하루로 셉니다.','days',1,x=>fmt.num(x.days)+'일',x=>fmt.num(x.n)+'판'),
       make('weeks','꾸준한 출전','한 주에 한 번 이상 내전을 치른 최장 연속 기간입니다. 월요일부터 일요일까지를 한 주로 봅니다.','weeks',2,x=>x.weeks+'주 연속',x=>x.days+'일 출전'),
@@ -19122,14 +19266,14 @@ const AWD = (() => {
     // 공동 순위가 많아도 누락하지 않는다. 확정 후에는 이 명단과 당시에 기록한 값만 시상한다.
     const cats=liveCats().map(c=>({k:c.k,label:c.label,rule:c.rule,...(c.pair?{pair:true}:{}),
       rows:c.rows.map(x=>({rank:x.rank,ids:x.ids,n:x.n,num:x.num,...(x.sub?{sub:x.sub}:{})}))}));
-    return {edition:2,cats,activity:activityGroups(),activityGames:activityData().total};
+    return {edition:2,contest:true,cats,activity:activityGroups(),activityGames:activityData().total};
   }
 
 
   function liveCats(top = 3) {
     const Y = Y0(), y = YEAR();
     let rec = [];
-    if (Y && typeof YS !== 'undefined') { try { rec = YS.awards(Y, { ok: okP, top }); } catch (e) { console.error(e); } }
+    if (Y && typeof YS !== 'undefined') { try { rec = YS.awards(Y, { ok: okP, top, form:activityData().byPlayer }); } catch (e) { console.error(e); } }
     const all = [...rec, leagueCat(y, top), warCat(y, top), ...activeAwards(top)];
     const out = ORDER.map((k) => all.find((c) => c.k === k)).filter(Boolean);
     for (const c of out) {
@@ -19138,10 +19282,11 @@ const AWD = (() => {
       if(c.k==='rival')c.rule='맞대결 횟수가 많은 조부터 두 사람이 함께 받습니다.';
       if(c.k==='loss')c.rule='올해 내전에서 패한 경기 수가 많은 순입니다.';
       for (const x of c.rows) {
+        if(c.k==='streak')x.sub='';
         x.n = x.ids.map((id) => (DB.byId.get(id) || {}).name || id);
         if (!x.num) x.num = NUM[c.k] ? NUM[c.k](x) : String(x.v);
         // 숫자가 덧붙임 글에 다시 들어 있으면 덧붙임 글을 숫자로 씀('159승' + '159승 113패' → '159승 113패')
-        if (x.sub && x.sub.includes(x.num)) { x.num = x.sub.replace(/^(테란|저그|프로토스) /, ''); x.sub = ''; }
+        if (x.sub && !contestKeys.includes(c.k) && x.sub.includes(x.num)) { x.num = x.sub.replace(/^(테란|저그|프로토스) /, ''); x.sub = ''; }
       }
     }
     return out;
@@ -19157,7 +19302,7 @@ const AWD = (() => {
     const src = fin ? fin.cats : liveCats(999);
     const out = src.map((c) => {
       const x = c.rows.find((r) => r.ids.includes(id));
-      return { k: c.k, label: c.label, rank: x ? x.rank : null, tied: !!x&&c.rows.some(r=>r!==x&&r.rank===x.rank), num: x ? x.num || '' : '', of: fin ? null : c.rows.length, pair: !!c.pair };
+      return { k: c.k, label: c.label, sub: x?.sub||'', rank: x ? x.rank : null, tied: !!x&&c.rows.some(r=>r!==x&&r.rank===x.rank), num: x ? x.num || '' : '', of: fin ? null : c.rows.length, pair: !!c.pair };
     });
     if (fin) {
       const p = DB.byId.get(id), nm = p ? lc(p.name) : '';
@@ -19225,7 +19370,6 @@ const AWD = (() => {
       ? `전체 내전 ${fmt.num(total)}판 중 승패 확정 ${fmt.num(y.nI)}판 기준`
       : `승패가 확정된 내전 ${fmt.num(y.nI)}판 기준`;
   }
-  const activityKeys=['improve','days','weeks','return'];
   const nameOf=(id,name)=>DB.byId.get(id)?.name||name||id;
   function awardLine(app,c){
     const winners=c.rows.filter(x=>x.rank<=3);
@@ -19269,7 +19413,8 @@ const AWD = (() => {
     const joined=new Set([...placed,...active,...(fin?sp.flatMap(c=>c.rows.flatMap(r=>r.ids)):[])]);
     const me=typeof ME!=='undefined'&&ME.state()==='ok'?ME.person():null;
     const primary=ranked.filter(c=>activityKeys.includes(c.k));
-    const rest=ranked.filter(c=>!activityKeys.includes(c.k));
+    const main=ranked.filter(c=>(!fin||fin.contest)&&contestKeys.includes(c.k));
+    const rest=ranked.filter(c=>!primary.includes(c)&&!main.includes(c));
     const kids=[
       h('header',{class:'aw-heading'},h('h1',null,y+' THUG 어워드'),
         typeof CD!=='undefined'&&CD.open?h('button',{class:'btn hot',type:'button',onclick:e=>CD.open('awards',{y},app,e.currentTarget)},'이미지 저장'):null),
@@ -19282,9 +19427,10 @@ const AWD = (() => {
     const section=(label,status,items)=>h('section',{class:'pnl aw-pnl','aria-label':label+' · '+status},
       h('div',{class:'pnl-h'},h('h2',null,label),h('span',{class:'aw-status'},status)),
       h('div',{class:'pnl-b flush'},listView(app,items)));
+    if(main.length)kids.push(section('올해의 내전',current,main));
     if(primary.length){
       const n=fin?.activityGames??activityData().total;
-      kids.push(section('활동과 발전',current,primary),h('p',{class:'aw-desc'},'활동과 발전 부문 및 내전 활동상은 올해 서열 대상자끼리 치른 내전 '+fmt.num(n)+'판을 한국 시간 기준으로 집계했습니다. 래더와 부전승, 승패가 정해지지 않은 경기는 제외했습니다.'));
+      kids.push(section('내전 활동',current,primary),h('p',{class:'aw-desc'},'올해의 내전과 활동 부문은 서열 대상자끼리 치른 내전 '+fmt.num(n)+'판을 한국 시간 기준으로 집계했습니다. 래더와 부전승, 승패가 정해지지 않은 경기는 제외했습니다.'));
     }
     if(groups.length)kids.push(activityList(app,groups,fin));
     if(rest.length){
@@ -19501,10 +19647,10 @@ const RCP = (() => {
     const stats=[a.weeks>=2?'최장 '+a.weeks+'주 연속 출전':null,a.comeback?'당일 설욕 '+a.comeback+'일':null].filter(Boolean);
     return h('section',{class:'rc-high'},h('h2',null,d.ranks.fin&&badges.length?'올해의 수상 기록':'올해의 활약'),
       badges.length?h('div',{class:'rc-honours'},badges):null,
-      a.n?h('p',null,'활동상 집계 '+fmt.num(a.n)+'판 · '+a.days+'일 출전'):null,
+      a.n?h('p',null,'시상 기준 '+fmt.num(a.n)+'판 · '+a.days+'일 출전'):null,
       stats.length?h('p',null,stats.join(' · ')):null,
       last?h('p',null,last):null,a.next?h('p',null,a.next):null,
-      h('p',{class:'rc-explain'},(d.ranks.fin?'':'아직 확정 전입니다. ')+'활동과 발전 부문은 서열 대상자끼리 치른 내전만 셉니다. 래더와 부전승은 제외합니다.'));
+      h('p',{class:'rc-explain'},(d.ranks.fin?'':'아직 확정 전입니다. ')+'올해의 내전과 활동 부문은 서열 대상자끼리 치른 내전만 셉니다. 래더와 부전승은 제외합니다.'));
   }
 
 
@@ -19514,7 +19660,7 @@ const RCP = (() => {
     return h('ul', { class: 'rc-ranks' }, R.rows.filter(r=>r.sp||r.rank).sort((a,b)=>a.rank-b.rank).map((r) => h('li', { class: r.rank === 1 ? 'top' : r.rank<=3 ? 'rc-placed' : '' },
       h('span', { class: 'rc-rk-l' }, r.label),
       h('span', { class: 'rc-rk-v' }, r.sp ? '수상' : r.rank ? `${r.tied?"공동 ":""}${r.rank}위${r.of ? ` (${r.of}${r.pair?'팀':'명'} 중)` : ''}` : (R.fin ? '입상권 밖' : '기록 없음')),
-      h('span', { class: 'rc-rk-n dim' }, r.num || ''))));
+      h('span', { class: 'rc-rk-n dim' }, [r.num,['month','higher','turn','clutch','irate'].includes(r.k)?r.sub:''].filter(Boolean).join(' · ')))));
   }
 
   function view(app, id) {
@@ -20604,7 +20750,7 @@ const ST = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "e0bf11a8c0"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "bb6828b0b5"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
