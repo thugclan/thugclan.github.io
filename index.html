@@ -2580,6 +2580,22 @@ a.aw-nm:hover { color: #fff; text-decoration: underline; text-underline-offset: 
  .aw-poll .pnl-h{padding-inline:12px}
 }
 
+.aw-groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:11px 0 0}
+.aw-group{display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;cursor:pointer;border:0;border-radius:6px;background:var(--control,var(--deep));color:var(--tx);font:730 15px/1.25 Pre,sans-serif;padding:6px 2px;white-space:nowrap}
+.aw-group span{font:650 13px/1.15 Pre,sans-serif;color:var(--sub);font-variant-numeric:tabular-nums}
+.aw-group[aria-pressed=true]{background:var(--sel,#ffcf5c);color:var(--sel-text,#201910)}
+.aw-group[aria-pressed=true] span{color:inherit}
+.aw-group:focus-visible{outline:2px solid var(--sys);outline-offset:2px}
+.aw-group:disabled{cursor:wait}
+.aw-ballot:only-child{grid-column:1/-1}
+@media(hover:hover){.aw-group:hover{filter:brightness(1.12)}}
+@media(max-width:600px){
+ .aw-groups{gap:4px}
+ .aw-group{font-size:14px;flex-direction:column;gap:3px}
+ .aw-group span{font-size:12px}
+}
+@media(max-width:360px){.aw-group{font-size:13px;letter-spacing:-.04em}}
+
 /* 개인 결산 '나의 2026'(recap.js, 2026-12-06) */
 .rc-range { font: var(--f-s); color: var(--sub); margin: -8px 0 0 18px; }
 .rc .cell-v { font: var(--f-m, var(--f-l)); }
@@ -19168,10 +19184,25 @@ const AWD = (() => {
   const ROWP = 'aw-';
   const rowId = (y) => ROWP + (y || YEAR());
   // 예전에 방장이 지정한 '올해의 떠그'는 그 해 명단에만 남긴다.
-  const POLLS = [
-    { kind: 'growth', label: '기량 발전상', desc: '올해 실력이 가장 많이 늘었다고 느낀 클랜원' },
-    { kind: 'thug', label: '올해의 떠그', desc: '올해 클랜에 가장 큰 힘이 된 클랜원' },
+  const POLL_GROUPS = [
+    { name: '대표상', items: [
+      { kind: 'growth', label: '기량 발전상', desc: '올해 실력이 가장 많이 늘었다고 느낀 클랜원' },
+      { kind: 'thug', label: '올해의 떠그', desc: '올해 클랜에 가장 큰 힘이 된 클랜원' },
+    ] },
+    { name: '명승부', items: [
+      { kind: 'strategist', label: '올해의 전략가', desc: '예상 밖의 빌드나 타이밍으로 허를 찌른 클랜원' },
+      { kind: 'comeback', label: '역전의 명수', desc: '다 졌다고 생각한 경기를 뒤집어 가장 기억에 남는 클랜원' },
+    ] },
+    { name: '연습', items: [
+      { kind: 'coach', label: '올해의 스승', desc: '리플레이를 함께 보거나 빌드를 짚어 주며 내 실력을 키워 준 클랜원' },
+      { kind: 'practice', label: '최고의 연습 상대', desc: '어려운 종족전이나 빌드를 익힐 때까지 몇 판이고 같이 해 준 클랜원' },
+    ] },
+    { name: '클랜 생활', items: [
+      { kind: 'welcome', label: '신입 길잡이', desc: '새로 온 사람에게 먼저 말을 걸고 첫 내전을 함께한 클랜원' },
+      { kind: 'mood', label: '분위기 메이커', desc: '내전이나 단톡방에서 다 같이 웃을 일을 만든 클랜원' },
+    ] },
   ];
+  const POLLS = POLL_GROUPS.flatMap(group => group.items);
   const oldSpecial = { t: '올해의 떠그', d: '클랜에 가장 큰 힘이 된 사람' };
   const SPK = [
     { t: '방장의 선택', d: '기록에 남지 않는 공로' },
@@ -19191,7 +19222,7 @@ const AWD = (() => {
   const isAdmin = () => !!(LIVE && LIVE.isAdmin && LIVE.isAdmin());
   const kstYear = (ms) => +KEY_RAW(ms).slice(0, 4);
   const hasManual = () => spOf().some(x => x.t === oldSpecial.t);
-  const polls = () => hasManual() ? POLLS.slice(0, 1) : POLLS;
+  const polls = () => hasManual() ? POLLS.filter(p => p.kind !== 'thug') : POLLS;
   const isPoll = c => POLLS.some(p => c.k === 'poll_' + p.kind);
   let closedPoll = null;
 
@@ -19532,7 +19563,7 @@ const AWD = (() => {
     const panel = h('section', {class:'pnl aw-poll', 'aria-label':'클랜원 투표'},
       h('div', {class:'pnl-h'}, h('h2', null, '클랜원 투표'), status), body, message);
     const drafts = {};
-    let seq = 0, timer, voter, busy = false;
+    let seq = 0, timer, voter, busy = false, groupIndex = 0;
     const verify = () => h('a', {class:'btn', href:'#me'}, '본인 확인');
     const retry = () => h('button', {type:'button', class:'btn', onclick:reload}, '다시 불러오기');
     function failed(reason, writing) {
@@ -19601,11 +19632,28 @@ const AWD = (() => {
       }
       const eligible = r.eligible && DB.ranked.some(p => p.id === voter);
       const candidates = eligible && DB.ranked.filter(p => p.id !== voter).sort((a,b) => a.name.localeCompare(b.name, 'ko', {sensitivity:'base'}));
-      status.textContent = '12월 31일까지 · 한국 시간';
-      const info = h('p', {class:'aw-desc'}, '부문별로 본인을 제외한 1명에게 투표하세요. 마감 전까지 변경하거나 취소할 수 있습니다. 득표수는 1월 1일에 공개됩니다.');
+      const available = polls();
+      const done = items => items.filter(p => r.mine?.[p.kind]).length;
+      status.textContent = (eligible ? '내 투표 ' + done(available) + '/' + available.length + ' · ' : '') + '12월 31일까지';
+      const info = h('p', {class:'aw-desc'}, '원하는 부문만 골라 본인을 제외한 1명에게 투표하세요. 12월 31일까지 변경·취소할 수 있고, 득표수는 1월 1일에 공개됩니다. (한국 시간)');
       const auth = r.self || LIVE.who?.state === 'ok';
       const notice = !eligible ? h('div', {class:'aw-poll-notice'}, h('p', {class:'aw-desc'}, auth ? pollErrors.ineligible : pollErrors.key), auth ? null : verify()) : null;
-      body.replaceChildren(info, h('div', {class:'aw-ballots'}, polls().map(p => ballot(p, r, candidates))));
+      const choices = h('div', {class:'aw-ballots', id:'aw-poll-items', 'aria-live':'polite'});
+      const groups = POLL_GROUPS.map(g => ({name:g.name, items:g.items.filter(p => available.includes(p))}));
+      function show(i) {
+        groupIndex = i;
+        buttons.forEach((button,j) => button.setAttribute('aria-pressed',String(i===j)));
+        choices.replaceChildren(...groups[i].items.map(p => ballot(p,r,candidates)));
+      }
+      const buttons = groups.map(({name,items},i) => {
+        const count = done(items);
+        return h('button', {type:'button',class:'aw-group','aria-controls':choices.id,
+          'aria-label':name + (eligible ? ' · '+items.length+'개 중 '+count+'개 투표' : ''),
+          onclick:() => { if (!busy && groupIndex !== i) { message.textContent=''; show(i); } }},
+          name, eligible ? h('span',null,count === items.length ? '완료' : count+'/'+items.length) : null);
+      });
+      show(groupIndex);
+      body.replaceChildren(info, h('div', {class:'aw-groups', role:'group','aria-label':'투표 부문 선택'}, buttons), choices);
       if (notice) body.append(notice);
       const remaining = Date.parse((y+1)+'-01-01T00:00:00+09:00') - Date.now();
       clearTimeout(timer);
@@ -21014,7 +21062,7 @@ const ST = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "978bf24eea"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "e14413c254"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
