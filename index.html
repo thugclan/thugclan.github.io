@@ -2547,6 +2547,39 @@ a.aw-nm:hover { color: #fff; text-decoration: underline; text-underline-offset: 
 .aw-event-head .aw-subtitle{display:inline-block;margin-left:8px;font:600 13px/1.4 Pre,sans-serif;color:var(--sub)}
 .aw-page .aw-event-head h3{letter-spacing:-.02em;word-break:keep-all}
 
+/* 클랜원 투표 */
+.aw-poll .pnl-h{flex-wrap:wrap;gap:2px 10px;padding-block:7px}
+.aw-poll .pnl-b:not(.flush){padding:10px 12px 12px}
+.aw-poll .pnl-b:empty{display:none}
+.aw-poll .aw-status,.aw-participation,.aw-choice,.aw-cancel,.aw-poll-msg{font:650 14px/1.45 Pre,sans-serif}
+.aw-ballots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.aw-ballot{min-width:0;padding:12px 14px;background:var(--deep);border-radius:8px}
+.aw-ballot .aw-event-head{margin-bottom:0}
+.aw-participation{color:var(--sys);white-space:nowrap}
+.aw-pick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
+.aw-pick .field{min-width:0;font:600 16px/1.4 Pre,sans-serif;text-overflow:ellipsis}
+.aw-poll .btn,.aw-pick .field{height:44px}
+.aw-poll .btn:disabled{filter:saturate(.25);color:#d9dce6;opacity:.68;cursor:default}
+.aw-choice,.aw-poll-notice{display:flex;gap:6px 12px;align-items:center;justify-content:space-between}
+.aw-choice{color:var(--sub);overflow-wrap:anywhere;margin-bottom:-6px}
+.aw-choice b{color:var(--name)}
+.aw-poll-notice{flex-wrap:wrap}
+.aw-ballots+.aw-poll-notice{margin-top:10px}
+.aw-cancel{flex:none;color:var(--link);padding:0 3px;min-height:44px;cursor:pointer;border:0;background:none}
+.aw-cancel:hover{text-decoration:underline}
+.aw-poll .btn:focus-visible{box-shadow:inset 0 0 0 2px #fff}
+.aw-poll-msg:not(:empty){color:var(--sys);padding:8px 14px 12px;margin:0}
+@media(max-width:800px){
+ .aw-ballots{grid-template-columns:1fr;gap:8px}
+ .aw-ballot{padding:10px}
+ .aw-poll .pnl-b:not(.flush){padding:8px}
+ .aw-poll .btn{padding:0 10px}
+}
+@media(max-width:400px){
+ .aw-poll .aw-status,.aw-participation{font-size:12px}
+ .aw-poll .pnl-h{padding-inline:12px}
+}
+
 /* 개인 결산 '나의 2026'(recap.js, 2026-12-06) */
 .rc-range { font: var(--f-s); color: var(--sub); margin: -8px 0 0 18px; }
 .rc .cell-v { font: var(--f-m, var(--f-l)); }
@@ -19134,13 +19167,17 @@ const AWD = (() => {
   const YEAR = () => (Y0() ? Y0().y : 2026);
   const ROWP = 'aw-';
   const rowId = (y) => ROWP + (y || YEAR());
-  // 방장(클랜 마스터)이 고르는 상 세 가지(12/6 원장님: 대상·특별상에도 뜻이 있게, 떠그 유스는 칭호로). 한 상에 여러 사람도 됨
+  // 예전에 방장이 지정한 '올해의 떠그'는 그 해 명단에만 남긴다.
+  const POLLS = [
+    { kind: 'growth', label: '기량 발전상', desc: '올해 실력이 가장 많이 늘었다고 느낀 클랜원' },
+    { kind: 'thug', label: '올해의 떠그', desc: '올해 클랜에 가장 큰 힘이 된 클랜원' },
+  ];
+  const oldSpecial = { t: '올해의 떠그', d: '클랜에 가장 큰 힘이 된 사람' };
   const SPK = [
-    { t: '올해의 떠그', d: '클랜에 가장 큰 힘이 된 사람' },
     { t: '방장의 선택', d: '기록에 남지 않는 공로' },
     { t: '떠그 유스', d: '떠그 유스 소속 중 방장이 선정' },
   ];
-  const SPMAX = 9; // 세 상을 합쳐 받는 사람 수
+  const SPMAX = 9; // 특별상을 받는 사람 수
   // 소식지 띠 '어워드' 줄이 보이는 때(한국 날짜). 그 밖에도 #awards 주소로는 들어올 수 있음
   const BAND = { from: '-12-20', to: '-01-31' };
   const KEY_RAW = (t) => new Date(t + 9 * 3600e3).toISOString().slice(0, 10);
@@ -19153,6 +19190,36 @@ const AWD = (() => {
   const spOf = (y) => { const r = rowOf(y); return r && Array.isArray(r.sp) ? r.sp.filter((x) => x && cutS(x.t, 20) && cutS(x.n, 40)) : []; };
   const isAdmin = () => !!(LIVE && LIVE.isAdmin && LIVE.isAdmin());
   const kstYear = (ms) => +KEY_RAW(ms).slice(0, 4);
+  const hasManual = () => spOf().some(x => x.t === oldSpecial.t);
+  const polls = () => hasManual() ? POLLS.slice(0, 1) : POLLS;
+  const isPoll = c => POLLS.some(p => c.k === 'poll_' + p.kind);
+  let closedPoll = null;
+
+  // 마감된 전체 득표 명단과 부문별 투표 수가 일치할 때만 저장한다.
+  function closedResult(r, y) {
+    if (!r?.ok || r.year !== y || r.open !== false || !r.results || !r.counts) return null;
+    for (const {kind} of POLLS) {
+      const rows = r.results[kind] ?? [], ids = new Set();
+      if (!Array.isArray(rows)) return null;
+      let sum = 0;
+      for (const row of rows) {
+        if (!row?.id || ids.has(row.id) || !Number.isInteger(row.votes) || row.votes < 1) return null;
+        ids.add(row.id);
+        sum += row.votes;
+      }
+      if (sum !== (r.counts[kind] ?? 0)) return null;
+    }
+    return { year: y, results: r.results };
+  }
+  function pollCats(top, tally) {
+    if (!tally || tally.year !== YEAR()) return [];
+    return polls().map(({kind, label, desc}) => ({
+      k: 'poll_' + kind, label, rule: desc + '을 뽑는 클랜원 투표입니다. 득표수가 같으면 공동 순위입니다.',
+      rows: rank((tally.results[kind] || []).map(({id, votes, name}) => ({
+        key: id, ids: [id], n: [DB.byId.get(id)?.name || name || id], v: votes, num: votes + '표'
+      })), top)
+    }));
+  }
 
   /* ---------- 순위 ---------- */
   // 같은 값은 같은 등수, 그다음 등수는 건너뜀(1, 1, 3). YS.awards와 같은 규칙
@@ -19305,15 +19372,15 @@ const AWD = (() => {
       next:next?'활동상 '+next.label.slice(-1)+'메달까지 '+[next.n>x.n?(next.n-x.n)+'판':null,next.days>x.days?(next.days-x.days)+'일':null].filter(Boolean).join(' · ')+' 더 필요':'',
       weeks:x?.weeks||0,first:x?.first,recent:x?.recent,gain:x?.gain,comeback:x?.comeback||0};
   }
-  function snapshot(){
+  function snapshot(tally = closedPoll){
     // 공동 순위가 많아도 누락하지 않는다. 확정 후에는 이 명단과 당시에 기록한 값만 시상한다.
-    const cats=liveCats().map(c=>({k:c.k,label:c.label,rule:c.rule,...(c.pair?{pair:true}:{}),
+    const cats=liveCats(3, tally).map(c=>({k:c.k,label:c.label,rule:c.rule,...(c.pair?{pair:true}:{}),
       rows:c.rows.map(x=>({rank:x.rank,ids:x.ids,n:x.n,num:x.num,...(x.sub?{sub:x.sub}:{})}))}));
     return {edition:2,contest:true,cats,activity:activityGroups(),activityGames:activityData().total};
   }
 
 
-  function liveCats(top = 3) {
+  function liveCats(top = 3, tally = closedPoll) {
     const Y = season(), y = YEAR();
     let rec = [];
     if (Y && typeof YS !== 'undefined') { try { rec = YS.awards(Y, { ok: okP, top, form:activityData().byPlayer }); } catch (e) { console.error(e); } }
@@ -19328,7 +19395,7 @@ const AWD = (() => {
         if (x.sub && ['war','raceT','raceZ','raceP','rival','loss'].includes(c.k)) { x.num = x.sub.replace(/^(테란|저그|프로토스) /, ''); x.sub = ''; }
       }
     }
-    return out;
+    return [...pollCats(top, tally), ...out];
   }
   // 보이는 부문: 확정했으면 저장된 것, 아니면 지금 순위
   function cats() {
@@ -19345,18 +19412,18 @@ const AWD = (() => {
     });
     if (fin) {
       const p = DB.byId.get(id), nm = p ? lc(p.name) : '';
-      for (const K of SPK) for (const x of spOf()) if (x.t === K.t && nm && x.n === nm) out.unshift({ k: 'sp', label: K.t, rank: 1, num: '', of: null, sp: true });
+      for (const K of [oldSpecial, ...SPK]) for (const x of spOf()) if (x.t === K.t && nm && x.n === nm) out.unshift({ k: 'sp', label: K.t, rank: 1, num: '', of: null, sp: true });
     }
     return { fin: !!fin, rows: out, activity:fin&&!fin.edition?null:activityFor(id) };
   }
-  // 방장 몫 세 상의 줄. open: 받는 사람까지 보임(확정 뒤·운영진), 아니면 이름만 두고 '1월 1일 발표'
-  const spCats = (open) => SPK.map((K, j) => {
+  // 기존 특별상 번호(sp0~2)는 유지한다.
+  const spCats = (open) => [oldSpecial, ...SPK].map((K, j) => {
     const got = open ? spOf().filter((x) => x.t === K.t) : [];
     const ps = got.map((x) => CLp(x.n));
     const whys = got.map((x) => cutS(x.why, 60)).filter(Boolean);
     return { k: 'sp' + j, label: K.t, rule: `방장이 고름 · ${K.d}`, sp: true,
       rows: got.length ? [{ rank: 1, ids: got.map((x, k) => (ps[k] ? ps[k].id : x.n)), n: got.map((x, k) => (ps[k] ? ps[k].name : x.n)), num: '', sub: whys.join(' · ') }] : [],
-      wait: open && finOf() ? null : '1월 1일 발표' };
+      wait: (open && finOf()) || (!j && !hasManual()) ? null : '1월 1일 발표' };
   }).filter((c) => c.rows.length || c.wait);
   const CLp = (name) => { try { return (typeof CL !== 'undefined' && CL.personByName && CL.personByName(name)) || null; } catch { return null; } };
 
@@ -19399,7 +19466,7 @@ const AWD = (() => {
 
   // 부문별 선정 기준
   function awardRule(c) {
-    return c.sp ? c.rule : c.rule + (c.k === 'league' ? ' · 금·은·동메달 수가 모두 같으면 공동 순위입니다.'
+    return c.sp || isPoll(c) ? c.rule : c.rule + (c.k === 'league' ? ' · 금·은·동메달 수가 모두 같으면 공동 순위입니다.'
       : c.k === 'rival' ? ' · 맞대결 수가 같은 조는 공동 순위입니다.'
         : ' · 같은 기록은 공동 순위입니다.');
   }
@@ -19421,7 +19488,7 @@ const AWD = (() => {
           h('span',{class:'aw-medal'},cup(x.rank,2),h('b',null,(hasTie(x.rank)?'공동 ':'')+x.rank+'위')),
           h('div',{class:'aw-result'},h('div',{class:'aw-person'},names(x)),x.num?h('b',null,x.num):null,x.sub?h('small',null,x.sub):null),
           h('span',{class:'aw-cast'},x.ids.map(id=>x.rank===1?figOf(app,id):DB.byId.get(id)?app.icon(DB.byId.get(id),24):null))
-        ))):h('p',{class:'note'},'아직 조건을 채운 사람이 없습니다.'));
+        ))):h('p',{class:'note'},isPoll(c)?'투표가 없었습니다.':'아직 조건을 채운 사람이 없습니다.'));
   }
   function activityList(app,groups,fin){
     return h('section',{class:'pnl aw-earned'},h('div',{class:'pnl-h'},h('h2',null,'내전 활동상'),h('span',{class:'aw-status'},fin?'수상 확정':'현재 달성자')),
@@ -19442,6 +19509,132 @@ const AWD = (() => {
   function listView(app,all){
     return h('ul',{class:'aw-list'},all.map(c=>line(app,c,{wait:c.wait})));
   }
+
+  /* ---------- 클랜원 투표 ---------- */
+  const pollErrors = {
+    pass: '입장 정보가 만료됐습니다. 클랜에 다시 입장해 주세요.',
+    key: '투표하려면 먼저 본인 확인을 해 주세요.',
+    ineligible: '서열에 등록된 클랜원만 투표할 수 있습니다.',
+    self: '본인에게는 투표할 수 없습니다.',
+    candidate: '지금은 이 클랜원을 선택할 수 없습니다. 명단을 다시 확인해 주세요.',
+    closed: '투표가 마감됐습니다.',
+    year: '해당 연도의 투표를 확인할 수 없습니다.',
+    data: '투표 정보를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.',
+  };
+  async function pollRequest(y, kind = null, target = null) {
+    if (!LIVE?.awardPoll || LIVE.offline) return null;
+    try { return await LIVE.awardPoll(y, kind, target); } catch { return null; }
+  }
+  function pollPanel(app, y, onResults) {
+    const status = h('span', {class:'aw-status'});
+    const body = h('div', {class:'pnl-b'});
+    const message = h('p', {class:'aw-poll-msg', role:'status'});
+    const panel = h('section', {class:'pnl aw-poll', 'aria-label':'클랜원 투표'},
+      h('div', {class:'pnl-h'}, h('h2', null, '클랜원 투표'), status), body, message);
+    const drafts = {};
+    let seq = 0, timer, voter, busy = false;
+    const verify = () => h('a', {class:'btn', href:'#me'}, '본인 확인');
+    const retry = () => h('button', {type:'button', class:'btn', onclick:reload}, '다시 불러오기');
+    function failed(reason, writing) {
+      status.textContent = '확인 필요';
+      message.textContent = '';
+      const error = pollErrors[reason] || (writing ? '투표 반영 여부를 확인하지 못했습니다. 다시 불러와 확인해 주세요.' : '투표 정보를 불러오지 못했습니다. 연결을 확인해 주세요.');
+      body.replaceChildren(h('div', {class:'aw-poll-notice'}, h('p', {class:'aw-desc', role:'alert'}, error),
+        reason === 'key' ? verify() : null, retry()));
+    }
+    function ballot({kind, label, desc}, r, candidates) {
+      const id = 'aw-poll-' + kind, mine = r.mine?.[kind];
+      const picked = mine && (DB.byId.get(mine)?.name || mine);
+      const title = h('div', {class:'aw-event-head'}, h('h3', null, candidates ? h('label', {for:id}, label) : label),
+        h('span', {class:'aw-participation'}, (r.counts?.[kind] || 0) + '명 참여'));
+      const help = h('p', {class:'aw-desc', id:id+'-desc'}, desc);
+      if (!candidates) return h('div', {class:'aw-ballot'}, title, help);
+      const select = h('select', {id, class:'field', required:true, 'aria-describedby':id+'-desc'},
+        h('option', {value:''}, '클랜원 선택'), candidates.map(p => h('option', {value:p.id}, p.name)));
+      select.value = drafts[kind] ?? mine ?? '';
+      const submit = h('button', {type:'submit', class:'btn hot', 'aria-label':label + (mine ? ' 투표 변경' : ' 투표하기')}, mine ? '변경하기' : '투표하기');
+      const update = () => { submit.disabled = !select.value || select.value === mine; };
+      select.addEventListener('change', () => { drafts[kind] = select.value; update(); });
+      update();
+      const cancel = mine ? h('button', {type:'button', class:'aw-cancel', 'aria-label':label+' 투표 취소', onclick:() => {
+        if (!busy && window.confirm(label + ' 투표를 취소할까요?')) send(null);
+      }}, '투표 취소') : null;
+      const form = h('form', {class:'aw-ballot', 'data-kind':kind, 'aria-label':label, onsubmit:e => {
+        e.preventDefault();
+        if (select.value && select.value !== mine) send(select.value);
+      }}, title, help, h('div', {class:'aw-pick'}, select, submit),
+        mine ? h('div', {class:'aw-choice'}, h('span', null, '내 선택 · ', h('b', null, picked)), cancel) : null);
+      async function send(target) {
+        if (busy || !panel.isConnected || finOf() || y !== YEAR()) return;
+        busy = true;
+        const request = ++seq;
+        body.querySelectorAll('select,button').forEach(el => { el.disabled = true; });
+        message.textContent = label + ' 투표를 저장하고 있습니다.';
+        const next = await pollRequest(y, kind, target);
+        if (seq !== request || !panel.isConnected) return;
+        busy = false;
+        if (next?.reason === 'closed') return reload();
+        if (!next?.ok || next.year !== y || (next.mine?.[kind] || null) !== target) return failed(next?.reason, true);
+        delete drafts[kind];
+        render(next);
+        message.textContent = label + (target ? ' 투표를 저장했습니다.' : ' 투표를 취소했습니다.');
+        body.querySelector('#'+id)?.focus({preventScroll:true});
+      }
+      return form;
+    }
+    function render(r) {
+      if (!r?.ok || r.year !== y) return failed(r?.reason);
+      if (r.open !== true) {
+        const tally = closedResult(r, y);
+        if (!tally) return failed('data');
+        closedPoll = tally;
+        const items = pollCats(3, tally);
+        status.textContent = '투표 마감';
+        body.className = 'pnl-b flush';
+        body.replaceChildren(listView(app, items));
+        onResults(items);
+        return;
+      }
+      if (r.self !== voter) {
+        voter = r.self;
+        for (const p of POLLS) delete drafts[p.kind];
+      }
+      const eligible = r.eligible && DB.ranked.some(p => p.id === voter);
+      const candidates = eligible && DB.ranked.filter(p => p.id !== voter).sort((a,b) => a.name.localeCompare(b.name, 'ko', {sensitivity:'base'}));
+      status.textContent = '12월 31일까지 · 한국 시간';
+      const info = h('p', {class:'aw-desc'}, '부문별로 본인을 제외한 1명에게 투표하세요. 마감 전까지 변경하거나 취소할 수 있습니다. 득표수는 1월 1일에 공개됩니다.');
+      const auth = r.self || LIVE.who?.state === 'ok';
+      const notice = !eligible ? h('div', {class:'aw-poll-notice'}, h('p', {class:'aw-desc'}, auth ? pollErrors.ineligible : pollErrors.key), auth ? null : verify()) : null;
+      body.replaceChildren(info, h('div', {class:'aw-ballots'}, polls().map(p => ballot(p, r, candidates))));
+      if (notice) body.append(notice);
+      const remaining = Date.parse((y+1)+'-01-01T00:00:00+09:00') - Date.now();
+      clearTimeout(timer);
+      if (remaining > 0 && remaining < 86400e3) timer = setTimeout(reload, remaining + 500);
+    }
+    async function reload() {
+      const request = ++seq;
+      busy = false;
+      status.textContent = '';
+      message.textContent = '투표 정보를 불러오고 있습니다.';
+      body.replaceChildren();
+      const result = await pollRequest(y);
+      if (!panel.isConnected || request !== seq) return;
+      message.textContent = '';
+      render(result);
+    }
+    if (app.onLeave) {
+      const refresh = () => { if (panel.isConnected && !busy && !closedPoll) reload(); };
+      window.addEventListener('thug:me', refresh);
+      window.addEventListener('thug:net', refresh);
+      app.onLeave(() => {
+        clearTimeout(timer);
+        window.removeEventListener('thug:me', refresh);
+        window.removeEventListener('thug:net', refresh);
+      });
+    }
+    reload();
+    return panel;
+  }
   function view(app){
     const y=YEAR(),fin=finOf(),Y=Y0(),ranked=cats(),groups=activityGroups();
     const sp=spCats(!!fin||isAdmin());
@@ -19454,12 +19647,13 @@ const AWD = (() => {
     const primary=ranked.filter(c=>activityKeys.includes(c.k));
     const main=ranked.filter(c=>(!fin||fin.contest)&&contestKeys.includes(c.k));
     const fun=ranked.filter(c=>c.k==='loss'&&c.label==='최다패');
-    const rest=ranked.filter(c=>!primary.includes(c)&&!main.includes(c)&&!fun.includes(c));
+    const rest=ranked.filter(c=>!isPoll(c)&&!primary.includes(c)&&!main.includes(c)&&!fun.includes(c));
+    const totalCount=h('strong',null,joined.size+'명'), placedCount=h('strong',null,placed.size+'명');
     const kids=[
       h('header',{class:'aw-heading'},h('h1',null,y+' THUG 어워드'),
         typeof CD!=='undefined'&&CD.open?h('button',{class:'btn hot',type:'button',onclick:e=>CD.open('awards',{y},app,e.currentTarget)},'이미지 저장'):null),
-      h('div',{class:'aw-score'},h('div',null,h('strong',null,joined.size+'명'),h('span',null,fin?'전체 수상자':'현재 수상권')),
-       h('div',null,h('strong',null,placed.size+'명'),h('span',null,'부문별 1~3위')),
+      h('div',{class:'aw-score'},h('div',null,totalCount,h('span',null,fin?'전체 수상자':'현재 수상권')),
+       h('div',null,placedCount,h('span',null,'부문별 1~3위')),
        groups.length?h('div',null,h('strong',null,active.size+'명'),h('span',null,'내전 활동상')):null),
       h('div',{class:'aw-intro'},h('p',{class:'aw-desc'},summary+' 여러 상을 받는 사람은 한 번만 셉니다.'),
       me&&Y?.p?.[me.id]?h('a',{class:'aw-mine',href:'#y'+y+'--'+me.id},me.name+'의 연간 결산 보기 ›'):null)
@@ -19467,6 +19661,19 @@ const AWD = (() => {
     const section=(label,status,items)=>h('section',{class:'pnl aw-pnl','aria-label':label+' · '+status},
       h('div',{class:'pnl-h'},h('h2',null,label),h('span',{class:'aw-status'},status)),
       h('div',{class:'pnl-b flush'},listView(app,items)));
+    if (fin) {
+      const winners = ranked.filter(isPoll);
+      if (winners.length) kids.push(section('클랜원 투표', current, winners));
+    } else if (LIVE?.awardPoll) {
+      kids.push(pollPanel(app, y, items => {
+        for (const c of items) for (const row of c.rows) for (const id of row.ids) {
+          placed.add(id);
+          joined.add(id);
+        }
+        totalCount.textContent = joined.size + '명';
+        placedCount.textContent = placed.size + '명';
+      }));
+    }
     if(main.length)kids.push(section('올해의 내전',current,main));
     if(primary.length){
       const n=fin?.activityGames??activityData().total;
@@ -19494,7 +19701,8 @@ const AWD = (() => {
     let on = d >= y + BAND.from && d <= (y + 1) + BAND.to;
     try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && store.get('thug.awBand', false)) on = true; } catch { /* 없음 */ }
     if (!on) return null;
-    return { k: 'award', title: `THUG 어워드 ${y} · ${finOf() ? '수상자 발표' : '현재 순위'}`, href: '#awards' };
+    const status = finOf() ? '수상자 발표' : kstYear(Date.now()) === y ? '클랜원 투표하기' : '투표 결과와 현재 순위';
+    return { k: 'award', title: `THUG 어워드 ${y} · ${status}`, href: '#awards' };
   }
 
   /* ---------- 운영진 화면 '어워드' 구역 ---------- */
@@ -19506,20 +19714,33 @@ const AWD = (() => {
         : r.reason === 'full' ? '저장 칸이 가득 찼습니다.'
           : '저장하지 못했습니다.');
   // 최신 줄을 다시 받고 change가 그 위에 바꿈 → 저장 → 다시 받기
-  async function save(app, redraw, change, done) {
+  async function save(app, redraw, change, done, finalize = false) {
     if (A.busy) return false;
+    const y=YEAR();
     const expected=finOf()?.at||null;
     A.busy = true; A.msg = '저장하는 중'; redraw();
     if(!await LIVE.refreshClub()){
       A.busy=false;A.msg='최신 기록을 확인하지 못했습니다. 다시 시도해 주세요.';redraw();return false;
     }
     const cur = rowOf();
-    if ((cur?.fin?.at||null)!==expected) {
+    if (y!==YEAR() || (cur?.fin?.at||null)!==expected) {
       A.busy=false;A.msg='수상 확정 상태가 바뀌었습니다. 최신 명단을 확인해 주세요.';redraw();return false;
     }
     const base = cur ? JSON.parse(JSON.stringify(cur)) : {};
     delete base.id;
-    const d = change(base);
+    let tally;
+    if (finalize) {
+      const r = await pollRequest(y);
+      tally = closedResult(r, y);
+      if (!tally || y !== YEAR() || finOf()) {
+        A.busy = false;
+        A.msg = r?.open ? '클랜원 투표가 끝난 뒤에 수상을 확정할 수 있습니다.' : '최종 득표수를 확인하지 못해 수상을 확정하지 않았습니다. 다시 시도해 주세요.';
+        redraw();
+        return false;
+      }
+      closedPoll = tally;
+    }
+    const d = change(base, tally);
     const data = d && ((Array.isArray(d.sp) && d.sp.length) || d.fin) ? { aw: YEAR(), ...(d.sp && d.sp.length ? { sp: d.sp } : {}), ...(d.fin ? { fin: d.fin } : {}) } : null;
     const r = await LIVE.adminCall('thug_title_put', { p_id: rowId(), p_data: data });
     A.busy = false;
@@ -19539,7 +19760,7 @@ const AWD = (() => {
   function adminPanel(app, redraw) {
     const y = YEAR(), fin = finOf(), sp = spOf(), Y = Y0();
     const msg = A.msg ? h('p', { class: 'note aw-msg', role: 'status' }, A.msg) : null;
-    // 방장이 고르는 상(올해의 떠그·방장의 선택·떠그 유스)
+    // 이전 수동 지정 명단은 유지하되 '올해의 떠그'는 새로 지정할 수 없다.
     const spList = sp.length ? h('ul', { class: 'aw-splist' }, sp.map((x, i) => {
       const p = CLp(x.n);
       return h('li', null, h('b', null, cutS(x.t, 20)), ' ', h('span', null, p ? p.name : x.n), cutS(x.why, 60) ? h('span', { class: 'dim' }, ` · ${cutS(x.why, 60)}`) : null,
@@ -19582,12 +19803,11 @@ const AWD = (() => {
     } else {
       finBox = [
         h('p', null, Y ? `기록 기준 · ${fmt.when(Date.parse(Y.at || DB.S.meta.fetchedAt))} 갱신 기록 · ${gameCount(season())}` : '연간 기록 없음'),
-        h('p', { class: 'note' }, '1월 1일 첫 갱신 후 확정하세요. 부문별 1~3위와 공동 입상자 전원, 활동상과 특별상 명단이 저장되고 칭호가 붙습니다.'),
-        h('button', { type: 'button', class: 'btn hot', disabled: A.busy || !Y, onclick: () => {
-          if (early && !ask(`아직 ${y}년입니다. 지금 확정하면 남은 경기는 들어가지 않습니다. 확정할까요?`)) return;
-          if (!early && !ask(`THUG 어워드 ${y} 수상을 확정할까요?`)) return;
+        h('p', { class: 'note' }, '클랜원 투표 마감 후 1월 1일 첫 기록 갱신을 기다려 확정하세요. 투표·기록 부문 1~3위와 공동 입상자 전원, 활동상과 특별상 명단이 저장되고 칭호가 붙습니다.'),
+        h('button', { type: 'button', class: 'btn hot', disabled: A.busy || !Y || early, onclick: () => {
+          if (early || !ask(`THUG 어워드 ${y} 수상을 확정할까요?`)) return;
           const by = LIVE.who && LIVE.who.name ? String(LIVE.who.name) : '';
-          save(app, redraw, (b) => ({ ...b, fin: { at: new Date().toISOString(), ...(by ? { by } : {}), ...snapshot() } }), `THUG 어워드 ${y} 수상 확정`);
+          save(app, redraw, (b, tally) => ({ ...b, fin: { at: new Date().toISOString(), ...(by ? { by } : {}), ...snapshot(tally) } }), `THUG 어워드 ${y} 수상 확정`, true);
         } }, '수상 확정')];
     }
     return h('div', { class: 'stack aw-admin' },
@@ -20794,7 +21014,7 @@ const ST = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "61d45773d2"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "978bf24eea"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
@@ -20979,6 +21199,15 @@ const ST = (() => {
     },
     // 읽기 함수의 p_token: 입장 통행증, 없으면 운영진 통행증
     token: () => passTok() || ((adminPass() || {}).token || null),
+    async awardPoll(y, kind = null, target = null) {
+      const token = live.token(), key = keyOf() || null;
+      if (!token) return { ok: false, reason: 'pass' };
+      if (kind && !key) return { ok: false, reason: 'key' };
+      try {
+        const r = await call('thug_award_poll', { p_token: token, p_key: key, p_year: y, p_kind: kind, p_target: target });
+        return token === live.token() && key === keyOf() ? r : { ok: false, reason: 'key' };
+      } catch { return null; }
+    },
     who: keyOf() ? whoOf(get(WHO)) : { ...NONE },
     hasKey: () => !!keyOf(), // 이 기기에 본인 확인 열쇠가 있음(상태는 thug_me로 확인 중일 수 있음)
     linkIn: !!linkKey, // 본인 확인 링크(#key=)로 열림. 처음 화면을 본인 확인으로 가로채지 않음
