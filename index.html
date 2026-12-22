@@ -3265,7 +3265,7 @@ a.aw-nm:hover { color: #fff; text-decoration: underline; text-underline-offset: 
  :where(:root[data-skin="champion"]) .nav .nav-b {background:transparent}
  :where(:root[data-skin="champion"]) .lobby .nw-band::before {background-size:200% 50%;background-position:30% 0;opacity:.65}
  :where(:root[data-skin="champion"]) .lobby .nw-band::after {background-size:190px auto;background-position:calc(100% + 57px) 0}
- :where(:root[data-skin="champion"]) .lobby .nw-band .nw-tt {font:700 20px/26px var(--g11)}
+ :where(:root[data-skin="champion"]) .lobby .nw-band .nw-tt {font:15px/24px var(--g14);letter-spacing:0}
  :where(:root[data-skin="champion"]) .lobby .nw-list, :where(:root[data-skin="champion"]) .lobby .nw-all-m {background:#12264b}
  :where(:root[data-skin="champion"]) .lobby .c .w, :where(:root[data-skin="champion"]) .lobby .c .l {padding:1px 3px;font-size:12px}
 }
@@ -3435,7 +3435,7 @@ a.aw-nm:hover { color: #fff; text-decoration: underline; text-underline-offset: 
  :where(:root[data-skin]) .chan .btn, :where(:root[data-skin]) .chan .btn.sm {padding-inline:6px}
  :where(:root[data-skin]) .chan .chan-mark img {width:36px}
  :where(:root[data-skin]) .lobby .nw-band .nw-big {gap:8px;padding-inline:8px}
- :where(:root[data-skin]) .lobby .nw-band .nw-tt {font-size:17px}
+ :where(:root[data-skin]:not([data-skin="champion"])) .lobby .nw-band .nw-tt {font-size:17px}
  :where(:root[data-skin]) .lobby .quick-play a {font-size:13px}
  :where(:root[data-skin]) .lobby .lad-r {gap:5px;padding-inline:7px}
  :where(:root[data-skin]) .lobby .mem-r {gap:5px;padding-inline:7px}
@@ -4094,7 +4094,7 @@ html[data-chmotion="auto"] .ch-stage>.wd-companion{animation:ch-hover 2.9s ease-
 .tb-i7{background-position:0 0}.tb-i6{background-position:33.33333% 0}.tb-i5{background-position:66.66667% 0}.tb-i4{background-position:100% 0}.tb-i3{background-position:0 100%}.tb-i2{background-position:33.33333% 100%}.tb-i1{background-position:66.66667% 100%}
 .tb-entry,.tb-open,.tb-actions,.tb-heading,.tb-laurels,.tb-god,.tb-side,.tb-corner,.tb-level,.tb-card,.tb-godtitle{display:flex;align-items:center}
 .tb-entry{justify-content:space-between;gap:10px;flex-wrap:wrap}
-.tb-entry .tb-open{gap:9px;flex:none;background:#ffd369;color:#252139;border-radius:7px;padding:5px 13px;font:700 14px/1.45 Galmuri11,sans-serif;box-shadow:0 3px #c08439;text-decoration:none;min-height:42px}
+.tb-entry .tb-open{gap:9px;flex:none;background:#ffd369;color:#252139;border-radius:7px;padding:5px 13px;font:15px/1.45 var(--g14);box-shadow:0 3px #c08439;text-decoration:none;min-height:42px}
 .tb-open .tb-badge{width:32px}.tb-open span:last-child{font:800 23px/1 Pre,sans-serif}
 .tb-page{font:650 15px/1.5 Pre,'Malgun Gothic',sans-serif;max-width:1150px;width:100%;color:#eef4ff;background:#09152d;border-radius:13px;--tb-px:Galmuri11,'Malgun Gothic',sans-serif;--tb-muted:#bfd0eb;--tb-gold:#ffdb83;--tb-sticky:52px;margin:0 auto;min-width:0}
 .tb-page *{box-sizing:border-box}
@@ -4156,7 +4156,7 @@ body.tb-mode{overflow:hidden}
 .tb-page.tb-full{position:fixed;inset:0;z-index:8000;max-width:none;overflow:auto;overscroll-behavior:contain;background:#09152d;height:100dvh;--tb-sticky:0px;border-radius:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 .tb-full .tb-container,.tb-full .tb-actions{width:100%;max-width:1250px;margin-inline:auto}
 @media(max-width:850px){.tb-actions .tb-size{display:inline-flex}.tb-actions{gap:4px;padding:7px 5px}.tb-actions .tb-back,.tb-actions .tb-btn{min-height:39px;font-size:13px;padding-inline:8px}}
-@media(max-width:699px){.tb-entry .ptitle p{display:none}.tb-page{--tb-sticky:0px;width:calc(100% + 14px);margin-inline:-7px}.tb-entry .tb-open{font-size:13px;min-height:40px}.tb-actions{border-radius:7px;gap:3px}.tb-page.tb-full{margin:0;width:100%}.tb-actions .tb-back,.tb-actions .tb-btn{padding:6px 5px;font-size:12px}.tb-actions .tb-back{margin-inline:0}.tb-actions{justify-content:space-evenly}.tb-page .tb-rules{grid-template-columns:1fr;padding:14px;gap:7px}.tb-page .tb-rules h4:not(:first-child){margin-top:7px}.tb-page .tb-rules p{font-size:14px}.tb-page .tb-rules h4{font-size:14px}}
+@media(max-width:699px){.tb-entry .ptitle p{display:none}.tb-page{--tb-sticky:0px;width:calc(100% + 14px);margin-inline:-7px}.tb-entry .tb-open{font:700 12px/1.5 var(--g11);min-height:42px}.tb-actions{border-radius:7px;gap:3px}.tb-page.tb-full{margin:0;width:100%}.tb-actions .tb-back,.tb-actions .tb-btn{padding:6px 5px;font-size:12px}.tb-actions .tb-back{margin-inline:0}.tb-actions{justify-content:space-evenly}.tb-page .tb-rules{grid-template-columns:1fr;padding:14px;gap:7px}.tb-page .tb-rules h4:not(:first-child){margin-top:7px}.tb-page .tb-rules p{font-size:14px}.tb-page .tb-rules h4{font-size:14px}}
 @container tb (max-width:630px){
  .tb-board,.tb-guide{--side:15%;--base-font:clamp(9px,2.7cqw,13px)}
  .tb-page .tb-player{font-family:Pre,sans-serif;font-size:clamp(9px,2.7cqw,14px);text-shadow:0 1px #080e19;font-weight:770;letter-spacing:-.04em;min-height:2.12em;line-height:1.25}
@@ -7461,21 +7461,31 @@ const CH = (() => {
     box.addEventListener('click',box.play);
     box.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if(!e.repeat)box.play(); } });
     // 맞대결에서 양쪽 이름표와 그림이 각자 차지하는 폭을 넘지 않게 맞춘다.
-    let resizer;
-    if(o.zoom && typeof ResizeObserver!=='undefined'){
-      queueMicrotask(()=>{
+    let resizer, fitFrame;
+    if (o.zoom && typeof ResizeObserver !== 'undefined') {
+      queueMicrotask(() => {
         const side=box.closest('.duel-side');
-        if(!alive||!side)return;
-        resizer=new ResizeObserver(()=>{
-          if(!alive||!side.clientWidth)return;
-          const zoom=Math.min(1,(side.clientWidth-12)/box.offsetWidth);
-          if(zoom>0)box.style.zoom=String(zoom);
+        if(!alive || !side)return;
+        const originalWidth=Math.round(S.w * z);
+        let lastWidth=0;
+        // 관찰 중인 칸의 높이를 같은 프레임에서 바꾸지 않는다.
+        resizer=new ResizeObserver(() => {
+          const width=side.clientWidth;
+          if(!alive || width===lastWidth || width<=12)return;
+          lastWidth=width;
+          cancelAnimationFrame(fitFrame);
+          fitFrame=requestAnimationFrame(() => {
+            if(!alive || !box.isConnected)return;
+            const zoom=String(Math.min(1,(lastWidth-12)/originalWidth));
+            if(box.style.zoom!==zoom)box.style.zoom=zoom;
+          });
         });
         resizer.observe(side);
       });
     }
     function dispose() {
       resizer?.disconnect();
+      cancelAnimationFrame(fitFrame);
       alive = false;
       stopMotion();
       window.removeEventListener('thug:club', onClub);
@@ -20873,6 +20883,14 @@ const ST = (() => {
     const nav = document.getElementById('nav');
     for (const [k, t] of TABS) {
       const a = h('a', { href: '#' + k, 'data-tab': k, class: 'nav-b' }, h('span', { class: 'nav-ic' }, IC.draw(k, 2, 'off'), IC.draw(k, 2, 'on')), h('span', { class: 'nav-t' }, t));
+      // 보고 있는 내 프로필을 다시 누르면 맨 위의 편집·기록 메뉴로 돌아간다.
+      if (k === 'look') a.addEventListener('click', e => {
+        if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        const pid=myPid();
+        if (!pid || hashNow() !== 'p--'+pid) return;
+        e.preventDefault();
+        window.scrollTo({top:0});
+      });
       nav.append(a);
     }
 
@@ -21045,8 +21063,7 @@ const ST = (() => {
   function drawInstTag() { instTag.hidden = !(LIVE && window.THUG_INST && window.THUG_INST.show()); }
   drawInstTag();
 
-  // '내 프로필'(정식판, 12/9 원장님 "본인 프로필로 바로 못 들어가네"): 가는 곳은 누를 때 정함.
-  // 본인 확인된 기기이고 그 이름이 클랜원 목록에 있으면 내 프로필(#p--id), 아니면 본인 확인 화면(#me). 다른 안내 창은 없음
+  // 상단은 내 계정·본인 확인, 하단은 인증한 회원의 프로필 또는 꾸미기 체험이다.
   function myPid() {
     if (typeof ME === 'undefined' || !ME.can() || ME.state() !== 'ok') return null;
     const p = ME.person();
@@ -21270,7 +21287,7 @@ const ST = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "a8fb84872d"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "46c498917e"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
