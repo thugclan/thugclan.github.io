@@ -2032,9 +2032,10 @@ span.md-wrap > canvas.md {
   .po-gate .me-gate .btn { display: none; }
 }
 
-/* 처음 화면의 본인 확인: '나중에 하기'·'내 아이디가 목록에 없음' (2026-11-26) */
+/* 본인 확인 화면의 명단 문의 안내와 첫 방문 선택 */
 .me-foot:empty { display: none; }
-.me-nolist { margin-top: 10px; }
+.me-nolist { margin-top: 10px; max-width: 440px; }
+.me-nolist .btn { margin-top: 10px; }
 .me-txt { padding: 0; border: 0; background: none; font: var(--f-s); color: var(--link); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .me-txt:hover { color: #fff; }
 /* 머리 줄 '새 판' 단추(새로 올라온 판이 있을 때만) */
@@ -5294,6 +5295,7 @@ const THUG_TIERS = (() => {
 
 
 /* THUG 클랜 — 기록 계산: 서열, 내전 점수(ELO), 천적·숙적, 칭호, 자동 대사 */
+const measuredCount = (p, field) => p.statGames?.[field] ?? p.games;
 function buildRecords(S, basisOnly = false, scoresOnly = false) {
   const season = typeof YS !== 'undefined' ? YS : require('./yearsum.js');
   // 기준 숫자(정식판에서는 운영진 화면에서 바꿈)
@@ -5761,10 +5763,10 @@ function buildRecords(S, basisOnly = false, scoresOnly = false) {
     { k: 'ladMax', group: '래더', label: '래더 최고 점수', cond: '역대 기록 · 현재 서열에는 미반영', ok: p => !!(p.mmr || p.ladderHistory), val: p => (p.mmr || p.ladderHistory).max.v, show: (v) => String(v), tier: p => (p.mmr || p.ladderHistory).max, sub: p => p.mmr ? `대표 ${p.mmr.cur.t} ${p.mmr.cur.v}` : '대표 점수 없음' },
     { k: 'rate', group: '전체 기록', label: '승률', cond: `RepMastered 전체 기록 ${CFG.minGames}판 이상(승패가 난 판)`, ok: (p) => p.w + p.l >= CFG.minGames, val: (p) => p.winRate, tie: (p) => p.w + p.l, show: (v) => fmt.pct(v), sub: (p) => pctS(fmt.num(p.w), fmt.num(p.l)) },
     { k: 'wins', group: '전체 기록', label: '다승', cond: 'RepMastered 전체 기록', ok: (p) => p.w > 0, val: (p) => p.w, show: (v) => `${fmt.num(v)}승`, sub: (p) => `${fmt.num(p.games)}판 · 승률 ${fmt.pct(p.winRate)}` },
-    { k: 'games', group: '전체 기록', label: '판 수', cond: 'RepMastered 전체 기록', ok: (p) => p.games > 0, val: (p) => p.games, show: (v) => `${fmt.num(v)}판`, sub: (p) => `래더 ${100 - p.nl}% · 방 ${p.nl}%` },
-    { k: 'apm', group: '전체 기록', label: 'APM', cond: `전체 기록 ${CFG.minGames}판 이상`, ok: (p) => p.games >= CFG.minGames, val: (p) => p.apm, show: (v) => String(v), sub: (p) => `${fmt.num(p.games)}판 평균` },
-    { k: 'fast', group: '전체 기록', label: '평균 경기 시간 짧은 순', asc: true, cond: `전체 기록 ${CFG.minGames}판 이상`, ok: (p) => p.games >= CFG.minGames, val: (p) => p.len, show: (v) => fmt.len(v), sub: (p) => `${fmt.num(p.games)}판 평균` },
-    { k: 'slow', group: '전체 기록', label: '평균 경기 시간 긴 순', cond: `전체 기록 ${CFG.minGames}판 이상`, ok: (p) => p.games >= CFG.minGames, val: (p) => p.len, show: (v) => fmt.len(v), sub: (p) => `${fmt.num(p.games)}판 평균` },
+    { k: 'games', group: '전체 기록', label: '판 수', cond: 'RepMastered 전체 기록', ok: (p) => p.games > 0, val: (p) => p.games, show: (v) => `${fmt.num(v)}판`, sub: p => p.nl == null ? '비율 기록 없음' : `래더 ${100 - p.nl}% · 방 ${p.nl}%` + (measuredCount(p,'nl') < p.games ? ' · '+fmt.num(measuredCount(p,'nl'))+'판 기준' : '') },
+    { k: 'apm', group: '전체 기록', label: 'APM', cond: `측정 기록 ${CFG.minGames}판 이상`, ok: (p) => measuredCount(p,'apm') >= CFG.minGames, val: (p) => p.apm, show: (v) => String(v), sub: (p) => `${fmt.num(measuredCount(p,'apm'))}판 평균` },
+    { k: 'fast', group: '전체 기록', label: '평균 경기 시간 짧은 순', asc: true, cond: `측정 기록 ${CFG.minGames}판 이상`, ok: (p) => measuredCount(p,'len') >= CFG.minGames, val: (p) => p.len, show: (v) => fmt.len(v), sub: (p) => `${fmt.num(measuredCount(p,'len'))}판 평균` },
+    { k: 'slow', group: '전체 기록', label: '평균 경기 시간 긴 순', cond: `측정 기록 ${CFG.minGames}판 이상`, ok: (p) => measuredCount(p,'len') >= CFG.minGames, val: (p) => p.len, show: (v) => fmt.len(v), sub: (p) => `${fmt.num(measuredCount(p,'len'))}판 평균` },
     { k: 'eloRate', group: '내전(모은 경기)', label: '내전 승률', sample: true, cond: `내전 ${CFG.boardElo}전 이상`, ok: (p) => !!p.elo && p.elo.n >= CFG.boardElo, val: (p) => p.elo.w / p.elo.n, tie: (p) => p.elo.n, show: (v) => fmt.pct(v), sub: (p) => `${pctS(p.elo.w, p.elo.l)} · 내전 점수 ${p.elo.r}` },
     { k: 'eloWins', group: '내전(모은 경기)', label: '내전 다승', sample: true, cond: '내전 1승 이상', ok: (p) => !!p.elo && p.elo.w > 0, val: (p) => p.elo.w, show: (v) => `${v}승`, sub: (p) => `내전 ${p.elo.n}판 · ${pctS(p.elo.w, p.elo.l)}` },
     { k: 'streak', group: '내전(모은 경기)', label: '내전 연승', sample: true, cond: '지금 내전 1연승 이상(가장 최근 경기부터)', ok: (p) => p.streak > 0, val: (p) => p.streak, show: (v) => `${v}연승`, sub: (p) => `모은 경기 최고 ${p.bestStreak}연승` },
@@ -5866,6 +5868,7 @@ function buildRecords(S, basisOnly = false, scoresOnly = false) {
     return best.filter((x) => opt.tie(x.p) === bt);
   };
   const every = (list, val, ok) => list.map((p) => ({ p, v: val(p) })).filter((x) => x.v != null && ok(x.v, x.p));
+  const measuredEnough = field => ranked.filter(p => measuredCount(p,field) >= CFG.minGames);
   const enough = ranked.filter((p) => p.games >= CFG.minGames);
   const colEnough = ranked.filter((p) => col(p).n >= TC.col);
   const share = (p, f) => col(p)[f] / col(p).n;
@@ -5880,15 +5883,15 @@ function buildRecords(S, basisOnly = false, scoresOnly = false) {
   def({ id: 'elo-top', k: '내전 최강', w: 95, d: '내전 점수 클랜 1위', rule: `정규 서열의 내전 점수 1위(클랜원 간 래더 포함 · 내전 ${CFG.ranked}판 이상${COL})`, pick: () => tops(ranked.filter((p) => p.elo && p.elo.n >= CFG.ranked), (p) => p.elo.r), why: (v, p) => `내전 점수 ${v}(${p.elo.n}판)` });
   def({ id: 'win-rate', k: '통산 승률왕', w: 86, d: '이기는 비율이 가장 높음', rule: `승률 1위(승패가 난 판 ${CFG.minGames}판 이상 · 같으면 판이 많은 쪽 · 전체 기록)`, pick: () => tops(ranked.filter((p) => p.w + p.l >= CFG.minGames), (p) => p.winRate, { tie: (p) => p.w + p.l }), why: (v, p) => `승률 ${fmt.pct(v)}(${fmt.num(p.w)}승 ${fmt.num(p.l)}패)` });
   def({ id: 'wins', k: '통산 다승왕', w: 82, d: '가장 많이 이김', rule: '이긴 판 수 1위(전체 기록)', pick: () => tops(ranked, (p) => p.w, { min: 1 }), why: (v) => `${fmt.num(v)}승` });
-  def({ id: 'apm', k: 'APM 1위', w: 80, d: '손이 가장 빠름(평균)', rule: `평균 APM 1위(${CFG.minGames}판 이상 · 전체 기록)`, pick: () => tops(enough, (p) => p.apm), why: (v) => `평균 APM ${v}` });
+  def({ id: 'apm', k: 'APM 1위', w: 80, d: '손이 가장 빠름(평균)', rule: `평균 APM 1위(측정 기록 ${CFG.minGames}판 이상)`, pick: () => tops(measuredEnough('apm'), (p) => p.apm), why: (v) => `평균 APM ${v}` });
   def({ id: 'streak-best', k: '통산 내전 연승왕', w: 76, d: '내전 최고 연승 기록 1위', rule: `내전 최고 연승 1위(${TC.bestStreak}연승 이상${INT})`, pick: () => tops(ranked, (p) => formOf(p).best, { min: TC.bestStreak }), why: (v) => `최고 ${v}연승` });
   def({ id: 'streak-now', k: '현재 최장 연승', w: 75, d: '지금 내전 연승이 가장 김', rule: `지금 이어지는 내전 연승 1위(3연승 이상${INT})`, pick: () => tops(ranked, (p) => formOf(p).run, { min: 3 }), why: (v) => `${v}연승 중` });
   def({ id: 'giant', k: '통산 이변 최다승', w: 72, d: '내전에서 이변을 가장 많이 일으킨 사람', rule: '이변 승리 횟수 1위(1회 이상' + INT + '). ' + season.upsetRule, pick: () => tops(ranked, (p) => formOf(p).upsets, { min: 1 }), why: (v) => `이변 승리 ${v}번` });
   def({ id: 'apm-peak', k: '광속 손', w: 64, d: '한 판 APM 최고 기록', rule: `한 판 APM 1위(5분 이상 걸린 판${COL})`, pick: () => tops(ranked, (p) => (col(p).apm ? col(p).apm.v : null)), why: (v, p) => `한 판 APM ${v}(${fmt.day(col(p).apm.t)} · ${col(p).apm.map})` });
   def({ id: 'fast-win', k: '6분 컷', w: 62, d: '2분 이상 6분 미만 경기에서 최다승', rule: `2분 이상 6분 미만 경기에서 이긴 판 수 1위(${TC.fast}번 이상${COL})`, pick: () => tops(ranked, (p) => col(p).fast, { min: TC.fast }), why: (v) => `2분 이상 6분 미만 승리 ${v}번` });
   def({ id: 'long-win', k: '장기전 다승왕', w: 60, d: '25분 넘는 긴 경기 승리가 가장 많음', rule: `25분 넘게 걸려 이긴 판 수 1위(${TC.long}번 이상${COL})`, pick: () => tops(ranked, (p) => col(p).long, { min: TC.long }), why: (v) => `25분 넘는 승리 ${v}번` });
-  def({ id: 'fast-avg', k: '속전속결', w: 58, d: '경기를 가장 빨리 끝냄(평균)', rule: `평균 경기 시간이 가장 짧음(${CFG.minGames}판 이상 · 전체 기록)`, pick: () => tops(enough, (p) => p.len, { asc: true }), why: (v) => `평균 ${fmt.len(v)}` });
-  def({ id: 'slow-avg', k: '장기전 단골', w: 58, d: '경기를 가장 길게 끌고 감(평균)', rule: `평균 경기 시간이 가장 긺(${CFG.minGames}판 이상 · 전체 기록)`, pick: () => tops(enough, (p) => p.len), why: (v) => `평균 ${fmt.len(v)}` });
+  def({ id: 'fast-avg', k: '속전속결', w: 58, d: '경기를 가장 빨리 끝냄(평균)', rule: `평균 경기 시간이 가장 짧음(측정 기록 ${CFG.minGames}판 이상)`, pick: () => tops(measuredEnough('len'), (p) => p.len, { asc: true }), why: (v) => `평균 ${fmt.len(v)}` });
+  def({ id: 'slow-avg', k: '장기전 단골', w: 58, d: '경기를 가장 길게 끌고 감(평균)', rule: `평균 경기 시간이 가장 긺(측정 기록 ${CFG.minGames}판 이상)`, pick: () => tops(measuredEnough('len'), (p) => p.len), why: (v) => `평균 ${fmt.len(v)}` });
   def({ id: 'rival', capped: true, capBy: '팽팽한 상대가 많은 순', k: '라이벌', w: 55, d: '맞대결이 팽팽한 상대가 있음', rule: `한 상대와 내전 ${CFG.rivalMin}판 이상 · 승률 40~60%${INT}`, pick: () => every(ranked, (p) => { const rs = [...formOf(p).opps.values()].filter(r=>relationType(r.w,r.l)==='rival'); return rs.length ? rs : null; }, () => true), why: (rs) => rs.map((r) => `${byId.get(r.id).short} 상대 ${r.w}승 ${r.l}패`).join(' · '), sortV: (rs) => rs.length + rs.reduce((t, r) => t + r.w + r.l, 0) / 1e4 });
   def({ id: 'peak', capped: true, capBy: '래더 점수가 높은 순', k: '최고점 찍는 중', w: 54, d: '래더 점수가 지금 최고 기록', rule: '래더 현재 점수가 최고 점수와 같음(가장 낮던 점수보다 오른 사람)', pick: () => every(ranked, (p) => (p.mmr ? p.mmr.cur.v : null), (v, p) => v >= p.mmr.max.v && v > p.mmr.min.v), why: ladWhy });
   // 맵 강자: 모은 경기에서 많이 나온 맵마다
@@ -5928,7 +5931,7 @@ function buildRecords(S, basisOnly = false, scoresOnly = false) {
       pick: () => tops(ranked, (p) => { const [w, l] = p.vsR[r]; return w + l >= TC.hunt && w / (w + l) >= TC.huntRate ? w / (w + l) : null; }, { tie: (p) => p.vsR[r][0] + p.vsR[r][1] }),
       why: (v, p) => `${RACE[r].label} 상대 ${p.vsR[r][0]}승 ${p.vsR[r][1]}패(${fmt.pct(v)})` });
   }
-  def({ id: 'random', capped: true, capBy: '판이 많은 순', k: '세 종족 올라운더', group: '종족', w: 56, d: '3종족을 고루 씀', rule: `3종족을 모두 ${CFG.randomPct}% 이상 씀(${CFG.minGames}판 이상 · 전체 기록)`, pick: () => every(enough, (p) => (p.main === 'R' ? p.games : null), () => true), why: (v, p) => `테란 ${p.race.T}% · 저그 ${p.race.Z}% · 토스 ${p.race.P}%` });
+  def({ id: 'random', capped: true, capBy: '판이 많은 순', k: '세 종족 올라운더', group: '종족', w: 56, d: '3종족을 고루 씀', rule: `3종족을 모두 ${CFG.randomPct}% 이상 씀(측정 기록 ${CFG.minGames}판 이상)`, pick: () => every(measuredEnough('race'), (p) => (p.main === 'R' ? measuredCount(p,'race') : null), () => true), why: (v, p) => `테란 ${p.race.T}% · 저그 ${p.race.Z}% · 토스 ${p.race.P}%` });
   def({ id: 'all-race', capped: true, capBy: '가장 적은 종족 승 수가 많은 순', k: '종족 불문', group: '종족', w: 52, d: '3종족으로 다 이겨 봄', rule: '테란·저그·프로토스로 각각 이긴 판이 있음(모은 경기 기준)', pick: () => every(ranked, (p) => col(p).raceWin, (v) => v.T > 0 && v.Z > 0 && v.P > 0), why: (v) => `테란 ${v.T}승 · 저그 ${v.Z}승 · 토스 ${v.P}승`, sortV: (v, p) => Math.min(v.T, v.Z, v.P) + p.w / 1e6 });
   // 활동
   def({ id: 'active', k: '최근 30일 활동왕', group: '활동', w: 77, d: '최근 30일 경기를 가장 많이 함', rule: `최근 30일 판 수 1위(${TC.act30}판 이상${COL})`, pick: () => tops(ranked, (p) => col(p).n30, { min: TC.act30 }), why: (v) => `최근 30일 ${v}판` });
@@ -5938,7 +5941,7 @@ function buildRecords(S, basisOnly = false, scoresOnly = false) {
     pick:()=>every(ranked,p=>col(p).days.size,v=>v===TC.attendDays),why:v=>`${v}일 연속 경기`});
   def({ id: 'internal-addict', k: '통산 내전 다전왕', group: '활동', w: 63, d: '내전을 가장 많이 함', rule: `내전 판 수 1위(${TC.addict}판 이상${INT})`, pick: () => tops(ranked, (p) => formOf(p).n, { min: TC.addict }), why: (v) => `내전 ${v}판` });
   def({ id: 'social', k: '인맥왕', group: '활동', w: 61, d: '가장 많은 클랜원과 내전함', rule: `내전 상대 수 1위(${TC.social}명 이상${INT})`, pick: () => tops(ranked, (p) => formOf(p).opps.size, { min: TC.social }), why: (v) => `내전 상대 ${v}명` });
-  def({ id: 'ladder-addict', capped: true, capBy: '래더 비율이 높은 순', k: '래더 중독', group: '활동', w: 50, d: '거의 래더만 함', rule: `래더 경기 비율 ${100 - TC.ladderNl}% 이상(${CFG.minGames}판 이상 · 전체 기록)`, pick: () => every(enough, (p) => p.nl, (v) => v <= TC.ladderNl), why: (v) => `래더 ${100 - v}%`, sortV: (v, p) => -v + p.games / 1e7 });
+  def({ id: 'ladder-addict', capped: true, capBy: '래더 비율이 높은 순', k: '래더 중독', group: '활동', w: 50, d: '거의 래더만 함', rule: `래더 경기 비율 ${100 - TC.ladderNl}% 이상(측정 기록 ${CFG.minGames}판 이상)`, pick: () => every(measuredEnough('nl'), (p) => p.nl, (v) => v <= TC.ladderNl), why: (v) => `래더 ${100 - v}%`, sortV: (v, p) => -v + measuredCount(p,'nl') / 1e7 });
   def({ id: 'rookie', capped: true, capBy: '가장 최근에 시작한 순', k: '신병', group: '활동', w: 45, d: '첫 경기 기록이 최근 30일 이내', rule: `첫 경기 기록이 ${TC.rookie}일 안(전체 기록)`, pick: () => every(ranked, (p) => (p.first ? Math.floor((NOW - Date.parse(p.first + 'T12:00:00+09:00')) / DAY) : null), (v) => v >= 0 && v < TC.rookie), why: (v, p) => `첫 경기 ${fmt.date(p.first)}`, sortV: (v) => -v });
   def({ id: 'comeback', capped: true, capBy: '오래 쉰 순', k: '귀환자', group: '활동', w: 44, d: '오래 쉬다 돌아옴', rule: `${TC.backGap}일 넘게 쉬다 최근 ${TC.backIn}일 안에 다시 경기${COL}`, pick: () => every(ranked, (p) => col(p).back, (v) => v > 0), why: (v) => `${v}일 쉬고 돌아옴` });
   def({ id: 'night-owl', capped: true, capBy: '비율이 높은 순', k: '올빼미', group: '활동', w: 42, d: '새벽에 자주 함', rule: `0~6시 경기가 ${fmt.pct(TC.night)} 이상(${TC.col}판 이상${COL})`, pick: () => every(colEnough, (p) => share(p, 'night'), (v) => v >= TC.night), why: (v, p) => `새벽 경기 ${fmt.pct(v)}(${col(p).n}판 중 ${col(p).night}판)`, sortV: (v, p) => v + col(p).n / 1e6 });
@@ -6472,20 +6475,29 @@ const ME = (() => {
     const q = h('input', { type: 'search', class: 'field', id: id + 'Q', placeholder: '이름 찾기', 'aria-label': '아이디 찾기', autocomplete: 'off', maxlength: '40' });
     const sel = h('select', { class: 'field', id, 'aria-label': opt.label || '내 아이디' });
     let cur = opt.selected && people.some((p) => vOf(p) === opt.selected) ? opt.selected : '';
-    const fill = () => {
+    const fill = (event) => {
       const t = q.value.trim().toLowerCase();
       const list = people.filter((p) => !t || [p.name, ...(p.aliases || [])].some((a) => String(a).toLowerCase().includes(t)));
-      if (t && list.length && !list.some((p) => vOf(p) === cur)) cur = vOf(list[0]);
+      // 신청 화면에서는 검색어를 바꿔 후보가 여럿이 되면 이전 선택도 취소합니다.
+      if (opt.forRequest) {
+        if (event) cur = t && list.length === 1 ? vOf(list[0]) : '';
+      } else if (t && list.length && !list.some((p) => vOf(p) === cur)) cur = vOf(list[0]);
+      const selected = list.some((p) => vOf(p) === cur);
       sel.replaceChildren(...(list.length
-        ? [list.some((p) => vOf(p) === cur) ? null : h('option', { value: '' }, '아이디 고르기'),
+        ? [...(selected ? [] : [h('option', { value: '' }, '아이디 고르기')]),
           ...list.map((p) => h('option', { value: vOf(p), selected: vOf(p) === cur }, p.extra ? `${p.name} (기록 없음)` : p.name))]
         : [h('option', { value: '' }, '맞는 아이디 없음')]));
-      sel.value = list.some((p) => vOf(p) === cur) ? cur : '';
+      sel.value = selected ? cur : '';
     };
     q.addEventListener('input', fill);
     sel.addEventListener('change', () => { cur = sel.value; });
     fill();
-    return { el: h('div', { class: 'me-pick' }, q, sel), get: () => DB.byId.get(sel.value) || extras.find((e) => e.key === sel.value) || null, focus: () => q.focus() };
+    return { el: h('div', { class: 'me-pick' }, q, sel),
+      onSelection(fn) {
+        q.addEventListener('input', fn);
+        sel.addEventListener('change', fn);
+      },
+      get: () => DB.byId.get(sel.value) || extras.find((e) => e.key === sel.value) || null, focus: () => q.focus() };
   }
   // 0004: 그 이름이 클랜 마스터('master')·지정된 운영진('admin')인가(모두에게 보이는 목록)
   const roleOf = (n) => (LIVE && typeof LIVE.roleOf === 'function' ? LIVE.roleOf(n) : null);
@@ -6540,27 +6552,41 @@ const ME = (() => {
     return h('div', { class: 'pnl-h' }, h('h2', null, title), right ? h('div', { class: 'pnl-r' }, right) : null);
   }
 
+  function missingIdHelp() {
+    const chat = DB.S.meta?.kakao;
+    return h('details', { class: 'me-nolist' },
+      h('summary', { class: 'me-txt' }, '내 아이디가 목록에 없음'),
+      h('p', { class: 'note' }, '클랜 카톡 오픈채팅방에서 운영진에게 배틀넷 아이디를 알려 주고 명단에 추가해 달라고 요청해 주세요. 추가되면 이 화면을 새로고침한 뒤 아이디를 검색해 주세요.'),
+      /^https:\/\/open\.kakao\.com\/o\/[a-zA-Z0-9_-]+$/.test(chat)
+        ? h('a', { class: 'btn sm', href: chat, target: '_blank', rel: 'noopener noreferrer' }, '클랜 카톡 오픈채팅 열기') : null);
+  }
+
   // 신청 칸(none·off). 운영진 기기는 승인 없이 바로 확인(LIVE.keySelf)
   function askForm(app, busyOff, label, again) {
     const prev = again ? CL.personByName(again) : null; // 다시 신청: 끊긴 아이디를 먼저 골라 둠
-    const pk = picker({ id: 'mePick', selected: prev ? prev.id : app.me() });
+    const pk = picker({ id: 'mePick', selected: prev?.id, forRequest: true });
     const msg = h('p', { class: 'note', role: 'status' });
     const self = !!LIVE.isAdmin();
-    const go = h('button', { type: 'button', class: 'btn hot', disabled: busyOff }, self ? '바로 확인' : label);
+    const go = h('button', { type: 'button', class: 'btn hot' }, self ? '바로 확인' : label);
+    let sending = false;
+    const sync = () => { go.disabled = busyOff || sending || !pk.get(); };
+    pk.onSelection(sync);
+    sync();
     go.addEventListener('click', async () => {
+      if (sending || LIVE.offline) return;
       const p = pk.get();
       if (!p) { msg.textContent = '내 아이디를 골라 주세요.'; pk.focus(); return; }
       // 강퇴된 아이디: 창고가 막지 못하므로 화면이 신청을 보내지 않음
       if ([p.name, ...(p.aliases || [])].some((a) => CL.isOutName(a))) { msg.textContent = askWhy({ ok: false, reason: 'out' }); return; }
-      go.disabled = true; msg.textContent = self ? '확인하는 중입니다.' : '신청하는 중입니다.';
+      sending = true; sync(); msg.textContent = self ? '확인하는 중입니다.' : '신청하는 중입니다.';
       const r = self ? await LIVE.keySelf(p.name) : await LIVE.keyAsk(p.name);
       if (r && r.ok) { if (!p.extra) app.setMe(p.id); return; } // thug:me → 패널이 대기(운영진은 확인됨) 화면으로 바뀜
-      go.disabled = false;
+      sending = false; sync();
       msg.textContent = r && r.reason === 'admin' ? '운영진 접속 기간이 끝났습니다. 운영진 화면에서 다시 들어와 주세요.'
         : r && r.reason === 'master' ? '클랜 마스터·운영진 아이디는 클랜 마스터가 승인합니다(본인 확인 신청으로).' : askWhy(r);
     });
     return [h('label', { class: 'lbl', for: 'mePickQ' }, '내 아이디'), pk.el, h('div', { class: 'btns' }, go), msg,
-      self ? h('p', { class: 'note' }, '운영진 기기는 승인 없이 바로 확인') : null];
+      self ? h('p', { class: 'note' }, '운영진 기기는 승인 없이 바로 확인') : null, missingIdHelp()];
   }
 
   function environment() {
@@ -6576,7 +6602,7 @@ const ME = (() => {
       return h('details', {class:'device-help', open:/카카오톡|앱 안/.test(env)},
         h('summary', null, '전에 본인 확인을 마치셨나요?'),
         h('p', null, '지금은 ' + env + '에서 열었습니다. 처음 인증한 브라우저나 홈 화면 앱에서 다시 열어 보세요.'),
-        window.THUG_INST?.env().kakao ? h('a', {class:'btn sm',href:'kakaotalk://web/openExternal?url='+encodeURIComponent(location.origin+location.pathname+'#me')}, '기본 브라우저에서 열기') : null,
+        window.THUG_INST?.env().kakao ? h('a', {class:'btn sm',href:LIVE.externalUrl()}, '기본 브라우저에서 열기') : null,
         h('p', null, '인증된 기기가 있으면 내 정보에서 ‘다른 기기에서도 쓰기’를 누르세요. 받은 링크를 본인이 쓸 브라우저에서 열면 됩니다.'));
     }
     const text = h('p', {role:'status'}, '사이트 데이터를 지우거나 나가기를 누르면 이곳의 인증이 풀립니다.');
@@ -6610,7 +6636,7 @@ const ME = (() => {
     const st = state(), w = who();
     const off = !!LIVE.offline;
     const kids = [];
-    if (off) kids.push(h('p', { class: 'note me-first' }, '연결 없음(연결된 뒤에 신청·확인)'));
+    if (off) kids.push(h('p', { class: 'note me-first' }, st === 'pending' ? '인터넷에 연결되면 승인 여부를 확인하거나 신청을 취소할 수 있습니다.' : '연결 없음(연결된 뒤에 신청·확인)'));
 
     if (LIVE.waitingKey()) {
       const status = h('p', {role:'status'}, '이전에 저장한 인증 정보가 있습니다. 연결되면 자동으로 다시 확인합니다.');
@@ -6633,11 +6659,20 @@ const ME = (() => {
         chk.disabled = false;
         msg.textContent = !ok ? '연결이 안 됩니다. 잠시 뒤 다시 해 주세요.' : state() === 'pending' ? '아직 승인 대기' : '';
       });
-      const cancel = h('button', { type: 'button', class: 'btn out' }, '신청 취소');
-      cancel.addEventListener('click', () => {
+      const cancel = h('button', { type: 'button', class: 'btn out', disabled: off }, '신청 취소');
+      cancel.addEventListener('click', async () => {
+        if (LIVE.offline || cancel.disabled || !cancel.isConnected || state() !== 'pending') return;
         let yes = true;
-        try { yes = window.confirm('본인 확인 신청을 취소할까요?'); } catch { yes = true; }
-        if (yes) { cancel.disabled = true; LIVE.keyDrop(); }
+        try { yes = window.confirm('본인 확인 신청을 취소할까요?'); } catch { return; }
+        if (!yes) return;
+        cancel.disabled = chk.disabled = true;
+        if (selfB) selfB.disabled = true;
+        msg.textContent = '신청을 취소하는 중입니다.';
+        const ok = await LIVE.keyDrop();
+        if (ok || !cancel.isConnected) return;
+        cancel.disabled = chk.disabled = !!LIVE.offline;
+        if (selfB) selfB.disabled = !!LIVE.offline;
+        msg.textContent = '신청 취소를 확인하지 못했습니다. 연결 상태를 확인한 뒤 다시 취소해 주세요.';
       });
       // 운영진 기기: 내 신청을 승인하러 다른 화면에 갈 필요 없이 여기서 바로 확인
       const selfB = LIVE.isAdmin() ? h('button', { type: 'button', class: 'btn hot', disabled: off }, '바로 확인 (운영진)') : null;
@@ -6690,7 +6725,7 @@ const ME = (() => {
       drop.addEventListener('click', () => {
         let yes = true;
         try { yes = window.confirm('확인이 끝났으면 누르지 마세요.\n\n이 기기의 본인 확인을 취소할까요? 취소하면 새로 신청해서 운영진 승인을 다시 받아야 합니다.'); } catch { yes = true; }
-        if (yes) { drop.disabled = true; LIVE.keyDrop().then(() => app.toast('이 기기의 본인 확인을 취소했습니다')); }
+        if (yes) { drop.disabled = true; LIVE.keyDrop().then(ok => { if (ok) app.toast('이 기기의 본인 확인을 취소했습니다'); else drop.disabled = false; }); }
       });
       // 0004: 확인된 클랜 마스터·지정된 운영진은 이 기기가 암호 없이 운영진(live.js가 통행증을 저절로 받음)
       const role = LIVE.has4() ? w.role : null;
@@ -6830,10 +6865,12 @@ const ME = (() => {
     if (!meta.sbChecked || !Number.isFinite(at)) return '조회 대기 · 다음 기록 갱신 때 조회합니다.';
     return '이름 확인 필요 · 등록한 이름으로 기록을 찾지 못했습니다. 철자를 확인해 주세요.';
   }
-  function sbInner(app) {
+  // 재연결 때 #me 전체가 교체되어도 같은 회원이 이 화면에서 작성 중인 값만 메모리에 둡니다.
+  let sbEdit = null;
+  function sbInner(app, edit) {
     const w = who(), off = !!LIVE.offline;
     const pr = w.prefs;
-    const msg = h('p', { class: 'note', role: 'status' });
+    const msg = h('p', { class: 'note', role: 'status' }, edit.saving ? '저장하는 중입니다.' : edit.error);
     if (pr == null) return [head('쉴드배터리'), h('div', { class: 'pnl-b' }, h('p', { class: 'note me-first' }, off ? '연결 없음(연결된 뒤에 보임)' : '설정 받는 중'))];
     const saved = typeof pr.sb === 'string' && pr.sb ? pr.sb : '';
     const me = person();
@@ -6847,21 +6884,33 @@ const ME = (() => {
         status ? h('span', { class: 'me-health', role: 'status' }, status) : null,
         got && !SB.hidden(me) ? [' ', h('a', { class: 'plink', href: '#p--' + me.id }, '내 프로필에서 보기')] : null));
     }
-    const inp = h('input', { type: 'text', class: 'field sm', maxlength: '16', value: saved, placeholder: '쉴드배터리 이름', 'aria-label': '쉴드배터리 이름', autocomplete: 'off', spellcheck: 'false', disabled: off });
-    const save = h('button', { type: 'button', class: 'btn sm hot', disabled: off }, saved ? '바꾸기' : '저장');
+    const disabled = off || edit.saving;
+    const inp = h('input', { type: 'text', id: 'meSbName', class: 'field sm', maxlength: '16', value: edit.value ?? saved, placeholder: '쉴드배터리 이름', 'aria-label': '쉴드배터리 이름', autocomplete: 'off', spellcheck: 'false', disabled });
+    inp.addEventListener('input', () => {
+      edit.value = inp.value === saved ? null : inp.value;
+      edit.error = msg.textContent = '';
+    });
+    const save = h('button', { type: 'button', class: 'btn sm hot', disabled }, saved ? '바꾸기' : '저장');
     const put = async (val, done) => {
-      save.disabled = true; if (drop) drop.disabled = true; msg.textContent = '저장하는 중입니다.';
+      if (sbEdit !== edit || edit.owner !== nameLc() || LIVE.offline || edit.saving) return;
+      edit.saving = inp.disabled = save.disabled = true;
+      if (drop) drop.disabled = true;
+      msg.textContent = '저장하는 중입니다.';
       const key = val ? savedAtKey(w, val) : null;
       const prev = key && store.get(key, null);
       if (key) store.set(key, Date.now());
       const r = await LIVE.prefPut({ sb: val });
+      edit.saving = false;
       if (r && r.ok) {
         if (saved && (!val || saved.toLowerCase() !== val.toLowerCase())) store.del(savedAtKey(w, saved));
-        app.toast(done); return;
+        edit.value = null;
+        edit.error = '';
+        if (edit === sbEdit) app.toast(done);
+      } else {
+        if (key) { if (prev == null) store.del(key); else store.set(key, prev); }
+        edit.error = askWhy(r);
       }
-      if (key) { if (prev == null) store.del(key); else store.set(key, prev); }
-      if (!save.isConnected) return;
-      save.disabled = false; if (drop) drop.disabled = false; msg.textContent = askWhy(r);
+      if (edit === sbEdit) edit.draw();
     };
     save.addEventListener('click', () => {
       const v = inp.value.trim();
@@ -6869,7 +6918,7 @@ const ME = (() => {
       if (v === saved) { msg.textContent = '지금 넣은 이름과 같습니다.'; return; }
       put(v, '쉴드배터리 이름을 저장했습니다 (다음 기록 갱신 때 반영)');
     });
-    const drop = saved ? h('button', { type: 'button', class: 'btn sm out', disabled: off }, '지우기') : null;
+    const drop = saved ? h('button', { type: 'button', class: 'btn sm out', disabled }, '지우기') : null;
     if (drop) drop.addEventListener('click', () => put(null, '쉴드배터리 이름을 지웠습니다(다음 기록 갱신에 프로필 칸이 사라짐)'));
     kids.push(h('div', { class: 'me-sb-f' }, inp, save, drop), msg,
       h('ul', { class: 'me-alt-notes' },
@@ -6892,9 +6941,23 @@ const ME = (() => {
   function sbPanel(app) {
     const box = h('section', { class: 'pnl me-sb-pnl', 'aria-label': '쉴드배터리' });
     const draw = () => {
-      const show = !!LIVE && can() && state() === 'ok' && typeof SB !== 'undefined';
+      const owner = nameLc();
+      const show = !!owner && typeof SB !== 'undefined';
+      if (!show || sbEdit?.owner !== owner) sbEdit = null;
+      const focused = sbEdit && box.contains(document.activeElement) && document.activeElement.id === 'meSbName' ? document.activeElement : null;
+      if (show) {
+        if (!sbEdit) sbEdit = { owner, value: null, saving: false, error: '' };
+        sbEdit.draw = draw;
+      }
       box.hidden = !show;
-      box.replaceChildren(...(show ? sbInner(app) : []));
+      box.replaceChildren(...(show ? sbInner(app, sbEdit) : []));
+      if (focused) {
+        const input = box.querySelector('input');
+        if (input && !input.disabled) {
+          input.focus({ preventScroll: true });
+          input.setSelectionRange(focused.selectionStart, focused.selectionEnd);
+        }
+      }
       // [연결하기]로 왔으면 칸을 화면에 올리고 이름 칸에 커서(설정을 받은 뒤 한 번)
       if (show && sbJump && who().prefs != null) {
         sbJump = false;
@@ -6910,7 +6973,10 @@ const ME = (() => {
       const on = () => { if (box.isConnected) draw(); };
       const EV = ['thug:me', 'thug:net', 'thug:alts', 'thug:club'];
       for (const e of EV) window.addEventListener(e, on);
-      app.onLeave(() => { for (const e of EV) window.removeEventListener(e, on); });
+      app.onLeave(() => {
+        for (const e of EV) window.removeEventListener(e, on);
+        if (location.hash !== '#me' || sbEdit?.owner !== nameLc()) sbEdit = null;
+      });
     }
     draw();
     return box;
@@ -6992,8 +7058,7 @@ const ME = (() => {
         h('a', { class: 'btn', href: '#look' }, '꾸미기'))]
         : !first ? []
           : st === 'pending' ? [h('div', { class: 'btns me-go' }, h('a', { class: 'btn', href: '#' + back }, back === 'channel' ? '채널로 가기' : '보려던 화면으로'))]
-            : [h('div', { class: 'btns me-go' }, h('button', { type: 'button', class: 'btn', onclick: later }, '나중에 하기')),
-              h('p', { class: 'me-nolist' }, h('button', { type: 'button', class: 'me-txt', onclick: later }, '내 아이디가 목록에 없음'))]));
+            : [h('div', { class: 'btns me-go' }, h('button', { type: 'button', class: 'btn', onclick: later }, '나중에 하기'))]));
     };
     if (LIVE) {
       const on = () => { if (foot.isConnected) drawFoot(); };
@@ -10801,7 +10866,7 @@ const V = (() => {
           h('span', { class: 'sc' }, p.mmr ? [tier(p.mmr.cur), h('b', null, p.mmr.cur.v)] : h('span', { class: 'c-dim' }, '-')),
           h('span', { class: 'd-only sc c-dim' }, p.mmr ? `${p.mmr.max.t} ${p.mmr.max.v}` : p.ladderHistory ? `${p.ladderHistory.max.t} ${p.ladderHistory.max.v}` : '-'),
           h('span', { class: 'd-only rate' }, wbar(p.w, p.l), h('small', null, `${fmt.pct(p.winRate)} · ${fmt.num(p.w)}승 ${fmt.num(p.l)}패`)),
-          h('span', { class: 'd-only sc' }, p.apm),
+          h('span', { class: 'd-only sc', title: measuredCount(p,'apm') < p.games ? 'APM 측정 '+fmt.num(measuredCount(p,'apm'))+'판' : null }, p.apm ?? '–'),
           h('span', { class: 'd-only sc c-dim' }, activity(p)));
         showRows(
           h('div', { class: 'row head', 'aria-hidden': 'true' }, h('span', null, '#'), h('span', null, ''), h('span', null, '이름'), h('span', { class: 'sc' }, '점수'),
@@ -11341,18 +11406,19 @@ const V = (() => {
           emb(p.emblem, 'emb prof-emb', `${p.isMaster ? '클랜 마스터' : raceLabel} 엠블럼`),
           scoreCard(p,app.state))));
 
+    const basis = key => measuredCount(p,key) < p.games ? (measuredCount(p,key) ? fmt.num(measuredCount(p,key))+'판 기준' : '측정 기록 없음') : '';
     const recTable = pnl(mine ? '내 전적' : '기록', { id: 'pf-record', right: h('span', { class: 'pnl-sub' }, 'RepMastered 전체 기록') },
       h('div', { class: 'cells' },
         cell('승패', wl(p.w, p.l), { sub: wbar(p.w, p.l) }),
         cell('승률', fmt.pct(p.winRate), { big: true }),
-        cell('판 수', fmt.num(p.games), { sub: `래더 ${100 - p.nl}% · 방 ${p.nl}%` }),
+        cell('판 수', fmt.num(p.games), { sub: p.nl == null ? '비율 기록 없음' : [`래더 ${100 - p.nl}% · 방 ${p.nl}%`,basis('nl')].filter(Boolean).join(' · ') }),
         cell('대표 래더', p.mmr ? [tier(p.mmr.cur), ` ${p.mmr.cur.v}`] : '-', { big: !!p.mmr }),
         cell('래더 최고', history ? [tier(history.max), ` ${history.max.v}`] : '-'),
         cell('래더 최저', history ? [tier(history.min), ` ${history.min.v}`] : '-'),
-        cell('APM', p.apm, { big: true }),
-        cell('평균 시간', lenMS(p.len)),
+        cell('APM', p.apm ?? '–', { big: true, sub: basis('apm') }),
+        cell('평균 시간', p.len == null ? '–' : lenMS(p.len), { sub: basis('len') }),
         cell('내전 점수', p.elo ? `${p.elo.r}` : '-', { cls: 'fill2', sub: p.elo ? `${eloRow?.rank ? (app.state.includeAway||!eloPlace?'내전 전체 ':'내전 활동 ')+(eloPlace||eloRow.rank)+'위 · ' : ''}내전 ${p.elo.n}판 · ${p.elo.w}승 ${p.elo.l}패` : '내전 기록 없음' }),
-        cell('종족 비율', h('span', { class: 'races' }, ['T', 'Z', 'P'].map((r) => h('span', { class: 'race-seg', style: `--rc:${RC(r)};flex:${Math.max(p.race[r], 0.001)}`, title: `${DB.RACE[r].label} ${p.race[r]}%` }, p.race[r] >= 14 ? `${r} ${p.race[r]}%` : ''))), { wide: true })));
+        cell('종족 비율' + (basis('race') ? ' · '+basis('race') : ''), !measuredCount(p,'race') ? '–' : h('span', { class: 'races' }, ['T', 'Z', 'P'].map((r) => h('span', { class: 'race-seg', style: `--rc:${RC(r)};flex:${Math.max(p.race[r], 0.001)}`, title: `${DB.RACE[r].label} ${p.race[r]}%` }, p.race[r] >= 14 ? `${r} ${p.race[r]}%` : ''))), { wide: true })));
 
     const TLBL = (t) => (t === '-' ? h('span', { class: 'c-dim' }, '래더 기록 없음') : [tier({ t }), ' 티어']);
     const splitWin = pnl('상대별 승률', { right: h('span', { class: 'pnl-sub' }, '경기 기록 기준') },
@@ -11538,8 +11604,9 @@ const V = (() => {
           A.mmr && B.mmr ? cmpRow('최고 점수', A.mmr.max.v, B.mmr.max.v) : null,
           cmpRow('승률', A.winRate, B.winRate, fmt.pct),
           cmpRow('판 수', A.games, B.games, fmt.num),
-          cmpRow('APM', A.apm, B.apm),
-          cmpRow('평균 시간', A.len, B.len, fmt.len, 'none')),
+          cmpRow('APM', A.apm, B.apm, v => v ?? '–'),
+          cmpRow('평균 시간', A.len, B.len, v => v == null ? '–' : fmt.len(v), 'none'),
+          [A,B].some(p => p.statGames) ? h('p',{class:'note'},[A,B].filter(p => p.statGames).map(p => p.name+' · APM '+fmt.num(measuredCount(p,'apm'))+'판, 평균 시간 '+fmt.num(measuredCount(p,'len'))+'판 기준').join(' / ')) : null),
         pnl('둘이 붙은 경기', { flush: true, right: h('span', { class: 'pnl-sub' }, `경기 기록 ${v.games.length}판`) },
           v.games.length ? [
             gl, moreW,
@@ -11584,6 +11651,7 @@ const V = (() => {
     if (!DB.byId.has(id) || (!meP && DB.byId.get(id).out)) id = (DB.ladder[0] || DB.persons[0]).id; // 강퇴된 사람은 고르기 칸에 없음
     let p = DB.byId.get(id);
     let cur = app.lookOf(p);
+    let initial=null,conflict=false;
     let live = null;
     const sel = meP ? null : h('select', { id: 'me', class: 'field pick', 'aria-label': '미리 볼 캐릭터' },
       DB.persons.slice().sort(byName).map((x) => { const o = h('option', { value: x.id }, x.name); if (x.id === id) o.selected = true; return o; }));
@@ -11620,14 +11688,16 @@ const V = (() => {
     const demo=()=>store.get('thug.preview3.'+id,null);
     const dress=()=>W.clean(cur.wd);
     const ownerKey=()=> (meP?'member:':'demo:')+id;
+    const memberName=meP?ME.nameLc():null;
+    const draftKey=()=>memberName?ownerKey()+':'+memberName:ownerKey();
     const drafts=st.wearDrafts||(st.wearDrafts=new Map());
     const styleChoices={ward:'전신 꾸미기',icon:'작은 초상',pose:'동작·대사',prize:'메달·보상',skin:'화면 설정'};
     function keep(){
-      st.lookDraft={id,cur:{...cur},...inputValues()};
-      drafts.set(ownerKey(),st.lookDraft);
+      st.lookDraft={id,cur:{...cur},initial,conflict,...inputValues()};
+      drafts.set(draftKey(),st.lookDraft);
       info.textContent='저장 전';
     }
-    function loseDraft(){drafts.delete(ownerKey());delete st.lookDraft;}
+    function loseDraft(){drafts.delete(draftKey());delete st.lookDraft;}
     const updateBubble=()=>{
       if(!bubble)return;
       bubble.textContent=(viewMode==='win'?winL:viewMode==='lose'?loseL:say).value.trim()||say.value.trim()||DB.autoLine(p);
@@ -11882,10 +11952,13 @@ const V = (() => {
     };
     const load=nid=>{
       id=nid;p=DB.byId.get(nid);
-      const stored=!meP&&demo(),draft=drafts.get(ownerKey());
+      const stored=meP?app.editStyle(p):demo(),draft=drafts.get(draftKey());
       if(draft)st.lookDraft=draft;else delete st.lookDraft;
-      cur=draft?app.fitLook(draft.cur,p):stored?.look?app.fitLook(stored.look,p):app.lookOf(p);
+      cur=draft?app.fitLook(draft.cur,p):meP?stored.look:stored?.look?app.fitLook(stored.look,p):app.lookOf(p);
       const lines=draft||stored?.lines||app.linesOf(p);
+      initial=meP?(draft?.initial||{owner:memberName,look:{...cur},lines:{...lines}}):null;
+      conflict=!!draft?.conflict;
+      cancel.textContent=conflict?'최신 불러오기':'변경 취소';
       say.value=lines.say||'';winL.value=lines.win||'';loseL.value=lines.lose||'';
       say.placeholder=DB.autoLine(p);
       drawOpts();drawMedals();drawEarned();drawGrade();drawPreview();
@@ -11900,9 +11973,19 @@ const V = (() => {
     }
     const save=action(meP?'내 프로필에 저장':'이 기기에 저장',()=>commit(false),'look-save');
     const reset=action('모습과 대사 초기화',()=>commit(true),'look-reset');
-    const cancel=action('변경 취소',()=>{
-      if(drafts.has(ownerKey())&&!confirm('저장하지 않은 변경을 취소할까요?'))return;
-      loseDraft();load(id);info.textContent='변경 취소됨';
+    const cancel=action('변경 취소',async()=>{
+      if(saving)return;
+      const reload=conflict;
+      if(reload){
+        if(!confirm('이 화면에서 수정한 내용을 버리고 최신 프로필을 불러올까요?'))return;
+        lock(true);
+        try{
+          if(!await LIVE.refreshClub({silent:true}))return app.toast('연결을 확인하고 다시 시도하세요.');
+          if(!page.isConnected)return;
+          if(verified()?.id!==id||ME.nameLc()!==initial.owner)return app.toast('본인 확인 상태가 바뀌었습니다.');
+        }finally{lock(false)}
+      }else if(drafts.has(draftKey())&&!confirm('저장하지 않은 변경을 취소할까요?'))return;
+      loseDraft();load(id);info.textContent=reload?'최신 프로필을 불러왔습니다.':'변경 취소됨';
     },'wd-cancel');
     function lock(v){
       saving=v;
@@ -11914,20 +11997,27 @@ const V = (() => {
       if(clear&&!confirm((meP?'공개 프로필의 ':'이 브라우저 체험용 ')+p.name+' 모습과 대사를 초기화할까요? 업적, 명경기, 반응 기록은 유지됩니다.'))return;
       if(meP?verified()?.id!==id:!!verified()){app.toast('본인 확인 상태가 바뀌었습니다. 계정을 확인하세요.');return;}
       const lines={say:say.value.trim(),win:winL.value.trim(),lose:loseL.value.trim()};
-      const pending=ownerKey(),current=st.lookDraft;
+      const pending=draftKey(),current=st.lookDraft;
       lock(true);info.textContent=clear?'초기화 중':'저장 중';
       let r;
-      try{r=clear?await app.resetLook(p):await app.saveLook(p,{...cur},lines)}
+      try{r=clear?await app.resetLook(p,initial):await app.saveLook(p,{...cur},lines,initial)}
       catch{r=null}
       finally{lock(false)}
       if(!r?.ok){
-        const msg={size:'저장 공간이 부족합니다. 변경 사항은 남겨 뒀습니다.',conflict:'다른 기기에서 변경했습니다. 다시 확인하세요.',key:'본인 확인이 필요합니다.',pass:'입장 기간이 끝났습니다.'}[r?.reason]||'연결을 확인하고 다시 시도하세요.';
+        if(r?.reason==='conflict'){
+          conflict=true;
+          if(current)current.conflict=true;
+          cancel.textContent='최신 불러오기';
+          info.textContent='변경 충돌';
+          app.toast('다른 기기에서 프로필을 변경했습니다. 입력한 내용은 그대로 두었습니다.');return;
+        }
+        const msg={size:'저장 공간이 부족합니다. 변경 사항은 남겨 뒀습니다.',key:'본인 확인이 필요합니다.',pass:'입장 기간이 끝났습니다.'}[r?.reason]||'연결을 확인하고 다시 시도하세요.';
         info.textContent=clear?'초기화 실패':'저장 실패';app.toast(msg);return;
       }
       if(drafts.get(pending)===current){
         drafts.delete(pending);
         if(st.lookDraft===current)delete st.lookDraft;
-        if(clear&&page.isConnected)load(id);
+        if((clear||r.shared)&&page.isConnected)load(id);
         if(page.isConnected)info.textContent=clear?'초기화 완료':meP?'공개 저장 완료':'기기 저장 완료';
       }
       app.clearIcons();
@@ -17376,8 +17466,8 @@ const CD = (() => {
     cell(1, 0, '승률', fmt.pct(p.winRate), 'RepMastered 전체');
     const er = DB.eloRank.find((e) => e.id === p.id);
     cell(2, 0, '내전 점수', p.elo ? String(p.elo.r) : '-', p.elo ? `${er && er.rank ? `내전 ${er.rank}위 · ` : ''}${p.elo.w}승 ${p.elo.l}패` : '내전 기록 없음', p.elo ? '#7fd8ff' : C.dimt);
-    cell(0, 1, 'APM', String(p.apm || '-'), '평균');
-    cell(1, 1, '평균 경기 시간', fmt.len(p.len || 0), '');
+    cell(0, 1, 'APM', String(p.apm ?? '-'), p.statGames ? fmt.num(measuredCount(p,'apm'))+'판 기준' : '평균');
+    cell(1, 1, '평균 경기 시간', p.len == null ? '-' : fmt.len(p.len), p.statGames ? fmt.num(measuredCount(p,'len'))+'판 기준' : '');
     const cw2 = hasCL() && CL.ofPerson ? CL.ofPerson(p) : null;
     if (cw2) cell(2, 1, '클랜전 세트', [[`${cw2.w}승`, F.m, C.win], [' ', F.m, C.tx], [`${cw2.l}패`, F.m, C.loss]], `클랜전 ${cw2.wars}번`);
     else cell(2, 1, '내전 최고 연승', p.bestStreak ? `${p.bestStreak}연승` : '-', p.streak ? `지금 ${p.streak}연승 중` : '경기 기록 기준');
@@ -17710,7 +17800,9 @@ const CD = (() => {
   }
 
   /* ================= 카드 5: 개인 결산 '나의 2026'(recap.js 숫자, 2026-12-06) ================= */
+  const pollUnavailable = new Error('투표 결과를 확인하지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
   async function recap(p, app) {
+    if (typeof AWD !== 'undefined' && !await AWD.loadResults()) throw pollUnavailable;
     const d = typeof RCP !== 'undefined' ? RCP.data(p, app) : null;
     await fontsReady();
     const [c, x] = sheet(H);
@@ -17804,6 +17896,7 @@ const CD = (() => {
   /* ================= 카드 6: THUG 어워드(awards.js, 2026-12-06) ================= */
   // 부문별 1~3위와 공동 입상자를 빠짐없이 담는다. 활동상은 등급마다 한 줄씩 이어 쓴다.
   async function awardsCard(v,app){
+    if (!await AWD.loadResults(v?.y)) throw pollUnavailable;
     const api=AWD,fin=api.finOf(),year=api.YEAR();
     const all=[...(fin?api.spCats(true):[]),...api.cats()];
     const cats=all.map(c=>({...c,rows:c.rows.filter(r=>r.rank<=3).flatMap(r=>
@@ -18049,7 +18142,7 @@ const CD = (() => {
       shareB.hidden = !can;
       hint.hidden = can;
       (can&&!poster?shareB:saveB).focus();
-    }).catch((e) => { console.error(e); if (!done) msg.textContent = '그림을 만들지 못했습니다.'; });
+    }).catch((e) => { if (e !== pollUnavailable) console.error(e); if (!done) msg.textContent = e === pollUnavailable ? e.message : '그림을 만들지 못했습니다.'; });
     shareB.addEventListener('click', async () => {
       if (!file) return;
       try { await navigator.share({ files: [file], title: 'THUG 클랜' }); }
@@ -19556,6 +19649,25 @@ const AWD = (() => {
     if (!LIVE?.awardPoll || LIVE.offline) return null;
     try { return await LIVE.awardPoll(y, kind, target); } catch { return null; }
   }
+  // 결산으로 바로 들어온 경우에도 화면과 그림이 같은 마감 결과를 기다린다.
+  let pendingPoll;
+  const needsResults = (y = YEAR()) => !!LIVE?.awardPoll && kstYear(Date.now()) > y && !finOf(y) && closedPoll?.year !== y;
+  async function loadResults(y = YEAR()) {
+    if (y !== YEAR()) return false;
+    if (!needsResults(y)) return true;
+    if (pendingPoll?.year !== y) {
+      const request = pollRequest(y).then(r => {
+        if (YEAR() !== y) return false;
+        if (finOf(y) || closedPoll?.year === y) return true;
+        const tally = closedResult(r, y);
+        if (!tally) return false;
+        closedPoll = tally;
+        return true;
+      }).finally(() => { if (pendingPoll?.request === request) pendingPoll = null; });
+      pendingPoll = { year:y, request };
+    }
+    return pendingPoll.request;
+  }
   function pollPanel(app, y, onResults) {
     const status = h('span', {class:'aw-status'});
     const body = h('div', {class:'pnl-b'});
@@ -19761,10 +19873,30 @@ const AWD = (() => {
       : r.reason === 'size' ? '내용이 너무 깁니다.'
         : r.reason === 'full' ? '저장 칸이 가득 찼습니다.'
           : '저장하지 못했습니다.');
+  // 연초 첫 갱신 전 자료와 아직 명단 수집이 끝나지 않은 자료는 확정하지 않는다.
+  function readyForFinal(y, bundle, builtAt) {
+    const {year, meta} = bundle || {};
+    const cutoff = Date.UTC(y + 1, 0, 1) - 9 * 3600e3;
+    return year?.v === 1 && year.y === y && Date.now() >= cutoff && meta?.backlog === 0 &&
+      [year.at, meta.fetchedAt, meta.rosterAt, builtAt].every(at => Date.parse(at) >= cutoff);
+  }
+  async function samePublication(y, sourceAt) {
+    const token = LIVE.token();
+    if (LIVE.offline || !token) return false;
+    try {
+      const r = await LIVE.call('thug_bundle', { p_token:token }, 20000);
+      return r?.ok && token === LIVE.token() && !LIVE.offline &&
+        readyForFinal(y, r.bundle, r.builtAt) && readyForFinal(y, DB.S, LIVE.builtAt) &&
+        r.version != null && r.version === LIVE.bundleVer && r.builtAt === LIVE.builtAt &&
+        r.bundle.year.at === sourceAt && Y0()?.at === sourceAt &&
+        r.bundle.meta.fetchedAt === DB.S.meta.fetchedAt && r.bundle.meta.rosterAt === DB.S.meta.rosterAt;
+    } catch { return false; }
+  }
   // 최신 줄을 다시 받고 change가 그 위에 바꿈 → 저장 → 다시 받기
   async function save(app, redraw, change, done, finalize = false) {
     if (A.busy) return false;
     const y=YEAR();
+    const sourceAt=Y0()?.at;
     const expected=finOf()?.at||null;
     A.busy = true; A.msg = '저장하는 중'; redraw();
     if(!await LIVE.refreshClub()){
@@ -19778,9 +19910,15 @@ const AWD = (() => {
     delete base.id;
     let tally;
     if (finalize) {
+      if (!await samePublication(y, sourceAt)) {
+        A.busy = false;
+        A.msg = '최신 연간 기록과 일치하는지 확인하지 못했습니다. 새로고침 후 기록 기준을 확인해 주세요.';
+        redraw();
+        return false;
+      }
       const r = await pollRequest(y);
       tally = closedResult(r, y);
-      if (!tally || y !== YEAR() || finOf()) {
+      if (!tally || y !== YEAR() || Y0()?.at !== sourceAt || finOf()) {
         A.busy = false;
         A.msg = r?.open ? '클랜원 투표가 끝난 뒤에 수상을 확정할 수 있습니다.' : '최종 득표수를 확인하지 못해 수상을 확정하지 않았습니다. 다시 시도해 주세요.';
         redraw();
@@ -19789,6 +19927,7 @@ const AWD = (() => {
       closedPoll = tally;
     }
     const d = change(base, tally);
+    if (finalize) d.fin.sourceAt = sourceAt;
     const data = d && ((Array.isArray(d.sp) && d.sp.length) || d.fin) ? { aw: YEAR(), ...(d.sp && d.sp.length ? { sp: d.sp } : {}), ...(d.fin ? { fin: d.fin } : {}) } : null;
     const r = await LIVE.adminCall('thug_title_put', { p_id: rowId(), p_data: data });
     A.busy = false;
@@ -19840,7 +19979,7 @@ const AWD = (() => {
       h('button', { type: 'submit', class: 'btn sm hot', disabled: A.busy }, '넣기'));
     }
     // 수상 확정
-    const now = Date.now(), early = KEY_RAW(now) < `${y + 1}-01-01`;
+    const ready = readyForFinal(y, DB.S, LIVE?.builtAt);
     let finBox;
     if (fin) {
       finBox = [h('p', null, `${fmt.when(Date.parse(fin.at))}에 확정했습니다. 수상자는 바뀌지 않습니다.`),
@@ -19852,8 +19991,9 @@ const AWD = (() => {
       finBox = [
         h('p', null, Y ? `기록 기준 · ${fmt.when(Date.parse(Y.at || DB.S.meta.fetchedAt))} 갱신 기록 · ${gameCount(season())}` : '연간 기록 없음'),
         h('p', { class: 'note' }, '클랜원 투표 마감 후 1월 1일 첫 기록 갱신을 기다려 확정하세요. 투표·기록 부문 1~3위와 공동 입상자 전원, 활동상과 특별상 명단이 저장되고 칭호가 붙습니다.'),
-        h('button', { type: 'button', class: 'btn hot', disabled: A.busy || !Y || early, onclick: () => {
-          if (early || !ask(`THUG 어워드 ${y} 수상을 확정할까요?`)) return;
+        !ready ? h('p', { class: 'note' }, `${y + 1}년 1월 1일 이후 전적과 명단이 갱신되고 수집 대기가 0명이 되면 새로고침해 주세요.`) : null,
+        h('button', { type: 'button', class: 'btn hot', disabled: A.busy || !ready, onclick: () => {
+          if (!ready || y !== YEAR() || Y.at !== Y0()?.at || !ask(`THUG 어워드 ${y} 수상을 확정할까요?`)) return;
           const by = LIVE.who && LIVE.who.name ? String(LIVE.who.name) : '';
           save(app, redraw, (b, tally) => ({ ...b, fin: { at: new Date().toISOString(), ...(by ? { by } : {}), ...snapshot(tally) } }), `THUG 어워드 ${y} 수상 확정`, true);
         } }, '수상 확정')];
@@ -19864,7 +20004,7 @@ const AWD = (() => {
       pnl(`THUG 어워드 ${y} · 수상 확정`, ...finBox, h('p', null, h('a', { class: 'more', href: '#awards' }, '시상식 화면 보기 ▸'))));
   }
 
-  const api = { season,subtitles,snapshot, activityGroups, activityFor, view, bandItem, adminPanel, cats, liveCats, myRanks, finOf, spOf, spCats, SPK, rowId, isRow, cup, YEAR };
+  const api = { season,subtitles,snapshot, activityGroups, activityFor, view, bandItem, adminPanel, cats, liveCats, myRanks, finOf, spOf, spCats, SPK, rowId, isRow, cup, YEAR, needsResults, loadResults };
   try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.THUG_AWD = api; } catch (e) { /* 시험용(이 PC)만 */ }
   return api;
 })();
@@ -19975,10 +20115,16 @@ const RCP = (() => {
       h('span', { class: 'rc-rk-n dim' }, [r.num,['month','higher','turn','clutch','irate','resolve','grow'].includes(r.k)?r.sub:''].filter(Boolean).join(' · ')))));
   }
 
-  function view(app, id) {
+  function view(app, id, requestedYear = year()) {
     const p = DB.byId.get(id);
     const Y = Y0();
     if (!p) return h('div', { class: 'stack' }, h('header', { class: 'ptitle' }, h('h1', null, '연간 결산')), h('p', { class: 'note' }, '클랜원을 찾지 못했습니다.'), h('p', null, h('a', { class: 'btn', href: '#rank' }, '서열로')));
+    if (requestedYear !== year()) {
+      return h('div', { class: 'stack' }, h('header', { class: 'ptitle' }, h('h1', null, `${p.name}의 ${requestedYear}년 결산`)),
+        h('p', { class: 'note' }, `${requestedYear}년 개인 결산 자료가 없습니다.`),
+        h('div', { class: 'btns' }, has(p) ? h('a', { class: 'btn hot', href: href(p) }, `${year()}년 결산 보기`) : null,
+          h('a', { class: 'btn', href: '#p--' + encodeURIComponent(id) }, '프로필로')));
+    }
     const d = data(p, app);
     if (!d) {
       return h('div', { class: 'stack' }, h('header', { class: 'ptitle' }, h('h1', null, `${p.name}의 ${year()}`)),
@@ -19989,7 +20135,9 @@ const RCP = (() => {
     const kids = [
       h('header', { class: 'ptitle' }, h('h1', null, `${p.name}의 ${d.y}`), h('p', null, `한 해 결산 · ${d.ranks?.fin?"어워드 확정":fmt.day(DB.NOW)+" 기준"}`)),
     ];
-    const high=highlights(d);if(high)kids.push(high);
+    const pending = typeof AWD !== 'undefined' && AWD.needsResults(d.y);
+    const high = pending ? h('span', {hidden:true}) : highlights(d);
+    if (high) kids.push(high);
     kids.push(pnl('올해의 내전', i ? `시상용 점수 ${i.e && i.e.e != null ? i.e.e : '-'}` : '내전 없음',
       i ? h('div', { class: 'cells' },
         cell('판 수', fmt.num(i.n), `상대 ${i.no || 0}명`),
@@ -20014,7 +20162,24 @@ const RCP = (() => {
     kids.push(pnl('칭호와 메달', `${d.y}년 메달 ${d.medals.length}개`,
       d.titles.length ? (typeof TT !== 'undefined' && TT.chips ? TT.chips(p, { app }) : h('div', { class: 'titles rc-ttl' }, d.titles.map((t) => h('span', { class: 'ttl-chip', title: t.d }, t.k)))) : h('p', { class: 'note' }, '칭호 없음'),
       d.medals.length ? h('ul', { class: 'rc-md' }, d.medals.map((m) => h('li', null, typeof MD !== 'undefined' && MD.icon ? MD.icon(m.kind, 24) : null, ` ${m.leagueName || ''}`))) : null));
-    kids.push(pnl(`THUG 어워드 ${d.y} 내 순위`, d.ranks && d.ranks.fin ? '수상 확정' : '현재 순위', rankList(d),
+    const ranks = pending ? h('p', {class:'note', role:'status'}) : rankList(d);
+    if (pending) {
+      const load = async () => {
+        ranks.textContent = '마감된 투표 결과를 불러오고 있습니다.';
+        const ok = await AWD.loadResults(d.y);
+        if (!ranks.isConnected || year() !== d.y) return;
+        if (!ok) {
+          ranks.replaceChildren('투표 결과를 확인하지 못했습니다. ', h('button', {type:'button', class:'btn sm', onclick:load}, '다시 불러오기'));
+          return;
+        }
+        d.ranks = AWD.myRanks(id);
+        const updated = highlights(d);
+        if (updated) high.replaceWith(updated); else high.remove();
+        ranks.replaceWith(rankList(d));
+      };
+      load();
+    }
+    kids.push(pnl(`THUG 어워드 ${d.y} 내 순위`, d.ranks && d.ranks.fin ? '수상 확정' : '현재 순위', ranks,
       h('p', null, h('a', { class: 'more', href: '#awards' }, '시상식 화면 보기 ▸'))));
     kids.push(h('p', { class: 'rc-range' }, d.range));
     kids.push(h('div', { class: 'btns' },
@@ -20443,19 +20608,26 @@ const ST = (() => {
     },
     linesOf: (p) => { const s = sharedOf(p); return linesClean(s && isObj(s.lines) ? s.lines : LIVE?.has3?.() ? null : store.get('thug.line.' + p.id, null)); },
     lineOf: (p) => app.linesOf(p).say || DB.autoLine(p),
+    // 같은 사람의 본명과 다른 이름에 각자 저장한 기록이 있으면 실제 쓰기 대상부터 읽는다.
+    editStyle(p) {
+      const row=isMine(p)&&LIVE.club.looks[ME.nameLc()];
+      return row?{look:app.fitLook(realLook(row.look)?row.look:null,p),lines:linesClean(row.lines)}
+        :{look:app.lookOf(p),lines:app.linesOf(p)};
+    },
     // 꾸미기 저장: 본인 확인된 본인이면 창고(모두에게 보임)와 이 기기에, 아니면 이 기기에만.
     // { ok: 저장됨(확인된 본인은 창고까지), shared: 창고에 저장됨, reason?: 창고에 못 올린 까닭('net' = 연결 안 됨, 그 밖은 창고 reason) }
-    async saveLook(p, look, lines) {
+    async saveLook(p, look, lines, initial) {
       const lk = isObj(look) ? look : null;
       const ln = linesClean(lines);
       const mine = isMine(p);
       let shared=false,local=false,reason;
       if(mine){
-        const r=await saveProfile(p,lk,ln);
+        const r=await saveProfile(p,lk,ln,undefined,initial);
         if(r?.ok)shared=true;else reason=r?.reason||'net';
         if(shared&&isMine(p)){
-          store.set('thug.line.'+p.id,ln);
-          if(lk)store.set('thug.look2.'+p.id,lk);
+          const saved=app.editStyle(p);
+          store.set('thug.line.'+p.id,saved.lines);
+          if(lk)store.set('thug.look2.'+p.id,saved.look);
         }
       }else{
         local=store.set('thug.preview3.'+p.id,{look:lk,lines:ln});
@@ -20466,11 +20638,11 @@ const ST = (() => {
       return reason ? { ok, shared, reason } : { ok, shared };
     },
     // 처음 모습으로: 이 기기 저장본을 지우고, 본인 확인된 본인이면 창고 줄도 지움
-    async resetLook(p) {
+    async resetLook(p, initial) {
       const mine = isMine(p);
       let shared = false, reason;
       if (mine) {
-        const r = await saveProfile(p, null, null);
+        const r = await saveProfile(p, null, null, undefined, initial);
         if (r && r.ok) shared = true;
         else reason = r ? r.reason || 'fail' : 'net';
       }
@@ -20539,11 +20711,43 @@ const ST = (() => {
     return { say: s(o.say), win: s(o.win), lose: s(o.lose) };
   }
   const isMine = (p) => { if (typeof ME === 'undefined' || ME.state() !== 'ok') return false; const m = ME.person(); return !!m && m.id === p.id; };
+  function same(x,y) {
+    if (x === y) return true;
+    if (!x || !y || typeof x !== 'object' || typeof y !== 'object') return false;
+    const keys = Object.keys(x);
+    return keys.length === Object.keys(y).length && keys.every(k => same(x[k],y[k]));
+  }
+  // 편집 시작 후 직접 바꾼 칸만 최신본에 적용한다. 성별과 그에 딸린 초상 설정은 한 선택이다.
+  function mergeStyle(p,initial,look,lines) {
+    const {look:latest,lines:words}=app.editStyle(p);
+    if(!look&&!lines) {
+      return same(initial.look,latest)&&same(initial.lines,words)?{look:null,lines:null}:null;
+    }
+    function apply(before,edit,current,keys) {
+      if(keys.every(k=>before[k]===edit[k]))return true;
+      if(!keys.every(k=>before[k]===current[k])&&!keys.every(k=>edit[k]===current[k]))return false;
+      for(const k of keys) {
+        if(edit[k]===undefined)delete current[k];else current[k]=edit[k];
+      }
+      return true;
+    }
+    for(const k of Object.keys(words))if(!apply(initial.lines,lines,words,[k]))return null;
+    for(const keys of [['sex','form','fkey','follow'],['color'],['medal']])
+      if(!apply(initial.look,look,latest,keys))return null;
+    const W=THUG_WEAR, before=W.clean(initial.look.wd), edit=W.clean(look.wd), current=W.clean(latest.wd);
+    for(const k of W.keys)if(!apply(before,edit,current,[k]))return null;
+    if(!same(before,edit))latest.wd=W.pack(current);
+    return {look:latest,lines:words};
+  }
   // 기존 저장소는 쓰기 직전의 표를 병합합니다. 분리 저장소에는 꾸미기만 보냅니다.
   // 같은 탭에서 꾸미기·명경기·반응을 연달아 저장해도 이전 응답을 확인한 다음 병합한다.
   let writes=Promise.resolve();
   function saveProfile(...args) {
-    const next=writes.then(()=>writeProfile(...args));
+    const next=writes.then(async()=>{
+      const result=await writeProfile(...args);
+      // 읽기와 쓰기 사이에 서버가 변경을 감지한 경우에만 원래 편집본으로 한 번 더 병합한다.
+      return result?.retryStyle?writeProfile(...args):result;
+    });
     writes=next.catch(()=>null);
     return next;
   }
@@ -20555,6 +20759,15 @@ const ST = (() => {
     // 명경기와 꾸미기는 같은 본인 행이다. 어느 쪽을 저장하든 최신의 다른 필드를 보존한다.
     const previous = LIVE.club.looks[n];
     const base = previous?.look;
+    const initial=showcase===undefined?expected:null;
+    if(initial){
+      if(initial.owner!==n)return {ok:false,reason:'key'};
+      const merged=mergeStyle(p,initial,look,lines);
+      if(!merged)return {ok:false,reason:'conflict'};
+      look=merged.look;
+      lines=merged.lines;
+      if(look)for(const k of ['p','c'])if(base&&k in base)look[k]=base[k];
+    }
     const keys = showcase === undefined ? base?.showcase : showcase;
     if (showcase !== undefined) {
       const current = Array.isArray(base?.showcase) ? base.showcase : [];
@@ -20593,15 +20806,10 @@ const ST = (() => {
       ? {...clean,_profileV2:{part,before:{look:previous?.look??null,lines:previous?.lines??null}}}
       : votes?{...clean,vote:votes}:clean;
     const result = await LIVE.meCall('thug_look_put', {p_look:request,p_lines:lines});
+    if(initial&&LIVE.club.profileSections&&result?.reason==='conflict')return {...result,retryStyle:true};
     if (!result || !result.ok) return result;
     if (!(await LIVE.refreshClub({silent:!!reaction}))) return null;
     const row = LIVE.club.looks[n];
-    const same = (x,y) => {
-      if (x === y) return true;
-      if (!x || !y || typeof x !== 'object' || typeof y !== 'object') return false;
-      const keys = Object.keys(x);
-      return keys.length === Object.keys(y).length && keys.every(k => same(x[k],y[k]));
-    };
     const saved = { ...(row && row.look) }; delete saved.vote;
     if(LIVE.club.profileSections&&part==='style'){
       const fields=new Set(['race','form','fkey','color','medal','wd','follow','sex','p','c']);
@@ -20972,10 +21180,10 @@ const ST = (() => {
     const hs = hashNow() || 'channel';
     if (hs !== 'me') app.state.meFirst = false; // 처음 화면의 본인 확인 모습은 그 화면에 있는 동안만
     // 리그·클랜전·운영진 화면에 들어올 때 클랜 기록이 2분 넘게 묵었으면 새로 받음(받으면 thug:club)
-    if (LIVE && !opt.keep && !LIVE.offline && /^(league|war|admin|weekly|news|awards|tiers)/.test(hs) && Date.now() - LIVE.clubAt > 120e3) LIVE.refreshClub();
+    if (LIVE && !opt.keep && !LIVE.offline && /^(league|war|admin|weekly|news|awards|tiers|y\d{4}--)/.test(hs) && Date.now() - LIVE.clubAt > 120e3) LIVE.refreshClub();
     let view, tab;
     if (hs.startsWith('p--')) { view = V.profile(app, hs.slice(3)); tab = 'rank'; }
-    else if (/^y\d{4}--/.test(hs) && typeof RCP !== 'undefined') { const pid = hs.slice(hs.indexOf('--') + 2); try { view = RCP.view(app, pid); } catch (e) { console.error(e); view = null; } if (!view) view = V.profile(app, pid); tab = 'rank'; }
+    else if (/^y\d{4}--/.test(hs) && typeof RCP !== 'undefined') { const pid = hs.slice(7); try { view = RCP.view(app, pid, Number(hs.slice(1, 5))); } catch (e) { console.error(e); view = null; } if (!view) view = V.profile(app, pid); tab = 'rank'; }
     else if (hs === 'duel' || hs.startsWith('duel--')) { const [, a, b] = hs.split('--'); view = V.duel(app, a, b); tab = 'duel'; }
     else if (hs.startsWith('month--')) { view = CHEERS.monthView(app,hs.slice(7)); tab = 'rank'; }
     else if (hs === 'tiers') { view = TIER_BOOK.view(app); tab = 'rank'; }
@@ -21062,7 +21270,7 @@ const ST = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "e14413c254"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "a8fb84872d"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
@@ -21169,10 +21377,11 @@ const ST = (() => {
   };
   let meAt = 0, meSeq = 0, meRetry = false; // 마지막으로 thug_me를 부른 때
   let adminAt = 0, adminSig = ''; // 마지막으로 운영진 자료를 받은 때, 그 내용(바뀌었는지 견줌)
-  // 창고에 이 기기 열쇠를 버린다고 알림(0003 창고이고 열쇠·통행증이 있을 때만). 결과와 관계없이 끝나면 돌아옴
+  // 신청 취소는 서버가 처리했다고 응답해야 완료됩니다. 나가기·기기 해제는 기존대로 기기에서 끝낼 수 있습니다.
   async function dropKey(key = keyOf(), tok = live.token()) {
-    if (!live.has3() || !key || !tok || !C.url) return;
-    try { await call('thug_key_drop', { p_token: tok, p_key: key }, 3000); } catch { /* 연결 안 됨: 이 기기만 지움 */ }
+    if (!live.has3() || !key || !tok || !C.url) return false;
+    try { return (await call('thug_key_drop', { p_token: tok, p_key: key }, 3000))?.ok === true; }
+    catch { return false; }
   }
   // 새 열쇠가 이 기기에 저장된 것을 확인한 다음에만 이전 열쇠를 취소합니다.
   async function saveKey(value, previous, token, issued) {
@@ -21220,6 +21429,15 @@ const ST = (() => {
   const live = window.THUG_LIVE = {
     offline: false,
     call,
+    // 카톡 외부 브라우저에는 공개 화면만 전달합니다. 검색 매개변수, 인증 링크와 임의 해시는 제외합니다.
+    externalUrl() {
+      const hash = location.hash;
+      const page = /^#(?:channel|rank|games|duel|tiers|look|me|titles|war|weekly|news|awards|stats|league)$/;
+      const detail = /^#(?:p|y\d{4}|titles|war|weekly|month|league)--[a-z0-9][a-z0-9_-]{0,47}$/;
+      const duel = /^#duel--[a-z0-9][a-z0-9-]{0,31}--[a-z0-9][a-z0-9-]{0,31}$/;
+      const safe = !linkKey && (page.test(hash) || detail.test(hash) || duel.test(hash));
+      return 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.origin + location.pathname + (safe ? hash : ''));
+    },
     club: clubOf(null),
     clubAt: 0,
     builtAt: null,
@@ -21305,14 +21523,18 @@ const ST = (() => {
       }
       return r;
     },
-    // 이 기기의 본인 확인 취소(신청 취소 포함): 창고에 알린 뒤(대기 줄은 지움, 확인된 줄은 끊음) 이 기기 열쇠를 지움.
-    // 연결이 안 되거나 실패해도 이 기기 열쇠는 지움. 본인 확인으로 받은 운영진 통행증도 함께 끝남. Promise
+    // 대기 신청은 실패 시 같은 번호로 재시도합니다. 응답을 기다리는 사이 다른 탭에서 바꾼 열쇠는 보존합니다.
     async keyDrop() {
-      await dropKey();
+      const key = keyOf(), pending = live.who.state === 'pending';
+      if (pending && (live.offline || navigator.onLine === false)) return false;
+      const ok = await dropKey(key);
+      if (key !== keyOf() || (pending && !ok)) return false;
       del(KEY);
       const a = adminPass();
       if (a && a.by === 'key') dropAdmin();
       setWho(NONE);
+      if (pending && adminPass()) live.refreshAdmin();
+      return true;
     },
     keyMore: () => live.meCall('thug_key_more', {}),
     linkOf: (key) => location.origin + location.pathname + '#key=' + key,
@@ -21344,11 +21566,14 @@ const ST = (() => {
     // 부캐(12/7): 내 설정 한 칸을 바꿈. 창고는 설정을 통째로 저장하므로 다른 칸을 지우지 않게 받아 둔 설정에 합쳐 보냄
     async prefPut(patch) {
       if (live.who.state !== 'ok') return { ok: false, reason: 'key' };
+      const key = keyOf(), owner = live.who.name;
+      const sameUser = () => key && keyOf() === key && live.who.state === 'ok' && live.who.name === owner;
       if (live.who.prefs == null) await live.refreshMe(); // 아직 설정을 받지 못함: 먼저 받음(못 받으면 저장하지 않음)
-      if (live.who.state !== 'ok' || live.who.prefs == null) return null;
+      if (!sameUser() || live.who.prefs == null) return null;
       const data = { ...live.who.prefs, ...patch };
       const r = await live.meCall('thug_pref_put', { p_data: data });
-      if (r && r.ok && live.who.state === 'ok') setWho({ ...live.who, prefs: data });
+      if (!sameUser()) return { ok: false, reason: 'key' };
+      if (r && r.ok) setWho({ ...live.who, prefs: data });
       return r;
     },
     // 부캐 한 개를 내 기록에 넣기(on) · 빼기
@@ -21580,11 +21805,12 @@ const ST = (() => {
     hint.textContent = keyOf() ? '이 브라우저에 본인 확인 정보가 남아 있습니다. 입장 후 다시 확인합니다.'
       : /KAKAOTALK/i.test(navigator.userAgent) ? '카톡에서 열었습니다. 이미 인증하셨다면 처음 인증한 브라우저나 홈 화면 앱에서 열어 주세요. 입장 암호는 카톡방 공지에 있습니다.' : HINT;
     const ext = document.getElementById('kakao-open');
-    if (ext) ext.hidden = !!linkKey;
+    if (ext) { ext.hidden = !!linkKey; ext.href = live.externalUrl(); }
     if (!ext && !linkKey && /KAKAOTALK/i.test(navigator.userAgent)) {
       const a = document.createElement('a');
       a.className = 'btn sm'; a.id = 'kakao-open'; a.textContent = '기본 브라우저에서 열기';
-      a.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.origin + location.pathname);
+      a.href = live.externalUrl();
+      window.addEventListener('hashchange', () => { a.href = live.externalUrl(); });
       hint.after(a);
     }
     if (linkKey && /KAKAOTALK/i.test(navigator.userAgent)) hint.textContent = '여기서 입장하면 카톡 안에서 인증됩니다. 다른 브라우저에서 쓰려면 받은 링크를 복사해 그 브라우저의 주소창에 붙여 넣으세요.';
@@ -21887,7 +22113,7 @@ const ST = (() => {
       parts.push(el('p', { class: 'inst-p' }, (kakao ? '카톡' : '이 앱') + ' 안 화면에서는 앱 설치가 안 됩니다.'));
       if (kakao) {
         parts.push(el('p', { class: 'inst-p' }, `아래 단추로 ${ios ? '사파리' : '크롬'} 같은 브라우저에서 연 뒤 '앱 설치'를 다시 누르세요.`));
-        first = el('a', { class: 'btn hot', href: 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.origin + location.pathname) }, '다른 브라우저로 열기');
+        first = el('a', { class: 'btn hot', href: window.THUG_LIVE.externalUrl() }, '다른 브라우저로 열기');
         parts.push(note("단추가 안 되면 카톡 화면의 메뉴(⋮ 또는 ···)에서 '다른 브라우저로 열기'를 누르세요."));
       } else {
         parts.push(steps([
