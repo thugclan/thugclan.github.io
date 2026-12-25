@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>THUG 클랜</title><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#05080f"><meta name="description" content="클랜원 전용 채널 · 서열 · 전적 · 리그 · 클랜전"><meta property="og:type" content="website"><meta property="og:site_name" content="THUG 클랜"><meta property="og:title" content="THUG 클랜 채널"><meta property="og:description" content="클랜원 전용 채널 · 서열 · 전적 · 리그 · 클랜전"><meta property="og:url" content="https://thugclan.github.io/"><meta property="og:image" content="https://thugclan.github.io/assets/og.png?v=7df38233"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://clbeddfcdixixkecdmdw.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="THUG"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><style>:root{color-scheme:dark}html,body{margin:0;background:#05080f}[hidden]{display:none!important}body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}</style></head><body><script>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>THUG 클랜</title><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#05080f"><meta name="description" content="클랜원 전용 채널 · 서열 · 전적 · 리그 · 클랜전"><meta property="og:type" content="website"><meta property="og:site_name" content="THUG 클랜"><meta property="og:title" content="THUG 클랜 채널"><meta property="og:description" content="클랜원 전용 채널 · 서열 · 전적 · 리그 · 클랜전"><meta property="og:url" content="https://thugclan.github.io/"><meta property="og:image" content="https://thugclan.github.io/assets/og.png?v=7df38233"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com; font-src 'self' data:; connect-src 'self' https://clbeddfcdixixkecdmdw.supabase.co https://www.youtube.com; frame-src 'self' https://www.youtube-nocookie.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="THUG"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><style>:root{color-scheme:dark}html,body{margin:0;background:#05080f}[hidden]{display:none!important}body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}</style></head><body><script>
 const THUG_PAGE_SKIN = (() => {
   // 페이지 스킨은 본인 확인, 공유 초상, 대사와 무관한 브라우저 설정이다.
   const skins = [
@@ -4340,6 +4340,58 @@ body.tb-mode{overflow:hidden}
 }
 
 
+/* 바깥 스타 영상과 정보(ext.js) */
+.ex-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; }
+.ex-top h1 { margin: 0; font: var(--f-h); }
+.ex-grid { display: grid; gap: 14px; align-items: start; }
+.ex-main { display: flex; flex-direction: column; gap: 12px; padding: 14px; min-width: 0; }
+.ex-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.ex-tabs .sw-b { min-width: 0; padding-inline: 2px; min-height: 42px; }
+.ex .chips .chip { min-height: 40px; display: inline-flex; align-items: center; text-decoration: none; }
+.ex-box { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 8px; overflow: hidden; }
+.ex-fr { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.ex-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; font: var(--f-s); color: var(--sub); }
+.ex-foot b { color: var(--tx); }
+.ex-foot .more, .ex-ev .more { min-height: 40px; display: inline-flex; align-items: center; }
+.ex-side { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.ex-ev p { margin: 0; }
+.ex-ev ul { margin: 6px 0; padding: 0; list-style: none; }
+.ex-ev li { padding: 3px 0; font-weight: 600; }
+.ex-ev-t, .ex-ev-f { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--sub); }
+.ex-ev-t b { color: var(--tx); font-size: 1.1em; }
+.ex-links .pnl-b { padding-block: 6px; }
+.ex-link { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; color: var(--tx); text-decoration: none; border-bottom: 1px solid var(--line); }
+.ex-link:last-child { border-bottom: 0; }
+.ex-link small { color: var(--sub); font: var(--f-s); flex: none; }
+.ex-link:hover span { text-decoration: underline; text-underline-offset: 4px; }
+/* 글 속 영상 */
+.ex-card { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; width: 100%; max-width: 420px; margin: 6px 0 4px; padding: 6px; text-align: left; color: var(--tx); background: var(--pnl); border: 1px solid var(--edge-dim); border-radius: 8px; cursor: pointer; font: inherit; }
+.ex-card:hover { border-color: var(--edge); }
+/* 자리가 좁으면 그림이 위에서 넓게, 제목이 아래로 내려감. 높이는 제목이 늦게 와도 바뀌지 않게 미리 잡아 둠 */
+.ex-pic { position: relative; flex: 1 1 112px; aspect-ratio: 16 / 9; background: #000; border-radius: 5px; overflow: hidden; }
+.ex-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ex-pic::after { content: ""; position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; transform: translate(-50%, -50%); border-radius: 50%; background: rgba(0, 0, 0, .68) url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"%3E%3Cpath d="M9 7l8 5-8 5z" fill="%23fff"/%3E%3C/svg%3E') center / 22px no-repeat; }
+.ex-w { flex: 999 1 130px; min-width: 0; display: grid; gap: 2px; }
+.ex-t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: 600; line-height: 1.4; min-height: 2.8em; }
+.ex-by { font: var(--f-s); color: var(--sub); min-height: 22px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* 휴대폰을 눕혀도 재생기와 단추가 함께 보이게 높이에도 맞춤 */
+.ex-dlg { width: min(96vw, 960px, calc((100vh - 120px) * 16 / 9)); width: min(96vw, 960px, calc((100dvh - 120px) * 16 / 9)); max-width: none; padding: 10px; border: 0; border-radius: 12px; background: var(--pnl); color: var(--tx); }
+.ex-dlg::backdrop { background: rgba(2, 8, 20, .82); }
+.ex-dlg-b { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+.ex-dlg-b .btn { min-height: 42px; }
+@media (min-width: 1000px) {
+  .ex-grid { grid-template-columns: minmax(0, 1fr) 340px; }
+  /* 낮은 화면에서도 재생기 전체가 보이게 높이에 맞춰 줄임 */
+  .ex-main > .ex-box { width: min(100%, max(480px, calc((100vh - 372px) * 16 / 9))); margin-inline: auto; }
+}
+/* 낮은 노트북 화면: 투표나 예측이 없을 때는 한 줄을 접고 소식 제목 옆에 둠(글쓰기 칸이 화면 밖으로 밀리지 않게) */
+.pnl-r .more.ex-low { display: none; margin-right: 14px; }
+@media (min-width: 1000px) and (max-height: 720px) {
+  .quick-play.ex-only { display: none; }
+  .lobby:has(> .quick-play.ex-only) { --play-h: 0px; }
+  .pnl-r .more.ex-low { display: inline; }
+}
+
 </style>
 <div class="sky" aria-hidden="true"></div>
 <div id="gate" class="gate" hidden>
@@ -8571,6 +8623,177 @@ const SB = (() => {
   return { PREFIX, idOf, isRow, hidden, of, has, put, panel, nameOk, typeName };
 })();
 
+// 바깥 스타 영상과 정보(전역 EX, 2026-12-25 시안).
+//   EX.view(app)  '#video' 화면: 채널의 최신 영상, 다가오는 대회, 바로가기
+//   EX.row()      채널 화면의 한 줄
+//   EX.rich(글)   글 속 유튜브 주소를 누르면 재생되는 영상 줄로 바꿈(소식 글, 클랜전 메모)
+// 영상은 유튜브가 제공하는 재생기(youtube-nocookie.com)로만 튼다. 재생기 주소는 아래 목록이나 검사를 마친 11자 번호로만 만들고,
+// 바깥에서 받은 글은 글자로만 넣는다(HTML로 넣지 않음).
+const EX = (() => {
+  // id: 채널 번호. shorts: 짧은 영상이 많은 채널은 긴 영상 목록(UULF)을 틀고 나머지는 올린 영상 전체(UU)를 튼다
+  const GROUPS = [
+    ['cup', '대회', [
+      { name: 'KCM 종족최강전', id: 'UC2ja61Zku_rw3ZBfDZi8cuQ' },
+      { name: '끝장전', id: 'UCNymqCXr3sxL8dnmO_jScuA' }]],
+    ['Z', '저그', [
+      { name: '홍구', id: 'UC4P7F8qenDo1O_5NvgBb_cg', shorts: true },
+      { name: '김정우', id: 'UC7hIbG0ZeCENA6Wn8nt4f1A', shorts: true }]],
+    ['T', '테란', [
+      { name: '김성현', id: 'UCOTJtP0Z9DjpPU43B5m1V6A', shorts: true },
+      { name: '이재호', id: 'UCqFmG6ofirSWvI9B8mwzvyA', shorts: true }]],
+    ['P', '프로토스', [
+      { name: '도재욱', id: 'UCFHUplScMiWTjJrtv4hxWmg', shorts: true },
+      { name: '장윤철', id: 'UCNRnCc0hg3ZcKdOGXKKv5Ww', shorts: true },
+      { name: '안기효', id: 'UCYG8tuvbQzWsDeoADyJFU8Q', shorts: true }]],
+    ['fun', '재미', [
+      { name: '이완TV', id: 'UCrCelqW1rVGrfuJga0-DlDA', shorts: true },
+      { name: '라드', id: 'UCnM-LRyZ_ZZYUHjH7M1rdAA', shorts: true }]],
+  ];
+  // 다가오는 대회: 손으로 적음. 끝난 시각(end)이 지나면 저절로 사라짐
+  const EVENTS = [
+    { at: '2026-12-27T14:00:00+09:00', end: '2026-12-27T22:00:00+09:00', name: 'STARLIGHT', games: ['이영호 vs 이제동', '김민철 vs 유영진'], where: 'SOOP 생중계',
+      href: 'https://www.invenglobal.com/articles/29976/soop-to-host-special-esports-event-starlight-on-dec-27' },
+  ];
+  const wiki = (n) => 'https://namu.wiki/w/' + encodeURIComponent(n);
+  const MAPS = [[/polypoid/i, '폴리포이드', '폴리포이드'], [/투혼|fighting spirit/i, '투혼', '투혼(스타크래프트)'], [/radeon/i, '라데온', '라데온(스타크래프트)'],
+    [/octagon/i, '옥타곤', '옥타곤(스타크래프트)'], [/attitude/i, '애티튜드', '애티튜드(스타크래프트)'], [/knock ?out/i, '녹아웃', '녹아웃(스타크래프트)']];
+
+  const out = (href, attrs, ...kids) => h('a', { ...attrs, href, target: '_blank', rel: 'noopener noreferrer' }, ...kids);
+  const frame = (src, title) => h('iframe', { class: 'ex-fr', src, title, allow: 'autoplay; encrypted-media; fullscreen; picture-in-picture', allowfullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin' });
+  const PLAYER = 'https://www.youtube-nocookie.com/embed/';
+  const listOf = (c) => (c.shorts ? 'UULF' : 'UU') + c.id.slice(2);
+  const events = () => EVENTS.filter((e) => Date.parse(e.end) > Date.now());
+  const whenOf = (e) => fmt.dayW(Date.parse(e.at)) + ' ' + fmt.hm(Date.parse(e.at));
+
+  // ---------- 글 속 유튜브 주소 ----------
+  const HOSTS = new Set(['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com', 'www.youtube-nocookie.com']);
+  const secs = (v) => {
+    if (!v) return 0;
+    if (/^\d{1,6}s?$/.test(v)) return parseInt(v, 10);
+    const m = /^(?:(\d{1,2})h)?(?:(\d{1,3})m)?(?:(\d{1,5})s)?$/.exec(v);
+    return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0;
+  };
+  function parse(text) {
+    let u; try { u = new URL(text); } catch { return null; }
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+    let id = '';
+    if (u.hostname === 'youtu.be') id = u.pathname.slice(1).split('/')[0];
+    else if (HOSTS.has(u.hostname)) {
+      const p = u.pathname.split('/');
+      id = p[1] === 'watch' ? u.searchParams.get('v') || '' : ['shorts', 'live', 'embed'].includes(p[1]) ? p[2] || '' : '';
+    }
+    return /^[\w-]{11}$/.test(id) ? { id, at: secs(u.searchParams.get('t') || u.searchParams.get('start')) } : null;
+  }
+  const URL_RE = /(?:https?:\/\/)?(?:youtu\.be|(?:www\.|m\.|music\.)?youtube\.com)\/[\w\-.\/?=&%#+:;@]+/gi; // 주소에 바로 붙은 한글, 쉼표, 괄호는 글로 봄
+  // 영상 제목: 유튜브가 공개한 제목 주소(oEmbed)를 한 번만 부르고 이 기기의 이번 접속 동안 기억
+  const names = new Map();
+  const nameOf = (id) => {
+    if (!names.has(id)) names.set(id, fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id), { credentials: 'omit' })
+      .then((r) => (r.ok ? r.json() : null)).then((j) => (j && j.title ? { title: String(j.title), by: String(j.author_name || '') } : null)).catch(() => null));
+    return names.get(id);
+  };
+
+  // 다른 화면으로 가면 새 화면을 그리기 전에 창을 닫음. main.js보다 먼저 걸어 두어야 먼저 불리므로 여기서 한 번만 걺
+  let shut = null;
+  if (typeof window !== 'undefined') window.addEventListener('hashchange', () => { if (shut) shut(); });
+
+  function play(v, title) {
+    const watch = `https://www.youtube.com/watch?v=${v.id}${v.at ? '&t=' + v.at + 's' : ''}`;
+    if (typeof HTMLDialogElement === 'undefined' || !HTMLDialogElement.prototype.showModal) { window.open(watch, '_blank', 'noopener'); return; } // 창을 띄우지 못하는 옛 브라우저
+    const from = document.activeElement;
+    const dlg = h('dialog', { class: 'ex-dlg', 'aria-label': '영상 재생' });
+    const close = () => {
+      shut = null;
+      if (!dlg.isConnected) return;
+      dlg.close(); dlg.remove();
+      if (from && from.isConnected) from.focus({ preventScroll: true });
+    };
+    dlg.append(h('div', { class: 'ex-box' }, frame(`${PLAYER}${v.id}?autoplay=1&playsinline=1&rel=0${v.at ? '&start=' + v.at : ''}`, title || '유튜브 영상')),
+      h('div', { class: 'ex-dlg-b' }, out(watch, { class: 'btn' }, '유튜브에서 보기'), h('button', { type: 'button', class: 'btn', onclick: close }, '닫기')));
+    dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
+    shut = close;
+    document.body.append(dlg); dlg.showModal();
+  }
+
+  function card(v) {
+    const t = h('span', { class: 'ex-t' }, '유튜브 영상'), by = h('span', { class: 'ex-by' });
+    const pic = h('img', { src: `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`, alt: '', width: '128', height: '72', loading: 'lazy', referrerpolicy: 'no-referrer' });
+    const b = h('button', { type: 'button', class: 'ex-card' }, h('span', { class: 'ex-pic' }, pic), h('span', { class: 'ex-w' }, t, by));
+    b.addEventListener('click', () => play(v, t.textContent));
+    nameOf(v.id).then((n) => { if (n) { t.textContent = n.title; by.textContent = n.by; } });
+    return b;
+  }
+
+  // 글을 글자와 영상 줄로 나눔. 영상은 주소가 있던 자리에 놓고 max개까지만 만듦(넘는 주소는 글자 그대로).
+  // 유튜브 주소가 없으면 받은 글 그대로(전과 같은 모습)
+  function rich(text, max = 2) {
+    const s = String(text == null ? '' : text), kids = [];
+    let at = 0, n = 0;
+    const words = (t) => { const v = (n ? t.trimStart() : t).trimEnd(); if (v) kids.push(v); };
+    for (const m of s.matchAll(URL_RE)) {
+      const full = /^https?:/i.test(m[0]);
+      if (!full && m.index && /[\w.\/@-]/.test(s[m.index - 1])) continue; // 다른 사이트 주소의 뒷부분
+      const url = m[0].replace(/[.?&#:;]+$/, '');
+      const v = parse(full ? url : 'https://' + url);
+      if (!v || n === max) continue;
+      words(s.slice(at, m.index)); at = m.index + url.length;
+      kids.push(card(v)); n++;
+    }
+    if (!n) return s;
+    words(s.slice(at));
+    return kids;
+  }
+
+  // ---------- 채널 화면의 한 줄 ----------
+  function row() {
+    const e = events()[0];
+    return h('a', { href: '#video' }, '스타 영상 · ' + (e ? `대회 ${fmt.dayW(Date.parse(e.at)).split(' (')[0]} ${fmt.hm(Date.parse(e.at))} ${e.games[0]}` : '대회와 선수 채널의 최신 영상'));
+  }
+
+  // ---------- 스타 영상 화면 ----------
+  const pnl = (title, cls, ...kids) => h('section', { class: 'pnl ' + cls, 'aria-label': title }, h('div', { class: 'pnl-h' }, h('h2', null, title)), h('div', { class: 'pnl-b' }, ...kids));
+  function view(app) {
+    const st = app.state;
+    if (!GROUPS.some((g) => g[0] === st.exG)) st.exG = 'cup';
+    const box = h('div', { class: 'ex-box' }), chans = h('div', { class: 'chips ex-ch' }), tabs = h('div', { class: 'ex-tabs', role: 'group', 'aria-label': '영상 종류' }), foot = h('div', { class: 'ex-foot' });
+    const show = (c) => {
+      box.replaceChildren(frame(`${PLAYER}videoseries?list=${listOf(c)}&playsinline=1&rel=0`, c.name + ' 최신 영상'));
+      foot.replaceChildren(h('span', null, h('b', null, c.name), ' 최신 영상부터 차례로'), out('https://www.youtube.com/channel/' + c.id, { class: 'more' }, '유튜브 채널'));
+      for (const b of chans.children) b.setAttribute('aria-pressed', String(b.dataset.ch === c.id));
+    };
+    const open = (k) => {
+      st.exG = k;
+      const list = GROUPS.find((g) => g[0] === k)[2];
+      for (const b of tabs.children) b.setAttribute('aria-pressed', String(b.dataset.k === k));
+      chans.replaceChildren(...list.map((c) => h('button', { type: 'button', class: 'chip', 'data-ch': c.id, onclick: () => show(c) }, c.name)));
+      show(list[0]);
+    };
+    tabs.append(...GROUPS.map(([k, t]) => h('button', { type: 'button', class: 'sw-b', 'data-k': k, onclick: () => open(k) }, t)));
+    open(st.exG);
+
+    const ev = events();
+    const link = (t, sub, href) => out(href, { class: 'ex-link' }, h('span', null, t), sub ? h('small', null, sub) : null);
+    const n = new Map();
+    for (const g of DB.games) for (const m of MAPS) if (m[0].test(g.map || '')) n.set(m, (n.get(m) || 0) + 1);
+    const maps = [...MAPS].sort((a, b) => (n.get(b) || 0) - (n.get(a) || 0));
+    return h('div', { class: 'ex' },
+      h('div', { class: 'ex-top' }, h('h1', null, '스타 영상'), h('a', { class: 'btn sm', href: '#channel' }, '클랜 채널로')),
+      h('div', { class: 'ex-grid' },
+        h('section', { class: 'pnl ex-main', 'aria-label': '최신 영상' }, tabs, chans, box, foot),
+        h('div', { class: 'ex-side' },
+          ev.length ? pnl('다가오는 대회', 'ex-ev', ...ev.map((e) => h('div', null,
+            h('p', { class: 'ex-ev-t' }, h('b', null, e.name), h('span', null, whenOf(e))),
+            h('ul', null, e.games.map((g) => h('li', null, g))),
+            h('p', { class: 'ex-ev-f' }, h('span', null, e.where), out(e.href, { class: 'more' }, '기사 보기'))))) : null,
+          pnl('경기와 공략', 'ex-links', link('리플레이 파일 재생', 'cwal.gg', 'https://cwal.gg/viewer'), link('ASL 방송국', 'SOOP', 'https://www.sooplive.com/station/afstar1'),
+            link('저그 대 프로토스 공략', '나무위키', wiki('저프전/스타크래프트')), link('테란 대 저그 공략', '나무위키', wiki('테저전/스타크래프트')), link('테란 대 프로토스 공략', '나무위키', wiki('테프전/스타크래프트'))),
+          pnl('맵 정보', 'ex-maps', h('div', { class: 'chips' }, maps.map((m) => out(wiki(m[2]), { class: 'chip' }, m[1])))))));
+  }
+
+  return { view, row, rich, parse };
+})();
+
 /* 수집기와 사이트가 공유하는 업적 계산. 일자와 단계만 공개하고 계정별 보관함은 수집기에 둔다. */
 const THUG_HONORS = (() => {
   const DAY = 86400000;
@@ -11071,7 +11294,7 @@ const V = (() => {
       const who = P ? [app.icon(P, 16), plink(P)] : [h('span', { class: 'pt-none' }), h('span', { class: 'outsider' }, po.n)];
       el = h('li', { class: 'c c-post' + (mine ? ' mine' : '') + (del ? ' has-del' : ''), 'data-post': po.id },
         ts(PO.time(po)),
-        h('span', { class: 'c-main' }, nb(h('span', { class: 'c-who' }, ...who), h('span', { class: 'c-colon' }, ':')), h('span', { class: 'c-msg' }, po.b)),
+        h('span', { class: 'c-main' }, nb(h('span', { class: 'c-who' }, ...who), h('span', { class: 'c-colon' }, ':')), h('span', { class: 'c-msg' }, typeof EX !== 'undefined' ? EX.rich(po.b) : po.b)),
         del);
       el.dataset.k = 'p' + po.id;
       postEl.set(po.id, el);
@@ -11145,7 +11368,7 @@ const V = (() => {
     // 입력 줄: PC·태블릿은 소식 칸 맨 아래(칸 높이 안), 휴대폰은 목록 위(posts.css의 order). 꺼져 있으면 없음
     const inRow = postsOn ? PO.inputLine(app) : null;
     const wrap = h('div', { class: 'chat-wrap', role: 'region', tabindex: '0', 'aria-label': '소식 기록' }, log, olderW);
-    const newsPanel = pnl('소식', { cls: 'p-news' + (inRow ? ' has-in' : ''), flush: true, right: h('a', { class: 'more', href: '#games' }, '전적 전체') },
+    const newsPanel = pnl('소식', { cls: 'p-news' + (inRow ? ' has-in' : ''), flush: true, right: [typeof EX !== 'undefined' ? h('a', { class: 'more ex-low', href: '#video' }, '스타 영상') : null, h('a', { class: 'more', href: '#games' }, '전적 전체')] },
       wrap, inRow);
     const toBottom = () => { wrap.scrollTop = wrap.scrollHeight; };
     // 같은 채널을 다시 그릴 때(새 기록, 본인 확인) 지난 소식을 읽던 중이었으면 읽던 줄을 같은 자리에 둔다
@@ -14312,7 +14535,7 @@ const WR = (() => {
           h('td', { class: 'c-dim' }, s.map || '-'),
           h('td', null, h('span', { class: s.win ? 'w' : 'l' }, s.win ? '승' : '패'))))))) : h('p', { class: 'empty' }, '세트 기록 없음 (점수만 넣은 클랜전)'));
     return h('div', { class: 'page cw' }, pageTitle(`vs ${w.opp}`, `${fmt.date(w.on)} · ${w.our}:${w.their} ${RES[w.result]}`),
-      head, votePanel(app, w), sets, w.note.trim() ? pnl('메모', {}, h('p', { class: 'cw-note' }, w.note)) : null);
+      head, votePanel(app, w), sets, w.note.trim() ? pnl('메모', {}, h('div', { class: 'cw-note' }, typeof EX !== 'undefined' ? EX.rich(w.note, 12) : w.note)) : null);
   }
 
   // ================= 넣기·고치기(운영진) =================
@@ -22674,20 +22897,21 @@ const ST = (() => {
     const liveVotes = WR.activeVotes();
     const next = typeof PK !== 'undefined' && PK.available ? PK.available() : [];
     const vote = liveVotes[0], league = next[0];
-    if (!vote && !league) return;
-    const row = h('div', {class:'quick-play'},
+    const video = typeof EX !== 'undefined' ? EX.row() : null;
+    if (!vote && !league && !video) return;
+    const row = h('div', {class:'quick-play' + (vote || league ? '' : ' ex-only')},
       vote ? h('a', {href:'#war--' + vote.w.id}, vote.w.opp + '전 · ' + vote.label) : null,
-      league ? h('a', {href:league.href}, league.name + ' · 예측 ' + league.count + '경기') : null);
+      league ? h('a', {href:league.href}, league.name + ' · 예측 ' + league.count + '경기') : null, video);
     root.insertBefore(row,root.querySelector('.nw-band,.lobby-sw,.lobby-grid'));
   }
   // 클랜 기록·예측 자동 갱신으로 명경기 선택창이나 공유 중인 카드를 닫지 않는다.
   let pendingProfile = null;
   function refreshProfileWhenReady(hs) {
     if (!document.querySelector('.cd-ov') && !(hs.startsWith('p--') || hs==='channel' || hs.startsWith('month--'))) return false;
-    if (!document.querySelector('.hf-dialog[open], .cd-ov, .cr-celebrate[open]')) return false;
+    if (!document.querySelector('.hf-dialog[open], .cd-ov, .cr-celebrate[open], .ex-dlg[open]')) return false;
     if (!pendingProfile) {
       const observer = new MutationObserver(() => {
-        if (document.querySelector('.hf-dialog[open], .cd-ov, .cr-celebrate[open]')) return;
+        if (document.querySelector('.hf-dialog[open], .cd-ov, .cr-celebrate[open], .ex-dlg[open]')) return;
         observer.disconnect();
         pendingProfile = null;
         if (hashNow() === hs) route({ keep: true });
@@ -22706,6 +22930,8 @@ const ST = (() => {
         if (/^(tiers|news|titles(?:--.+)?)$/.test(hashNow())) LIVE.checkData();
       });
     }
+    // 스타 영상: 새 전적이 와도 틀어 둔 영상을 끊지 않는다.
+    if (opt.keep && hashNow()==='video' && document.querySelector('#view .ex')) return;
     // 명단만 새로 그려 전체 화면과 펼쳐 둔 등급 안내를 유지한다.
     if (opt.keep && hashNow()==='tiers' && app.updateTiers && document.querySelector('#view .tb-page')) {
       app._mm=null;
@@ -22769,6 +22995,12 @@ const ST = (() => {
       if (!view) view = V.channel(app);
       tab = 'channel';
     }
+    else if (hs === 'video' && typeof EX !== 'undefined') {
+      // 스타 영상(ext.js): 바깥 유튜브 채널의 최신 영상과 바로가기. 아래 메뉴 칸은 늘리지 않고 채널의 한 줄에서 들어감
+      try { view = EX.view(app); } catch (e) { console.error(e); view = null; failed = true; }
+      if (!view) view = V.channel(app);
+      tab = 'channel';
+    }
     else if (hs === 'stats' && typeof ST !== 'undefined') {
       // 클랜 기록실(stats.js, 2026-12-08). 아래 메뉴 칸은 늘리지 않고 서열 화면 단추와 채널 '클랜 정보'에서 들어감
       try { view = ST.view(app); } catch (e) { console.error(e); view = null; }
@@ -22820,7 +23052,7 @@ const ST = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "b3553a7b99"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "3b8cc8e05b"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
@@ -23032,7 +23264,7 @@ const ST = (() => {
     // 카톡 외부 브라우저에는 공개 화면만 전달합니다. 검색 매개변수, 인증 링크와 임의 해시는 제외합니다.
     externalUrl() {
       const hash = location.hash;
-      const page = /^#(?:channel|rank|games|duel|tiers|look|me|titles|war|weekly|news|awards|stats|league)$/;
+      const page = /^#(?:channel|rank|games|duel|tiers|look|me|titles|war|weekly|news|awards|stats|video|league)$/;
       const detail = /^#(?:p|y\d{4}|titles|war|weekly|month|league)--[a-z0-9][a-z0-9_-]{0,47}$/;
       const duel = /^#duel--[a-z0-9][a-z0-9-]{0,31}--[a-z0-9][a-z0-9-]{0,31}$/;
       const safe = !linkKey && (page.test(hash) || detail.test(hash) || duel.test(hash));
