@@ -2610,6 +2610,17 @@ a.aw-nm:hover { color: #fff; text-decoration: underline; text-underline-offset: 
 .aw-years{margin:0 0 4px}
 .aw-years .chip{text-decoration:none}
 .aw-years .chip.on{color:var(--sel-text,#fff);border-color:var(--edge-hi);background:var(--sel,linear-gradient(180deg,#2554a0,#143670))}
+/* 채널 맨 위의 투표 단추(투표를 받는 동안만). 스킨의 고른 단추 색으로 칠함 */
+.lobby .quick-play a.aw-vote{background:var(--sel,#ffcf5c);color:var(--sel-text,#201910);font-weight:800;font-size:16px;padding-inline:16px;min-height:48px}
+/* 낮은 노트북: 단추 줄이 있어도 글쓰기 칸이 첫 화면에 남게 세 칸을 조금 줄임 */
+/* PC: 칸이 넷이어도 한 줄. 긴 글은 줄이고 화살표는 오른쪽에 고정(아랫줄로 떨어지면 줄이 높아져 글쓰기 칸이 밀림) */
+@media (min-width:1000px){
+ .lobby .quick-play a{flex-basis:200px}
+ .lobby .quick-play a[href]{position:relative;padding-right:36px}
+ .lobby .quick-play a[href]::after{float:none;position:absolute;right:16px;top:50%;transform:translateY(-50%)}
+ .lobby .quick-play a.aw-vote{min-height:44px;padding-block:10px;line-height:24px}
+}
+@media (min-width:1000px) and (max-height:720px){.lobby:has(> .quick-play:not(.ex-only)){--grid-min:256px}}
 
 /* 개인 결산 '나의 2026'(recap.js, 2026-12-06) */
 .rc-range { font: var(--f-s); color: var(--sub); margin: -8px 0 0 18px; }
@@ -4389,7 +4400,7 @@ body.tb-mode{overflow:hidden}
 @media (min-width: 1000px) and (max-height: 720px) {
   .quick-play.ex-only { display: none; }
   .lobby:has(> .quick-play.ex-only) { --play-h: 0px; }
-  .pnl-r .more.ex-low { display: inline; }
+  .lobby:has(> .quick-play.ex-only) .pnl-r .more.ex-low { display: inline; }
 }
 
 </style>
@@ -21439,7 +21450,8 @@ const AWD = (() => {
       const winners = ranked.filter(isPoll);
       if (winners.length) kids.push(section('클랜원 투표', current, winners));
     } else if (LIVE?.awardPoll) {
-      kids.push(pollPanel(app, y, items => {
+      // 투표를 받는 동안에는 제목 바로 아래, 끝나면 인원 칸 다음
+      kids.splice(kstYear(Date.now()) === y ? 2 : kids.length, 0, pollPanel(app, y, items => {
         for (const c of items) for (const row of c.rows) for (const id of row.ids) {
           placed.add(id);
           joined.add(id);
@@ -21476,13 +21488,21 @@ const AWD = (() => {
 
 
 
-  // 소식지 띠 작은 줄(12/20~1/31). 이 PC 시험(localhost)에서는 thug.awBand로 미리 볼 수 있음
-  function bandItem() {
+  // 알리는 때(12/20~1/31). 이 PC 시험(localhost)에서는 thug.awBand로 미리 볼 수 있음
+  function inBand() {
     const d = KEY_RAW(Date.now()), y = YEAR();
     let on = d >= y + BAND.from && d <= (y + 1) + BAND.to;
     try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && store.get('thug.awBand', false)) on = true; } catch { /* 없음 */ }
-    if (!on) return null;
-    const status = finOf() ? '수상자 발표' : kstYear(Date.now()) === y ? '클랜원 투표하기' : '투표 결과와 현재 순위';
+    return on;
+  }
+  // 투표를 받는 동안: 채널 맨 위의 큰 단추(12/25 원장님 "클랜원 투표하기가 잘 안보이는듯"). 끝나면 아래 소식지 띠의 줄로 바뀜
+  const voting = () => inBand() && !finOf() && kstYear(Date.now()) === YEAR() && !!LIVE?.awardPoll;
+  const voteLink = () => voting() ? h('a', { class: 'aw-vote', href: '#awards' },
+    '어워드 클랜원 투표하기 · ' + (KEY_RAW(Date.now()).endsWith('-12-31') ? '오늘까지' : '31일까지')) : null;
+  // 소식지 띠 작은 줄
+  function bandItem() {
+    if (!inBand() || voting()) return null;
+    const y = YEAR(), status = finOf() ? '수상자 발표' : kstYear(Date.now()) === y ? '현재 순위' : '투표 결과와 현재 순위';
     return { k: 'award', title: `THUG 어워드 ${y} · ${status}`, href: '#awards' };
   }
 
@@ -21655,7 +21675,7 @@ const AWD = (() => {
       pnl(`THUG 어워드 ${y} · 수상 확정`, ...finBox, h('p', null, h('a', { class: 'more', href: '#awards' }, '시상식 화면 보기 ▸'))));
   }
 
-  const api = { season,yearGames,subtitles,snapshot, activityGroups, activityFor, view, bandItem, adminPanel, cats, liveCats, myRanks, finOf, spOf, spCats, SPK, rowId, isRow, cup, YEAR, years, needsResults, loadResults };
+  const api = { season,yearGames,subtitles,snapshot, activityGroups, activityFor, view, voteLink, bandItem, adminPanel, cats, liveCats, myRanks, finOf, spOf, spCats, SPK, rowId, isRow, cup, YEAR, years, needsResults, loadResults };
   try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.THUG_AWD = api; } catch (e) { /* 시험용(이 PC)만 */ }
   return api;
 })();
@@ -22897,9 +22917,9 @@ const ST = (() => {
     const liveVotes = WR.activeVotes();
     const next = typeof PK !== 'undefined' && PK.available ? PK.available() : [];
     const vote = liveVotes[0], league = next[0];
-    const video = typeof EX !== 'undefined' ? EX.row() : null;
-    if (!vote && !league && !video) return;
-    const row = h('div', {class:'quick-play' + (vote || league ? '' : ' ex-only')},
+    const video = typeof EX !== 'undefined' ? EX.row() : null, award = typeof AWD !== 'undefined' && AWD.voteLink ? AWD.voteLink() : null;
+    if (!award && !vote && !league && !video) return;
+    const row = h('div', {class:'quick-play' + (award || vote || league ? '' : ' ex-only')}, award,
       vote ? h('a', {href:'#war--' + vote.w.id}, vote.w.opp + '전 · ' + vote.label) : null,
       league ? h('a', {href:league.href}, league.name + ' · 예측 ' + league.count + '경기') : null, video);
     root.insertBefore(row,root.querySelector('.nw-band,.lobby-sw,.lobby-grid'));
@@ -23052,7 +23072,7 @@ const ST = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "3b8cc8e05b"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "d3c696dac3"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
