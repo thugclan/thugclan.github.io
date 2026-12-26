@@ -2423,23 +2423,28 @@ span.md-wrap > canvas.md {
 .inst-note { font: var(--f-s); color: var(--sub); }
 .inst-btns { margin-top: 6px; }
 .inst-btns .btn { flex: 1 1 auto; }
-/* 입장 화면의 '앱으로 설치' 줄 */
-.inst-gate { margin-top: 6px; font: var(--f-s); color: var(--win); }
-.inst-link { padding: 0; border: 0; background: none; font: var(--f-s); color: var(--link); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.inst-link:hover { color: #fff; }
-@media (max-width: 699px) {
-  .inst-link { min-height: 40px; }
-  /* 운영진 단추도 있으면 첫 줄이 좁아 채널 이름이 'Cl…'로 잘림 → 앱 설치는 나가기 단추처럼 그림만 */
-  .chan-in:has(> .adm-btn:not([hidden])) > .inst-btn span { display: none; }
-  .chan-in:has(> .adm-btn:not([hidden])) > .inst-btn { padding: 0 8px; }
+
+.inst-gate { width: 100%; margin-top: 14px; color: var(--win); }
+.inst-link, .inst-start, .chan .btn.inst-btn {
+  background: #ffcf55; color: #171b26; border: 0; border-radius: 8px; cursor: pointer;
+  font-weight: 800; font-size: 16px; line-height: 1.4; min-height: 44px; padding: 8px 14px;
 }
-/* '내 프로필' 단추가 생겨(12/9) 좁은 휴대폰에서는 앱 설치도 그림만(글자를 두면 채널 이름이 'Cl…'로 잘림).
-   운영진까지 함께 있으면 '채널:' 글자도 숨기고 내 프로필·운영진 단추 안쪽 여백을 줄임 */
-@media (max-width: 399px) {
-  .chan-in:has(> .me-prof-btn) > .inst-btn span { display: none; }
-  .chan-in:has(> .me-prof-btn) > .inst-btn { padding: 0 8px; }
-  .chan-in:has(> .adm-btn:not([hidden])):has(> .inst-btn:not([hidden])) .chan-k { display: none; }
-  .chan-in:has(> .adm-btn:not([hidden])):has(> .inst-btn:not([hidden])) > :is(.me-prof-btn, .adm-btn) { padding: 0 6px; }
+.inst-link, .inst-b .inst-start { width: 100%; min-height: 54px; font-size: 19px; }
+.inst-ov [hidden], .chan .inst-btn[hidden], .inst-gate[hidden] { display: none; }
+.inst-ov .inst-b { gap: 16px; padding: 20px; }
+.inst-b .inst-ol { padding-left: 28px; gap: 14px; }
+.inst-b :is(.inst-ol,.inst-p) { font-size: 18px; line-height: 1.55; word-break: keep-all; }
+.inst-b .inst-note { font-size: 15px; line-height: 1.55; word-break: keep-all; }
+.inst-b .inst-btns button { min-height: 44px; font-size: 16px; }
+@media (max-width: 699px) {
+  .chan-in:has(> .inst-btn:not([hidden])) {
+    grid-template-areas: "mark name me adm out" "meta meta meta meta meta" "app app app app app";
+    grid-template-columns: auto minmax(0,1fr) auto auto auto;
+  }
+  .chan-in:has(> .inst-btn:not([hidden])):has(> .new-btn:not([hidden])) {
+    grid-template-areas: "mark name me adm out" "meta meta meta meta meta" "app app app app app" "new new new new new";
+  }
+  .chan .btn.inst-btn { width: 100%; margin-top: 6px; font-size: 17px; }
 }
 
 /* 연말 시상식 'THUG 어워드'(awards.js, 전역 AWD, 2026-12-06). 색·글꼴은 style.css 토큰, 글자 크기는 12px·15px 두 단계와 큰 글자 */
@@ -3553,7 +3558,6 @@ a.aw-nm:hover { color: #fff; text-decoration: underline; text-underline-offset: 
 .lobby .c-main .seg .nb > :is(.w,.l) {white-space:nowrap}
 @media(max-width:479px){
  .chan-in:has(> .adm-btn:not([hidden])):has(> .inst-btn:not([hidden])) .chan-k {display:none}
- .chan .chan-in:has(> .adm-btn:not([hidden])):has(> .inst-btn:not([hidden])) .inst-btn span{display:none}
  .chan .chan-in:has(> .inst-btn:not([hidden])) {column-gap:4px}
  .chan .chan-in:has(> .inst-btn:not([hidden]))>.btn{padding-inline:6px}
 }
@@ -23072,7 +23076,7 @@ const ST = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "d3c696dac3"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "45984482f2"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
@@ -23720,7 +23724,7 @@ const ST = (() => {
         fig.append(img, cap); row.append(fig);
       }
     }
-    if (!/KAKAOTALK/i.test(navigator.userAgent)) setTimeout(() => pw.focus(), 50);
+    if (!/KAKAOTALK/i.test(navigator.userAgent)) setTimeout(() => { if (!document.querySelector('.inst-ov') && !gate.hidden) pw.focus(); }, 50);
   }
 
   let started = false;
@@ -23992,8 +23996,12 @@ const ST = (() => {
   let openNow = null; // 열려 있는 설치 방법 창 닫기
   let gateLine = null, gateDone = false; // 입장 화면의 '앱으로 설치' 줄
 
-  const show = () => mobile && !installed && !standalone();
+  const installLink = location.origin + location.pathname + '?install=1';
+  const direct = new URLSearchParams(location.search).get('install') === '1';
+  const show = () => (mobile || direct) && !installed && !standalone();
+  let refreshPrompt = null;
   function fire() {
+    if (refreshPrompt) refreshPrompt();
     if (gateLine && !gateDone) gateLine.hidden = !show();
     try { window.dispatchEvent(new Event('thug:install')); } catch { /* 옛 브라우저 */ }
   }
@@ -24024,21 +24032,23 @@ const ST = (() => {
   }
   const steps = (list) => el('ol', { class: 'inst-ol' }, list.map((t) => el('li', null, t)));
   const note = (t) => el('p', { class: 'inst-note' }, t);
-  const ASK_AGAIN = '새 브라우저에서는 입장 암호를 한 번 더 넣어야 합니다.';
+
 
   // 크롬 설치 창(누른 그 순간에 불러야 열림)
   function ask(from) {
     const e = deferred;
     deferred = null;
+    if (!e) return guide(from);
     let p;
-    try { p = e.prompt(); } catch (err) { console.error(err); guide(from); return; }
+    try { p = e.prompt(); } catch { fire(); guide(from); return; }
     Promise.resolve(p).then(() => e.userChoice).then((c) => {
       if (c && c.outcome === 'accepted') installed = true; // '취소'면 단추는 남고 다음에는 설치 방법 창
       fire();
-    }).catch((err) => { console.error(err); fire(); });
+    }).catch(() => { fire(); if (!installed) guide(from); });
   }
 
-  // 설치 방법 창. 모양은 카드 미리 보기 창과 같음(Esc·바깥 누르기로 닫힘, 닫으면 누른 단추로 돌아감)
+  const external = () => 'kakaotalk://web/openExternal?url=' + encodeURIComponent(installLink);
+  const samsung = /SamsungBrowser/i.test(ua);
   function guide(from) {
     if (openNow) openNow();
     const back = from || document.activeElement;
@@ -24046,48 +24056,51 @@ const ST = (() => {
     let first = null;
     let sub = '컴퓨터';
     if (inapp) {
-      sub = kakao ? '카톡 안 화면' : '앱 안 화면';
-      parts.push(el('p', { class: 'inst-p' }, (kakao ? '카톡' : '이 앱') + ' 안 화면에서는 앱 설치가 안 됩니다.'));
+      sub = kakao ? '카카오톡' : '앱 안에서 열림';
       if (kakao) {
-        parts.push(el('p', { class: 'inst-p' }, `아래 단추로 ${ios ? '사파리' : '크롬'} 같은 브라우저에서 연 뒤 '앱 설치'를 다시 누르세요.`));
-        first = el('a', { class: 'btn hot', href: window.THUG_LIVE.externalUrl() }, '다른 브라우저로 열기');
-        parts.push(note("단추가 안 되면 카톡 화면의 메뉴(⋮ 또는 ···)에서 '다른 브라우저로 열기'를 누르세요."));
-      } else {
-        parts.push(steps([
-          '화면 위나 아래의 메뉴 단추(⋮ 또는 ···)를 누릅니다.',
-          ios ? "'다른 브라우저로 열기'나 'Safari로 열기'를 누릅니다." : "'다른 브라우저로 열기'를 누릅니다.",
-          "열린 브라우저에서 '앱 설치'를 다시 누릅니다.",
-        ]));
+        parts.push(el('p', { class: 'inst-p' }, '휴대폰 인터넷으로 옮겨서 설치해요.'));
+        first = el('a', { class: 'btn hot inst-start', href: external() }, '설치하러 가기');
+        parts.push(first);
       }
-      parts.push(note(ASK_AGAIN));
+      parts.push(steps([
+        kakao ? '화면이 그대로라면 메뉴(⋮ 또는 ···)를 누르세요.' : '화면 위나 아래의 메뉴(⋮ 또는 ···)를 누르세요.',
+        '‘다른 브라우저로 열기’를 누르세요.',
+        '새 화면에서 ‘앱 설치’를 누르세요.'
+      ]), note('처음 여는 브라우저에서는 입장 암호를 다시 물어볼 수 있어요.'));
     } else if (ios) {
       sub = '아이폰 · 아이패드';
       parts.push(steps([
-        '공유 단추(네모에 위 화살표)를 누릅니다. 화면에 없으면 ··· 단추 안에 있습니다.',
-        "목록에서 '홈 화면에 추가'를 찾아 누릅니다.",
-        "오른쪽 위의 '추가'를 누르면 홈 화면에 THUG 아이콘이 생깁니다.",
-        "앱에서 본인 확인을 요청하면 인증된 브라우저의 내 계정에서 ‘다른 기기에서도 쓰기’를 누르세요.",
-      ]));
-      parts.push(note('홈 화면의 THUG는 사파리와 기록을 따로 두어서 처음 열 때 입장 암호를 한 번 더 넣어야 합니다.'));
-    } else if (android) {
-      sub = '안드로이드';
-      parts.push(steps([
-        '브라우저 메뉴를 누릅니다(크롬은 오른쪽 위 ⋮ · 삼성 인터넷은 오른쪽 아래 ≡).',
-        "'앱 설치'나 '홈 화면에 추가'를 누릅니다. 삼성 인터넷은 '페이지 추가'에서 '홈 화면'을 고릅니다.",
-        "'설치'를 누르면 홈 화면에 THUG 아이콘이 생깁니다.",
-      ]));
-      parts.push(note('이미 설치했다면 홈 화면의 THUG 아이콘으로 여세요.'));
+        '공유(네모 위에 ↑)를 누르세요. 안 보이면 ··· 메뉴를 여세요.',
+        '목록을 위로 밀어 ‘홈 화면에 추가’를 누르세요.',
+        '오른쪽 위 ‘추가’를 누르세요.'
+      ]), note('처음 열 때 암호를 다시 물어볼 수 있어요. 본인 확인은 기존 브라우저의 내 계정 → 다른 기기에서도 쓰기에서 옮길 수 있어요.'));
     } else {
-      parts.push(steps([
-        '주소 칸 오른쪽의 설치 단추나 브라우저 메뉴를 누릅니다.',
-        "'앱 설치'나 '앱으로 이 사이트 설치'를 누릅니다.",
-      ]));
+      sub = samsung ? '삼성 인터넷' : android ? '안드로이드' : '컴퓨터';
+      const manual = samsung ? [
+        '오른쪽 아래 메뉴(≡)를 누르세요.',
+        '‘페이지 추가’에서 ‘홈 화면’을 고르세요.',
+        '‘추가’ 또는 ‘설치’를 누르세요.'
+      ] : android ? [
+        '오른쪽 위 메뉴(⋮)를 누르세요.',
+        '‘홈 화면에 추가’ 또는 ‘앱 설치’를 누르세요.',
+        '‘설치’ 또는 ‘추가’를 누르세요.'
+      ] : ['주소창 오른쪽 설치 아이콘이나 메뉴(⋮)를 누르세요.', '‘앱 설치’ 또는 ‘앱으로 이 사이트 설치’를 누르세요.'];
+      const instructions = steps(manual);
+      const start = el('button', { type: 'button', class: 'btn hot inst-start', onclick: () => {
+        if (openNow) openNow();
+        ask(from);
+      } }, '지금 설치');
+      refreshPrompt = () => { start.hidden = !deferred; instructions.hidden = !!deferred; };
+      refreshPrompt();
+      parts.push(start, instructions);
+      if (deferred) first = start;
     }
+    if (mobile && !inapp) parts.push(note('설치 후에는 홈 화면의 THUG 아이콘을 누르면 됩니다.'));
     const closeB = el('button', { type: 'button', class: 'btn' }, '닫기');
     const tid = 'inst-t-' + Date.now().toString(36);
     const dlg = el('div', { class: 'pnl inst-dlg', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': tid },
-      el('div', { class: 'pnl-h' }, el('h2', { id: tid }, '앱으로 설치'), el('div', { class: 'pnl-r' }, el('span', { class: 'pnl-sub' }, sub))),
-      el('div', { class: 'pnl-b inst-b' }, parts, el('div', { class: 'btns inst-btns' }, first, closeB)));
+      el('div', { class: 'pnl-h' }, el('h2', { id: tid }, 'THUG 앱 설치'), el('div', { class: 'pnl-r' }, el('span', { class: 'pnl-sub' }, sub))),
+      el('div', { class: 'pnl-b inst-b' }, parts, el('div', { class: 'btns inst-btns' }, closeB)));
     const ov = el('div', { class: 'inst-ov' }, dlg);
     const prevOverflow = document.documentElement.style.overflow;
     let done = false;
@@ -24095,12 +24108,13 @@ const ST = (() => {
       if (done) return;
       done = true;
       document.removeEventListener('keydown', onKey, true);
+      refreshPrompt = null;
       ov.remove();
       document.documentElement.style.overflow = prevOverflow;
       if (openNow === close) openNow = null;
       if (back && back.isConnected && back.focus) { try { back.focus({ preventScroll: true }); } catch { back.focus(); } }
     };
-    const focusables = () => [...dlg.querySelectorAll('button, a[href]')];
+    const focusables = () => [...dlg.querySelectorAll('button, a[href]')].filter(x => !x.hidden);
     function onKey(e) {
       if (e.key === 'Escape') { e.preventDefault(); close(); return; }
       if (e.key !== 'Tab') return;
@@ -24120,16 +24134,35 @@ const ST = (() => {
   }
 
   function open(from) {
-    if (deferred && !inapp) ask(from);
+    if (kakao && window.THUG_LIVE?.linkIn) return;
+    if (kakao) {
+      let left = false;
+      const changed = () => { if (document.hidden) left = true; };
+      document.addEventListener('visibilitychange', changed);
+      setTimeout(() => {
+        document.removeEventListener('visibilitychange', changed);
+        if (!left && !document.hidden && !openNow) guide(from);
+      }, 1800);
+      location.href = external();
+    } else if (deferred && !inapp) ask(from);
     else guide(from);
   }
 
   // 입장 화면: 안내 줄 아래 '앱으로 설치'(휴대폰에서 아직 홈 화면 앱이 아닐 때)
   const body = document.querySelector('#gate .gate-body');
   if (body) {
-    gateLine = el('p', { class: 'inst-gate' }, el('button', { type: 'button', class: 'inst-link', onclick: (e) => open(e.currentTarget) }, '앱으로 설치'));
-    gateLine.hidden = !show();
+    gateLine = el('p', { class: 'inst-gate' }, el('button', { type: 'button', class: 'inst-link', onclick: (e) => open(e.currentTarget) }, 'THUG 앱 설치'));
+    gateLine.hidden = !show() || (kakao && !!window.THUG_LIVE?.linkIn);
     body.append(gateLine);
+    if (kakao) window.addEventListener('hashchange', () => {
+      if (!gateDone) gateLine.hidden = !show() || !!window.THUG_LIVE?.linkIn;
+    });
+  }
+
+  if (direct && show() && !window.THUG_LIVE?.linkIn && !location.hash.startsWith('#key=')) {
+    document.addEventListener('DOMContentLoaded', () => {
+      if (show() && !openNow) guide(null);
+    }, { once: true });
   }
 
   window.THUG_INST = {
