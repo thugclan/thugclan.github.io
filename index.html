@@ -23391,7 +23391,7 @@ const ST = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "2e8e9cdaff"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "c5134984a2"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
@@ -23959,6 +23959,13 @@ const ST = (() => {
     Array.isArray(b.persons)&&b.persons.every(okPlayer) && (b.past==null||Array.isArray(b.past)&&b.past.every(okPlayer)) &&
     Array.isArray(b.games)&&b.games.every(g=>g&&Array.isArray(g.p)&&g.p.length===2&&
       g.p.every(x=>x&&typeof x.n==='string')&&Number.isFinite(Date.parse(g.t)));
+  // 같은 전적을 다시 열 때 확인할 판 번호와 서버 게시 시각. 인증 키·입장 토큰은 저장하지 않는다.
+  // 두 값을 한 항목에 기록해야 다른 탭의 저장이나 용량 부족으로 판 번호와 전적이 뒤섞이지 않는다.
+  function cacheData(r) {
+    const valid=Number.isSafeInteger(r.version)&&r.version>0&&Number.isFinite(Date.parse(r.builtAt));
+    const snapshot=valid?{...r.bundle,__cacheStamp:{version:r.version,builtAt:r.builtAt,at:Date.now()}}:r.bundle;
+    if (!put(CACHE,snapshot)) del(CACHE);
+  }
   // opt.asked: 사람이 '새 전적 보기'를 직접 누름(펼쳐 둔 칸이 있어도 그 자리에서 바꿈)
   function applyData(opt = {}) {
     if (!queued || !live.acceptData) return false;
@@ -23973,7 +23980,7 @@ const ST = (() => {
       return false;
     }
     if (!outcome) return false; // 입력을 마치거나 열어 둔 화면을 닫은 뒤 다시 반영한다.
-    if (!put(CACHE,queued.bundle)) del(CACHE);
+    cacheData(queued);
     badVer=0;
     people = queued.bundle.persons;
     live.builtAt = queued.builtAt;
@@ -24199,20 +24206,55 @@ const ST = (() => {
     syncRole(); // 클랜 마스터·운영진의 링크면 이 기기도 암호 없이 운영진
   }
 
-  const saved = () => { const b = get(CACHE); return okBundle(b) ? b : null; }; // 이 기기에 저장해 둔 기록(모양이 맞을 때만)
-  async function load(pass) {
+  // 서버에서 입장 권한을 확인하고 전적 버전과 게시 시각이 모두 같을 때만 경기 목록 전송을 생략한다.
+  // 운영진·투표·클랜전 등은 전적과 별도로 바뀌므로 항상 이번 응답으로 읽는다.
+  async function reuseRecords(pass,cached,stamp) {
+    if (!stamp || !cached || !Number.isSafeInteger(stamp.version) || stamp.version<=0 ||
+        !Number.isFinite(Date.parse(stamp.builtAt)) || !Number.isFinite(stamp.at)) return null;
+    const age=Date.now()-stamp.at;
+    if (age<0 || age>=30*60e3 || !pass.exp || !(Date.parse(pass.exp)>Date.now())) return null;
+    const body={p_token:pass.token};
+    let v,club;
+    try {
+      v=await call('thug_version',body,4000);
+      if (v?.reason==='pass') return {ok:false,reason:'pass'};
+      if (!v?.ok || v.bundle!==stamp.version || v.builtAt!==stamp.builtAt || passTok()!==pass.token) return null;
+      club=await call('thug_club',body,5000);
+    } catch { return null; }
+    if (club?.reason==='pass') return {ok:false,reason:'pass'};
+    if (!club?.ok || !(club.club?.v>=3) || passTok()!==pass.token) return null;
+    return {ok:true,reused:true,version:v.bundle,builtAt:v.builtAt,bundle:cached,club:club.club,clubMark:v.club};
+  }
+  async function load(pass,returning=false) {
     gate.hidden = false;
     hint.textContent = '';
     busy(true, '기록 받는 중…');
-    let r = null;
-    try { r = await call('thug_bundle', { p_token: pass.token }); } catch { r = null; }
+    const local=returning?get(CACHE):null, stamp=local?.__cacheStamp;
+    if (stamp) delete local.__cacheStamp;
+    const cached=okBundle(local)?local:null;
+    const offline=cached&&navigator.onLine===false;
+    const begin=Date.now();
+    let r=offline?null:await reuseRecords(pass,cached,stamp);
+    if (!r && !offline && passTok()===pass.token) {
+      // 버전 확인에 쓴 시간까지 포함해 기존의 15초 대기 시간을 유지한다.
+      const left=Math.min(15000,Math.max(1,15000-(Date.now()-begin)));
+      try { r = await call('thug_bundle', { p_token: pass.token },left); } catch { r = null; }
+    }
+    if (passTok()!==pass.token) {
+      showGate('입장 정보가 변경됐습니다. 사이트를 다시 열어 주세요.');
+      return;
+    }
     // 받은 묶음의 모양을 먼저 봄. 읽을 수 없으면 저장 칸을 덮지 않고, 저장해 둔 기록으로 엶(그것도 없으면 안내)
-    const good = !!(r && r.ok) && okBundle(r.bundle);
-    const bundle = good ? r.bundle : saved();
+    const reused=!!(cached && r?.reused && r.bundle===cached);
+    const good = !!(r && r.ok) && (reused || okBundle(r.bundle));
+    const bundle = good ? r.bundle : cached;
     if (r && r.ok && !bundle) {
       showGate('기록을 읽지 못했습니다. 잠시 뒤 다시 열어 주세요. 계속되면 운영진에게 알려 주세요.');
     } else if (r && r.ok) {
-      if (good) { if (!put(CACHE, r.bundle)) del(CACHE); } else badVer = Number(r.version) || 0;
+      if (good) {
+        if (!reused) cacheData(r);
+        else clubMark=String(r.clubMark||'');
+      } else badVer = Number(r.version) || 0;
       live.club = clubOf(r.club);
       // 묶음에 클랜 기록이 없거나 옛 모양이면 클랜 기록만 한 번 더 받아 봄(받으면 본인 확인·방명록이 처음부터 켜짐)
       if (live.club.v < 3) {
@@ -24337,7 +24379,7 @@ const ST = (() => {
   }
 
   const pass = get(PASS);
-  if (pass && pass.token && (!pass.exp || Date.parse(pass.exp) > Date.now())) load(pass);
+  if (pass && pass.token && (!pass.exp || Date.parse(pass.exp) > Date.now())) load(pass,true);
   else { del(PASS); showGate(''); }
 })();
 
