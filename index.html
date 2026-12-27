@@ -5636,7 +5636,7 @@ const THUG_TIERS = (() => {
   }
 
   // 여러 계정 중 내전 환산점에 적용한 결과가 가장 높은 한 계정만 쓴다.
-  function mixLadder(p,le,n,MX,min) {
+  function mixLadder(p,le,n,MX,min,privateIds=[]) {
     const eligible=le!=null&&n>=min;
     const accounts=(p.ladderIds||[]).filter(a=>Number.isFinite(a.cur?.v)&&a.cur.v>0)
       .map(a=>({v:a.cur.v,n:Math.max(0,a.n||0)}));
@@ -5646,6 +5646,9 @@ const THUG_TIERS = (() => {
       return {base:rep==null?null:le==null?rep:le+(1-wE)*(rep-le),wE,inputLad:rep??null,ladCount:rep==null?0:played};
     }
     if (rep>0&&!accounts.some(a=>a.v===rep&&a.n===played)) accounts.push({v:rep,n:played});
+    const publicActive=accounts.some(a=>a.n>0);
+    for(const a of privateIds) if(Number.isFinite(a.v)&&a.v>0 && Number.isFinite(a.n)&&a.n>=0)
+      accounts.push({v:a.v,n:a.n,private:true});
     if (!accounts.length) return {base:le,wE:1,inputLad:null,ladCount:0};
     const active=accounts.some(a=>a.n>0);
     const peak=p.mmr?.max?.v??p.ladderHistory?.max?.v??0;
@@ -5658,7 +5661,7 @@ const THUG_TIERS = (() => {
       const full=Math.max(-MX.ladderGap,a.v+extra-le);
       const impact=(1-wE)*(floor+(full-floor)*fraction);
       if (!best || impact>best.impact || (impact===best.impact&&a.n>best.ladCount))
-        best={impact,extra,fraction,wE,inputLad:a.v,ladCount:a.n,active};
+        best={impact,extra,fraction,wE,inputLad:a.v,ladCount:a.n,active,masked:!!a.private||active!==publicActive};
     }
     const limited=!active&&n<MX.full&&best.impact < -MX.staleMax;
     return {...best,limited,base:le+(limited?-MX.staleMax:best.impact)};
@@ -6050,21 +6053,36 @@ function buildRecords(S, basisOnly = false, scoresOnly = false, context = null) 
     const recent=recentRatings.get(p.id), form=recent?.length?avg(recent):null;
     const rating=e && (MX.current*e.r+(1-MX.current)*(form??e.r));
     const le=e&&mixBase?.on?mixBase.mL+(rating-mixBase.mE)*mixBase.sL/mixBase.sE:null;
-    const detail=THUG_TIERS.mixLadder(p,le,e?.n||0,MX,GR.eloMin);
     const saved=stored?p.tierBasis:null;
+    const detail=THUG_TIERS.mixLadder(p,le,e?.n||0,MX,GR.eloMin,context?.privateIds?.get(p.id));
+    // 합산에 동의한 부캐도 별도 아이디·점수·판수는 보내지 않고 최종 기본점만 반영한다.
+    if (le!=null&&e.n>=GR.eloMin&&Number.isSafeInteger(saved?.merged)) {
+      detail.masked=true;detail.base=saved.merged;
+      detail.active=saved.played===true;
+      detail.limited=false;
+    }
     const evidence=saved?.upper||upper.get(p.id)||THUG_TIERS.emptyUpper();
     kingStats.set(p.id,THUG_TIERS.qualifyKing(p,evidence));
     const record={upper:evidence};
     proof.set(p.id,record);
+    if (detail.masked) {
+      record.merged=Math.round(detail.base);
+      record.played=detail.active;
+      detail.inputLad=p.mmr?.cur?.v??null;
+      detail.ladCount=p.mmr?.games30??0;
+      detail.wE=MX.half*Math.min(1,e.n/MX.full);
+      delete detail.extra;delete detail.fraction;delete detail.impact;
+      detail.limited=false;
+    }
     const ab=detail.base==null?null:absentOf(p);
     if (detail.base!=null && le!=null && e.n>=GR.eloMin) {
       const current={active:!!detail.active,n:e.n,w:e.w,uncapped:Math.round(detail.base)-ab.pt};
       const prev=context?.previous?.get(p.id);
-      const limit=saved?.cap??THUG_TIERS.idleLimit(prev,current);
+      const limit=Number.isSafeInteger(saved?.held)&&saved.held>0?current.uncapped-saved.held:
+        saved?.cap??THUG_TIERS.idleLimit(prev,current);
       if (Number.isFinite(limit)) {
-        record.cap=limit;
         detail.held=Math.max(0,Math.round(detail.base)-ab.pt-limit);
-        if (detail.held) detail.base=limit+ab.pt;
+        if (detail.held) { detail.base=limit+ab.pt; record.held=detail.held; }
       }
       anchors.set(p.id,{...current,hold:Number.isFinite(limit)&&(!prev||current.n<=prev.n||!!detail.held),v:Math.round(detail.base)-ab.pt});
     }
@@ -6672,7 +6690,8 @@ function monthForBundle(bundle, previous) {
   return {month,at,mL,sL,nL,mE,sE,nE,on};
 }
 if (typeof module === 'object' && module.exports) module.exports = {tiers:THUG_TIERS,monthForBundle, validMixMonth,
-  scoresForBundle: (b,context)=>buildRecords({...b,persons:b.persons.map(p=>({...p}))},false,true,context)};
+  scoresForBundle: (b,context)=>buildRecords({...b,persons:b.persons.map(p=>({...p}))},false,true,
+    b.__privateLadder?.size&&(context||b.meta.scoreRules!==THUG_TIERS.rules)?{...context,privateIds:b.__privateLadder}:context)};
 const DB = typeof document === 'undefined' ? null : buildRecords(JSON.parse(document.getElementById('snapshot').textContent));
 
 /* THUG 클랜 — 창고의 클랜 기록: 클랜원 구분·등급 조정, 클랜전.
@@ -12175,11 +12194,13 @@ const V = (() => {
         h('p',{class:'sb-formula'},`기본 ${m.base}점 ${m.bonus.pt<0?'−':'+'} 대회 ${Math.abs(m.bonus.pt)}점 − 내전 부족 ${m.absent.pt}점 = 종합 ${m.v}점`),
         m.rawLe==null ? h('p',null,'환산할 내전 기록이 없어 래더 점수를 그대로 사용했습니다.') :
           h('p',null,`현재 내전 ${m.elo}점 × ${Math.round(MX.current*100)}% + 최근 ${Math.min(m.eloN,MX.formN)}판 평균 ${fixed(m.form)}점 × ${Math.round(100-MX.current*100)}% → 내전 환산 ${fixed(m.rawLe)}점`),
+        m.masked?h('p',null,`내전 환산 ${m.le}점 ${m.base<m.le?'−':'+'} 래더 반영 ${Math.abs(m.base-m.le)}점 = 기본 ${m.base}점`,
+          h('br'),'합산한 부캐를 포함해 계산했습니다. 비공개 부캐의 개별 점수는 표시하지 않습니다.'):
         m.rawLe!=null && m.inputLad!=null ? h('p',null,`내전 환산 ${m.le}점 ${m.base<m.le?'−':'+'} 래더 반영 ${Math.abs(m.base-m.le)}점 = 기본 ${m.base}점`,
           h('br'),`계산에 쓴 래더 ${m.inputLad}점 · 최근 ${LR.days}일 ${m.ladCount}판 · 기본 비중 ${fixed((1-m.wE)*100)}%`,
           m.lad!=null&&m.lad!==m.inputLad ? ` (대표 래더 ${m.lad}점)` : null,
           m.extra>0&&m.fraction>0?[h('br'),`최고점 보정 ${fixed(m.extra)}점 · 가점 반영률 ${fixed(m.fraction*100)}%`]:null) : null,
-        m.inputLad==null?h('p',null,'확인된 래더가 없어 내전 환산점만 썼습니다.'):null,
+        !m.masked&&m.inputLad==null?h('p',null,'확인된 래더가 없어 내전 환산점만 썼습니다.'):null,
         m.limited?h('p',{class:'score-limit'},`최근 ${LR.days}일 래더가 0판이라 래더 감점을 ${Math.round(-m.impact)}점에서 ${MX.staleMax}점으로 줄였습니다.`):null,
         m.held?h('p',{class:'score-limit'},`래더를 쉬면서 생긴 점수 차이 중 ${m.held}점은 아직 반영하지 않았습니다. 내전 승리 한 판에 최대 ${MX.step}점까지 원래 계산점으로 돌아갑니다.`):null,
         m.repeat?h('p',null,`같은 날 같은 상대와 6판 이상 치러 ${m.repeat}판의 점수 변동 폭을 줄였습니다.`):null,
@@ -12443,7 +12464,7 @@ const V = (() => {
         until=Date.now()+Math.max(0,Number(r.wait)||0)*1000;
         next=pending()?Date.now()+6500:Infinity;
         if (r.state==='updated' && (wasPending || submit || Date.parse(r.done)>Date.parse(LIVE.builtAt))) {
-          readFailed=!(await LIVE.checkData({manual:true}));
+          readFailed=!(await LIVE.checkData({manual:true,afterWrite:true}));
           if(readFailed)next=Date.now()+15000;
         }
       } finally {busy=false;paint();}
@@ -22897,7 +22918,8 @@ const ST = (() => {
         const changed = LIVE.hasChanges(b);
         const newSnapshot = JSON.stringify(b);
         let next;
-        try { next = buildRecords(b); } catch { return false; }
+        // 표시용 필드는 별도 개체에만 채운다. 전적 보관함에는 계산 전 원본이 남아야 한다.
+        try { next = buildRecords({...b,persons:b.persons.map(p=>({...p}))}); } catch { return 'invalid'; }
         shownBefore = shownSig();
         Object.assign(DB, next);
         builtClub = clubSig();
@@ -22934,6 +22956,10 @@ const ST = (() => {
         V.updateFreshness();
       };
       window.addEventListener('thug:checked',updateStamps);
+      window.addEventListener('thug:discarded',()=>{
+        if (!LIVE.newBuild) newTag.hidden=true;
+        updateStamps();
+      });
       window.addEventListener('thug:net',updateStamps);
       document.addEventListener('visibilitychange',updateStamps);
       setInterval(updateStamps,60000);
@@ -23365,7 +23391,7 @@ const ST = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "0de1429f99"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "2e8e9cdaff"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
@@ -23921,13 +23947,34 @@ const ST = (() => {
   // 버전만 먼저 비교합니다. 같은 버전을 중복해서 받지 않으며 작성 중인 화면은 그대로 둡니다.
   const DATA_GAP = (C.dataGap > 0 ? C.dataGap : 60) * 1e3;
   let dataAt = 0, clubMark = null, checking = null, queued = null;
+  let manualCheck=false, followCheck=null;
   // 어느 묶음인지: 받은 때 + 조회 없이 다시 올린 때(부캐만 바뀐 묶음은 받은 때가 같음)
   const postOf = (b) => b.meta.fetchedAt + '|' + (b.meta.postedAt || '');
   let badVer = 0; // 읽을 수 없는 묶음의 판. 더 새로운 판이 올라올 때까지 다시 받지 않음
-  const okBundle = (b) => !!b && !!b.meta && Number.isFinite(Date.parse(b.meta.fetchedAt)) && Array.isArray(b.games) && Array.isArray(b.persons);
+  // 목록 모양만 확인하고 저장하면 일부 사람이나 경기가 손상됐을 때 정상 캐시까지 잃는다.
+  const okPlayer=p=>p && typeof p.id==='string' && typeof p.name==='string' &&
+    Array.isArray(p.aliases) && p.aliases.every(a=>typeof a==='string') && p.race && typeof p.race==='object' &&
+    (!p.mmr||Number.isFinite(p.mmr.cur?.v)) && (!p.ladderIds||Array.isArray(p.ladderIds)&&p.ladderIds.every(a=>a&&typeof a.name==='string'));
+  const okBundle = b=>!!b?.meta && Number.isFinite(Date.parse(b.meta.fetchedAt)) &&
+    Array.isArray(b.persons)&&b.persons.every(okPlayer) && (b.past==null||Array.isArray(b.past)&&b.past.every(okPlayer)) &&
+    Array.isArray(b.games)&&b.games.every(g=>g&&Array.isArray(g.p)&&g.p.length===2&&
+      g.p.every(x=>x&&typeof x.n==='string')&&Number.isFinite(Date.parse(g.t)));
   // opt.asked: 사람이 '새 전적 보기'를 직접 누름(펼쳐 둔 칸이 있어도 그 자리에서 바꿈)
   function applyData(opt = {}) {
-    if (!queued || !live.acceptData || !live.acceptData(queued.bundle, opt)) return false;
+    if (!queued || !live.acceptData) return false;
+    let outcome;
+    try { outcome=live.acceptData(queued.bundle, opt); } catch { outcome='invalid'; }
+    if (outcome==='invalid') {
+      badVer=Number(queued.version)||0;
+      queued=null;
+      live.newData=false;
+      live.dataIssue='records';
+      fire('thug:discarded');
+      return false;
+    }
+    if (!outcome) return false; // 입력을 마치거나 열어 둔 화면을 닫은 뒤 다시 반영한다.
+    if (!put(CACHE,queued.bundle)) del(CACHE);
+    badVer=0;
     people = queued.bundle.persons;
     live.builtAt = queued.builtAt;
     live.bundleVer = queued.version;
@@ -23940,27 +23987,41 @@ const ST = (() => {
   function offer(r) {
     if (!okBundle(r.bundle)) { badVer = Number(r.version) || 0; return false; }
     if (live.bundleVer != null && !(Number(r.version) > Number(live.bundleVer))) return true;
-    if (live.bundleVer == null && postOf(r.bundle) === live.showingAt) {
+    if (!badVer && live.bundleVer == null && postOf(r.bundle) === live.showingAt) {
       live.bundleVer = r.version; live.builtAt = r.builtAt; return true;
     }
     if (queued && Number(queued.version) > Number(r.version)) return true;
     queued = r;
-    if (!put(CACHE, r.bundle)) del(CACHE);
-    if (!applyData() && live.hasChanges?.(r.bundle)) {
+    if (applyData()) return true;
+    if (!queued) return false;
+    if (live.hasChanges?.(r.bundle)) {
       live.newData = true;
       fire('thug:newdata');
     }
     return true;
   }
-  function checkData({ifOlderThan=0,manual=false}={}) {
-    if (checking) return checking;
+  function checkData({ifOlderThan=0,manual=false,afterWrite=false}={}) {
+    if (checking) {
+      if (!manual||(manualCheck&&!afterWrite)) return checking;
+      // 자동 확인이 먼저 시작됐다면 완료 시각이 늦은 수동 갱신을 놓칠 수 있다.
+      // 겹치는 요청은 한 번의 후속 확인에 합치고, 도중에 입장 정보가 바뀌면 중단한다.
+      if (!followCheck) {
+        const tok=live.token();
+        followCheck=checking.then(()=>{
+          followCheck=null;
+          return tok && live.token()===tok && !live.offline ? checkData({manual:true}) : false;
+        });
+      }
+      return followCheck;
+    }
     if (ifOlderThan && Date.now()-dataAt<ifOlderThan) return Promise.resolve(!live.dataIssue);
+    manualCheck=manual;
     checking = fetchNewData(manual).catch(() => 'network').then(issue=>{
       live.dataIssue=issue;
       if (!issue) live.checkedAt=Date.now();
       fire('thug:checked');
       return !issue;
-    }).finally(() => {checking = null;});
+    }).finally(() => {checking = null;manualCheck=false;});
     return checking;
   }
   async function fetchNewData(manual) {
