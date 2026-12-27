@@ -1092,6 +1092,17 @@ select.field option { background: #0a1530; color: var(--tx); }
 .pf-jump:hover, .pf-jump:focus-visible { background: var(--deep); }
 .pf [id^="pf-"], .pf #score { scroll-margin-top: 66px; }
 .sb-how p { margin: 6px 0; word-break: keep-all; overflow-wrap: anywhere; }
+.sbox .score-limit { color:var(--link); font-weight:700 }
+.sbox .king-progress { margin:8px 0; font:var(--f-s); color:var(--tx); word-break:keep-all; overflow-wrap:anywhere }
+.king-progress ul { list-style:none; padding:0; margin:8px 0; display:grid; gap:5px }
+.king-progress li { display:grid; grid-template-columns:max-content minmax(0,1fr); gap:9px; align-items:baseline; background:var(--deep); padding:8px 10px; border-radius:6px }
+.king-progress li { color:var(--sub); line-height:1.65 }
+.king-progress li span b { color:var(--tx) }
+.king-progress .met > b { color:var(--link) }
+.king-progress p { margin:3px 0 }
+.sbox .gdet > summary { min-height:44px; display:list-item; line-height:1.65 }
+.sbox .sb-step { color:var(--link); font-weight:700; margin-block:8px }
+.sbox .sb-formula { color:var(--tx); padding:10px; border-radius:6px; background:var(--deep) }
 .sb-formula { color: var(--sys); }
 @media (max-width: 699px) {
   .pf [id^="pf-"], .pf #score { scroll-margin-top: 8px; }
@@ -1187,8 +1198,15 @@ select.field option { background: #0a1530; color: var(--tx); }
 .fresh-times b { color:#e1e8f1; font-weight:500; }
 .fresh-info { grid-column:1/-1; color:var(--sub); font-size:inherit; overflow-wrap:anywhere; }
 .fresh-warn { color:#ffcd75; }
-.freshness .btn { min-height:36px; }
-@media(max-width:520px){ .freshness{padding:9px 10px;gap:6px 8px;} .fresh-times{flex-direction:column;gap:1px;} .freshness .btn{min-height:40px;} }
+.freshness .btn { min-height:44px; }
+.fresh-times .fresh-warn { flex-basis:100%; overflow-wrap:anywhere }
+.refresh-help { margin:3px 0 0; max-width:62ch }
+.refresh-help summary { cursor:pointer; padding:7px 0; color:var(--link) }
+.q-note .pair-jump { display:inline-flex; align-items:center; min-height:44px; margin-inline:8px; font-weight:700 }
+.refresh-help p { margin:4px 0; line-height:1.7 }
+.refresh-help .plink { color:var(--link); display:inline-flex; align-items:center; min-height:44px; background:none; border:0; font:inherit; padding:0 }
+.member-refresh .member-refresh-btn { min-height:44px }
+@media(max-width:520px){ .freshness{padding:9px 10px;gap:6px 8px;} .fresh-times{flex-direction:column;gap:1px;} .freshness .btn{min-height:44px;max-width:105px;} .refresh-help summary{padding-block:10px;} }
 .fresh-info a { display:inline-block; margin:4px 0 0; }
 
 .member-refresh { display:flex; gap:8px 12px; align-items:center; background:rgba(30,71,116,.22); padding:10px 14px; }
@@ -1998,7 +2016,7 @@ span.md-wrap > canvas.md {
 .me-link { margin-top: 14px; max-width: 560px; }
 .me-linkn { margin: 0 0 14px; font: var(--f-m); color: var(--sys); overflow-wrap: anywhere; } /* 본인 확인 링크로 들어온 결과 */
 .me-link .btns { margin-top: 10px; }
-.me-link .note { margin-top: 8px; }
+.me-link .me-link-note { margin: 0 0 8px; color: var(--sys); overflow-wrap: anywhere; }
 .field.me-url { font: var(--f-s); }
 .me-hide { position: fixed; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; }
 .me-gate { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font: var(--f-s); color: var(--sub); }
@@ -2066,7 +2084,7 @@ span.md-wrap > canvas.md {
    (옛 '이 기기에서 풀기' 단추를 '켜기'로 알고 눌러 확인이 꺼진 일이 거듭됨) */
 .note.me-done-s { margin-top: 0; }
 .me-more { align-items: center; }
-.me-more-s { font: var(--f-s); color: var(--sub); }
+.me-more-s { flex-basis: 100%; max-width: 560px; margin: 0; font: var(--f-m); color: var(--sub); }
 .me-drop-r { margin-top: 22px; }
 .me-txt.me-drop { color: var(--dim); }
 .me-txt.me-drop:hover { color: var(--loss); }
@@ -2101,12 +2119,22 @@ span.md-wrap > canvas.md {
 .adm-cand-s { font: var(--f-s); overflow-wrap: anywhere; }
 .me-steps { display: flex; flex-basis: 100%; flex-wrap: wrap; gap: 4px 8px; margin: 10px 0 0; padding: 0; list-style: none; font: var(--f-s); color: var(--tx); }
 .me-steps li + li::before { content: '→'; margin-right: 8px; color: var(--sys); }
-.me-profile { margin: 10px 0 6px; }
+.me-profile-actions { margin: 10px 0 6px; }
 .me-health { display: block; margin: 6px 0; color: var(--sys); font: var(--f-s); overflow-wrap: anywhere; }
 @media (max-width: 480px) {
   .me-steps { display: block; padding-left: 22px; list-style: decimal; }
   .me-steps li::marker { color: var(--sys); }
   .me-steps li + li::before { content: none; }
+}
+@media (max-width: 699px) {
+  .chan .chan-in > .btn.out { min-width: 44px; }
+  .chan .chan-in > .btn:is(.me-prof-btn, .out, .adm-btn),
+  .me-page .btn, .me-link .btn.sm, .me-page .me-txt { min-height: 44px; }
+  .me-page .me-profile-actions > .btn, .me-link .btns .btn { flex: 1 1 auto; }
+  .me-page .me-more > .btn { width: 100%; }
+  .me-page .me-link { scroll-margin-bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
+  .me-link .note.me-link-note, .me-more-s { font-size: 14px; line-height: 1.6; }
+  .me-link .field.me-url { font-size: 16px; }
 }
 
 .adm-member-action {display:flex;grid-column:1/-1;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:4px;padding:8px 0 0;color:var(--sub);font:var(--f-s);overflow-wrap:anywhere }
@@ -2444,7 +2472,7 @@ span.md-wrap > canvas.md {
   .chan-in:has(> .inst-btn:not([hidden])):has(> .new-btn:not([hidden])) {
     grid-template-areas: "mark name me adm out" "meta meta meta meta meta" "app app app app app" "new new new new new";
   }
-  .chan .btn.inst-btn { width: 100%; margin-top: 6px; font-size: 17px; }
+  .chan .chan-in > .btn.inst-btn { width: 100%; margin-top: 6px; min-height: 48px; font-size: 17px; }
 }
 
 /* 연말 시상식 'THUG 어워드'(awards.js, 전역 AWD, 2026-12-06). 색·글꼴은 style.css 토큰, 글자 크기는 12px·15px 두 단계와 큰 글자 */
@@ -4569,10 +4597,14 @@ const tiedNames = (people, link, value) => [link(people[0]), ' ', people.length 
 // 칭호·캐릭터·강퇴·상은 창고의 같은 칸(300줄)에 저장된다
 const STORE_FULL = '저장 칸이 가득 찼습니다(칭호·캐릭터·강퇴 등 합쳐 300줄까지).';
 
-// 맞대결 점수 설명(서열·프로필·등급 안내가 같은 글을 씀). o = DB.CFG.mix.duel
-const DUEL_RULE = (o) => `최근 ${o.days}일 내전에서 상대별 실제 승률을 예상 승률과 비교합니다. 같은 상대와 여러 번 만나면 승률은 전체 전적으로 계산하되 최대 ${o.cap}판의 비중만 둡니다. 예상보다 높으면 더하고 낮으면 뺍니다. 최대 ±${o.max}점이며, 반영 판수가 ${o.minN}판 미만이면 비례해서 줄어듭니다.`;
-const MIX_RULE = ({mix:m,ladderRank:lr,grade:gr}) => `현재 내전 점수와 최근 ${m.formN}판의 경기 직후 점수 평균을 절반씩 섞습니다. 내전 ${m.full}판부터 기본 비중은 ${Math.round(m.half*100)}%입니다. 내전 ${gr.eloMin}판 이상이면 최근 ${lr.days}일 래더가 ${m.ladderFull}판 미만일 때 래더 비중을 판수에 비례해 줄이고 남는 비중을 내전에 더합니다. 대표 래더가 없어도 최근 1~${lr.min-1}판 기록 중 가장 높은 계정 점수를 참고합니다.`;
-
+// 화면마다 같은 승급 조건과 계산 기준을 표시한다.
+const REPEAT_RULE = () => '같은 날 같은 상대와 5판까지는 내전 점수 변동을 모두 반영합니다. 6~10판은 80%, 11~15판은 60%, 16판부터는 40%를 반영합니다. 한국 시간 자정에 다시 셉니다.';
+const KING_RULE = () => {
+  const k=THUG_TIERS.king;
+  return `등급전 ${fmt.num(k.score)}점 이상에 다음 중 하나를 충족하면 킹입니다. 대표 래더 ${fmt.num(k.ladder)}점 이상, 최고 래더 ${fmt.num(k.peak)}점 이상이면서 최근 ${k.days}일 내전 ${k.games}판 이상, 또는 같은 기간 에이스 이상 상대 ${k.foes}명과 ${k.games}판 이상 치르고 승률 ${k.rate}% 이상입니다. 조건을 채우기 전에는 에이스 1티어입니다.`;
+};
+const MIX_RULE = ({mix:m,grade:gr}) => `현재 내전 점수 ${Math.round(m.current*100)}%와 최근 ${m.formN}판 평균 ${Math.round(100-m.current*100)}%를 합쳐 래더 점수로 환산합니다. 내전 ${m.full}판부터 내전 ${Math.round(m.half*100)}%, 래더 ${Math.round(100-m.half*100)}%가 기본입니다. 그 전에는 내전 판수에 비례해 내전 비중이 커집니다. 내전 ${gr.eloMin}판부터는 계정별로 계산해 가장 높은 결과 하나를 씁니다.`;
+const LADDER_RULE = ({mix:m,ladderRank:lr,grade:gr}) => `내전 ${gr.eloMin}판부터 래더가 내전 환산점보다 낮으면 최대 ${m.ladderGap}점 차이까지만 반영합니다. 최고점과 현재 래더의 차이 중 ${m.peakPart*100}%를 최대 ${m.peakMax}점까지 래더에 더합니다. 가점은 최근 ${lr.days}일 래더 ${m.ladderFull}판까지 판수에 비례합니다. 내전 ${gr.eloMin}~${m.full-1}판이고 최근 래더가 전 계정에서 0판이면 이전 점수로 최대 ${m.staleMax}점까지 감점합니다. 새 경기 없이 0판이 되면 이전 종합 점수보다 오르지 않습니다.`;
 
 // 단일 선택은 브라우저 기본 메뉴를 사용한다. 바로가기는 이동 후 같은 항목을 다시 선택할 수 있다.
 function pickMenu(label, rows, current, choose, cls=''){
@@ -5259,8 +5291,12 @@ const MD = (() => {
   // 내전 점수·맞대결·내전 부족·연승에 세는 경기. 클랜원끼리 만난 래더도 세지만 부전승은 겨룬 경기가 아니라 뺀다.
   const rated = (g) => !!g.internal && g.winner >= 0 && !g.walkover;
   // 오래된 경기부터 처리한다. 승패 미확정 경기와 부전승은 맞대결 기록과 점수에서 모두 제외한다.
-  function eloRun(list) {
+  // 한국 시각 같은 날 같은 두 선수의 반복 경기에만 적용한다. 승패·경기 수는 전부 남긴다.
+  function repeatWeight(n) { return n<=5 ? 1 : n<=10 ? .8 : n<=15 ? .6 : .4; }
+  function eloRun(list,{classic=false}={}) {
     const elo = new Map(), recent = new Map();
+    const pairsToday = new Map();
+    let currentDay;
     const fresh = () => ({ r: CFG.eloStart, n: 0, w: 0, l: 0 });
     const out = [];
     for (const g of list) {
@@ -5270,10 +5306,15 @@ const MD = (() => {
       const expA = 1 / (1 + 10 ** ((eb.r - ea.r) / 400));
       const sa = g.winner === 0 ? 1 : 0;
       const ka = ea.n < CFG.kNewN ? CFG.kNew : CFG.kStd, kb = eb.n < CFG.kNewN ? CFG.kNew : CFG.kStd;
-      const da = Math.round(ka * (sa - expA)), db = Math.round(kb * ((1 - sa) - (1 - expA)));
+      const key = A.id < B.id ? A.id + '|' + B.id : B.id + '|' + A.id;
+      const day = Math.floor((g.time + CFG.tz*36e5)/864e5);
+      if (day!==currentDay) { pairsToday.clear(); currentDay=day; }
+      const count = (pairsToday.get(key)||0)+1;
+      pairsToday.set(key,count);
+      const weight = classic ? 1 : repeatWeight(count);
+      const da = Math.round(ka * weight * (sa - expA)), db = Math.round(kb * weight * ((1 - sa) - (1 - expA)));
       const before = [ea.r, eb.r];
       // 아이디 순서가 바뀌어도 같은 두 사람의 직전 맞대결만 센다. 이번 승리는 판정 뒤에 추가한다.
-      const key = A.id < B.id ? A.id + '|' + B.id : B.id + '|' + A.id;
       const history = recent.get(key) || [];
       const winnerId = g.p[g.winner].id;
       const gap = before[1 - g.winner] - before[g.winner];
@@ -5285,11 +5326,31 @@ const MD = (() => {
       ea.r += da; eb.r += db; ea.n++; eb.n++;
       if (sa) { ea.w++; eb.l++; } else { eb.w++; ea.l++; }
       elo.set(A.id, ea); elo.set(B.id, eb);
-      out.push({ g, before, after: [ea.r, eb.r], n: [ea.n, eb.n], delta: [da, db], upset });
+      out.push({ g, before, after: [ea.r, eb.r], n: [ea.n, eb.n], delta: [da, db], upset, weight, count });
     }
     return { elo, steps: out };
   }
 
+  // 전체 기간의 경기 직전 점수를 유지한 채 해당 연도의 시작·마지막·최고·성장 점수를 계산한다.
+  // 수집기의 연간 요약과 이전 판 기록을 연 브라우저가 같은 계산을 쓴다.
+  function annualRatings(steps,year) {
+    const ratings=new Map();
+    for (const s of steps) {
+      if (kstDate(s.g.time).getUTCFullYear()!==year) continue;
+      s.g.p.forEach((x,k)=>{
+        if (!ratings.has(x.id)) ratings.set(x.id,{s:s.before[k],e:null,hi:null,b:null,g:null});
+        const E=ratings.get(x.id);
+        E.e=s.after[k];
+        E.hi=Math.max(E.hi??E.e,E.e);
+        if (E.b==null) {
+          if (s.n[k]-1>=CFG.kNewN) E.b=s.before[k];
+          else if (s.n[k]===CFG.kNewN) E.b=E.e;
+        }
+        if (E.b!=null) E.g=E.e-E.b;
+      });
+    }
+    return ratings;
+  }
   // persons: [{ id }](한 덩어리 persons와 쉬는 사람 past), games: 한 덩어리 꼴 경기(1:1 아닌 것은 건너뜀), opt: { year, at }
   function build(persons, games, opt) {
     const year = (opt && opt.year) || 2026;
@@ -5351,24 +5412,10 @@ const MD = (() => {
 
     // 2) 내전(내전 점수는 모든 해의 내전으로 이어서 계산하고 그해 것만 셈)
     const { steps } = eloRun(all);
+    const ratings=annualRatings(steps,year);
     const pairs = new Map(), longI = [];
     for (const s of steps) {
       const g = s.g;
-      g.p.forEach((x, k) => {
-        const e = get(x.id).i;
-        if (!e.e) e.e = { s: null, e: null, hi: null, b: null, g: null };
-        const E = e.e;
-        if (inYear(g)) {
-          if (E.s == null) E.s = s.before[k];
-          E.e = s.after[k];
-          E.hi = Math.max(E.hi == null ? s.after[k] : E.hi, s.after[k]);
-        }
-        // 성장 기준점: 처음 10판(점수가 크게 움직이는 때)을 마친 점수. 그해 첫 판 전에 이미 10판을 넘었으면 그해 첫 판 전 점수
-        if (E.b == null) {
-          if (inYear(g) && s.n[k] - 1 >= CFG.kNewN) E.b = s.before[k];
-          else if (s.n[k] === CFG.kNewN && inYear(g)) E.b = s.after[k];
-        }
-      });
       if (!inYear(g)) continue;
       const mo = kstDate(g.time).getUTCMonth();
       g.p.forEach((x, k) => {
@@ -5397,8 +5444,7 @@ const MD = (() => {
     const people = {};
     for (const [id, e] of P) {
       const i = e.i;
-      const E = i.e;
-      if (E && E.b != null && E.e != null) E.g = E.e - E.b;
+      const E = ratings.get(id);
       const mp = mergeMaps(e.mp, nameMap);
       for (const [k, v] of Object.entries(mp)) if (v[0] + v[1] < AW.mapMin) delete mp[k];
       people[id] = {
@@ -5500,7 +5546,7 @@ const MD = (() => {
     return list;
   }
 
-  const YS = { CFG, AW, AWARD_MAX, cleanMap, mapNames, mergeMaps, packAward, openAward, storedLength, dayOf, lastDay, firstDay, daysSince, rated, counted, build, form, awardOk, awardFoe, awards, eloRun, isUpset, upsetRule };
+  const YS = { CFG, AW, AWARD_MAX, cleanMap, mapNames, mergeMaps, packAward, openAward, storedLength, dayOf, lastDay, firstDay, daysSince, rated, counted, build, form, awardOk, awardFoe, awards, eloRun, annualRatings, isUpset, upsetRule };
   if (typeof module === 'object' && module && module.exports) module.exports = YS;
   else root.YS = YS;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -5511,11 +5557,12 @@ const THUG_TIERS = (() => {
   // 갓 조건: 종합 score점 이상 + 최근 days일 내전에서 최고 래더 foe점 이상인 상대 foes명 이상과 games판 이상, 승률 rate% 이상(상대별 최근 recent판).
   // 화면 글(등급 안내·프로필·업적)도 이 값과 bands·curve를 읽어 만든다. 숫자는 여기만 고친다.
   const god={score:2000,days:90,foe:2000,foes:4,games:12,rate:70,recent:3};
+  const king={score:1900,ladder:1950,peak:2000,days:90,foes:5,games:20,rate:55,foe:1860};
   const bands=[[god.score,7],[1900,6],[1800,5],[1700,4],[1600,3],[1500,2],[1400,1]];
   const step=20;
   // 점수나 등급을 셈하는 방법이 바뀌어 경기 없이도 점수가 움직이는 판을 올릴 때마다 이 값을 바꾼다.
   // 수집기는 지난번에 올린 값과 다르면 그 수집 한 번은 승급 소식과 등급 업적을 만들지 않고 기준만 새로 잡는다(honors.js track).
-  const rules='2026-12-27-e80';
+  const rules='2026-12-28-e70';
   const floor=g=>bands.find(b=>b[1]===g)[0];
   // 종합 → 등급전 환산. [종합, 등급전] 꺾이는 점 사이는 비례로 바꾸고 양 끝 밖은 그대로 둔다.
   const curve=[[1700,1700],[1860,1800],[1930,1900],[2000,2000]];
@@ -5524,12 +5571,13 @@ const THUG_TIERS = (() => {
     const i=curve.findIndex(c=>v<=c[0]),[x0,y0]=curve[i-1],[x1,y1]=curve[i];
     return y0+Math.floor((v-x0)*(y1-y0)/(x1-x0));
   }
-  function gradeOf(total,war=0,qualified=false){
+  function gradeOf(total,war=0,qualified=false,kingQualified=true){
     const score=points(total-war)+war;
-    const g=qualified&&total>=god.score?7:bands.find(b=>b[1]<7&&score>=b[0])?.[1]??1;
+    const raw=qualified&&total>=god.score?7:bands.find(b=>b[1]<7&&score>=b[0])?.[1]??1;
+    const g=raw===6&&!kingQualified?5:raw;
     const t=g===7?null:Math.min(5,Math.max(1,5-Math.floor((score-floor(g))/step)));
     const lo=g===7?god.score:g===1&&t===5?null:floor(g)+(5-t)*step;
-    return {g,t,lo,score,name:names[g]+(t?' '+t+'티어':'')};
+    return {g,t,lo,score,name:names[g]+(t?' '+t+'티어':''),kingBlocked:raw!==g};
   }
   function stats(games,byId,now){
     const books=new Map();
@@ -5554,57 +5602,87 @@ const THUG_TIERS = (() => {
     }
     return result;
   }
-  // 맞대결: 지금 점수로 예상한 승률보다 더 이기면 올리고 덜 이기면 내린다(2026-12-22).
-  // o = CFG.mix.duel. 상대 한 명은 cap판 무게까지만 세고, tau가 지금 점수 쪽으로 당긴다. 상대의 보정도 반영되게 값이 멈출 때까지 되풀이한다.
-  // base: 사람 id → 섞은 점수(반올림 전), scale: 승률 91%가 되는 점수 차
-  function duel(games,base,now,scale,o){
-    const season=typeof YS!=='undefined'?YS:require('./yearsum.js');
-    const start=now-o.days*864e5,pairs=new Map(),foes=new Map(),out=new Map();
-    for(const g of games){
-      if(!season.rated(g)||g.time<start||g.time>now)continue;
-      const w=g.p[g.winner].id,l=g.p[1-g.winner].id;
-      if(w===l||!base.has(w)||!base.has(l))continue;
-      const first=w<l,key=first?w+'|'+l:l+'|'+w;
-      const e=pairs.get(key)||{a:first?w:l,b:first?l:w,aw:0,bw:0};
-      if(first)e.aw++;else e.bw++;
-      pairs.set(key,e);
-    }
-    const add=(id,row)=>{if(!foes.has(id))foes.set(id,[]);foes.get(id).push(row)};
-    for(const e of pairs.values()){
-      const n=e.aw+e.bw,m=Math.min(n,o.cap);
-      add(e.a,{id:e.b,m,rate:e.aw/n});add(e.b,{id:e.a,m,rate:e.bw/n});
-    }
-    const s=new Map(base),k=Math.LN10/scale,pull=1/(o.tau*o.tau);
-    let rounds=0;
-    for(let move=1;rounds<200&&move>0.01;rounds++){
-      move=0;
-      for(const [id,rows] of foes){
-        const v=s.get(id);
-        let up=(base.get(id)-v)*pull,den=pull;
-        for(const r of rows){
-          const p=1/(1+Math.exp(k*(s.get(r.id)-v)));
-          up+=k*r.m*(r.rate-p);den+=k*k*r.m*p*(1-p);
+  // 이전에 기록한 대회 가산 전 점수를 먼저 쓴다. 이력이 없는 경기만 종전 Elo로 추정한다.
+  function upperResults(steps,now,history,scale,minGames) {
+    const from=now-king.days*864e5, books=new Map(), cursors=new Map();
+    for (const {g,before,n} of steps) {
+      if (g.time<from || g.time>now) continue;
+      for (let i=0;i<2;i++) {
+        const id=g.p[i].id, other=g.p[1-i].id, points=history.get(other)||[];
+        let cursor=cursors.get(other);
+        if (!cursor) { cursor={at:0,last:null}; cursors.set(other,cursor); }
+        while (cursor.at<points.length && points[cursor.at][0]<g.time) {
+          const value=points[cursor.at++][1];
+          if (Number.isFinite(value)) cursor.last=value;
         }
-        s.set(id,v+up/den);move=Math.max(move,Math.abs(up/den));
+        const meets=cursor.last!=null ? cursor.last>=king.foe :
+          n[1-i]-1>=minGames && scale?.on && scale.mL+(before[1-i]-scale.mE)*scale.sL/scale.sE>=king.foe;
+        if (!meets) continue;
+        if (!books.has(id)) books.set(id,{foes:new Set(),games:0,wins:0,estimated:0});
+        const row=books.get(id);
+        row.foes.add(other);row.games++;row.wins+=+(g.winner===i);
+        if (cursor.last==null) row.estimated++;
       }
     }
-    for(const [id,rows] of foes){
-      const n=rows.reduce((t,r)=>t+r.m,0),raw=s.get(id)-base.get(id);
-      const part=o.minN?Math.min(1,n/o.minN):1; // 판 수가 적으면 그 비율만큼만
-      const weightedWins=rows.reduce((a,r)=>a+r.m*r.rate,0);
-      const expectedWins=rows.reduce((a,r)=>a+r.m/(1+Math.exp(k*(s.get(r.id)-s.get(id)))),0);
-      out.set(id,{weightedWins,expectedWins,pt:Math.round(Math.max(-o.max,Math.min(o.max,raw))*part)||0,raw,foes:rows.length,n,part});
-    }
-    out.rounds=rounds;
-    return out;
+    return new Map([...books].map(([id,r])=>[id,{...r,foes:r.foes.size}]));
   }
-  return {names,bands,step,rules,god,floor,curve,points,gradeOf,stats,duel};
+  const emptyUpper=()=>({foes:0,games:0,wins:0,estimated:0});
+  function qualifyKing(p,upper=emptyUpper()) {
+    const peak=p.mmr?.max?.v??p.ladderHistory?.max?.v??0;
+    const ladder=(p.mmr?.cur?.v??0)>=king.ladder;
+    const record=peak>=king.peak && p.intN90>=king.games;
+    const strong=upper.foes>=king.foes && upper.games>=king.games && upper.wins*100>=king.rate*upper.games;
+    return {...upper,peak,ladder,record,strong,ok:ladder||record||strong};
+  }
+
+  // 여러 계정 중 내전 환산점에 적용한 결과가 가장 높은 한 계정만 쓴다.
+  function mixLadder(p,le,n,MX,min) {
+    const eligible=le!=null&&n>=min;
+    const accounts=(p.ladderIds||[]).filter(a=>Number.isFinite(a.cur?.v)&&a.cur.v>0)
+      .map(a=>({v:a.cur.v,n:Math.max(0,a.n||0)}));
+    const rep=p.mmr?.cur?.v, played=p.mmr?.games30??MX.ladderFull;
+    if (!eligible) {
+      const wE=rep==null||le==null?0:MX.half*Math.min(n/MX.full,1);
+      return {base:rep==null?null:le==null?rep:le+(1-wE)*(rep-le),wE,inputLad:rep??null,ladCount:rep==null?0:played};
+    }
+    if (rep>0&&!accounts.some(a=>a.v===rep&&a.n===played)) accounts.push({v:rep,n:played});
+    if (!accounts.length) return {base:le,wE:1,inputLad:null,ladCount:0};
+    const active=accounts.some(a=>a.n>0);
+    const peak=p.mmr?.max?.v??p.ladderHistory?.max?.v??0;
+    const wE=MX.half*Math.min(1,n/MX.full);
+    let best;
+    for (const a of accounts) {
+      const fraction=Math.min(1,a.n/MX.ladderFull);
+      const extra=Math.min(MX.peakMax,Math.max(0,peak-a.v)*MX.peakPart);
+      const floor=Math.max(-MX.ladderGap,Math.min(0,a.v-le));
+      const full=Math.max(-MX.ladderGap,a.v+extra-le);
+      const impact=(1-wE)*(floor+(full-floor)*fraction);
+      if (!best || impact>best.impact || (impact===best.impact&&a.n>best.ladCount))
+        best={impact,extra,fraction,wE,inputLad:a.v,ladCount:a.n,active};
+    }
+    const limited=!active&&n<MX.full&&best.impact < -MX.staleMax;
+    return {...best,limited,base:le+(limited?-MX.staleMax:best.impact)};
+  }
+  // 비교 대상은 활동 감점을 반영한 대회 가산 전 점수다. 전송에 성공한 직전 기록만 받는다.
+  function idleLimit(previous,current) {
+    if (!previous || current.active || !(previous.active || previous.hold) || !Number.isFinite(previous.v)) return null;
+    // 이전 래더가 30일 범위를 벗어나면서 생긴 점수 차이가 첫 경기 한 판으로 풀리지 않게 한다.
+    // 승리 한 판당 세부 티어 한 칸 이내에서만 원래 계산점까지 회복한다. 점수를 따로 더하지 않는다.
+    if (current.n>previous.n) {
+      const wins=Math.max(0,Math.min(current.n-previous.n,current.w-previous.w));
+      if (!Number.isFinite(wins)) return previous.v;
+      const fall=!wins&&Number.isFinite(previous.uncapped)?Math.min(0,current.uncapped-previous.uncapped):0;
+      return previous.v+wins*step+fall;
+    }
+    return previous.v;
+  }
+  return {names,bands,step,rules,god,king,floor,curve,points,gradeOf,stats,upperResults,emptyUpper,qualifyKing,mixLadder,idleLimit};
 })();
 
 
 /* THUG 클랜 — 기록 계산: 서열, 내전 점수(ELO), 천적·숙적, 칭호, 자동 대사 */
 const measuredCount = (p, field) => p.statGames?.[field] ?? p.games;
-function buildRecords(S, basisOnly = false, scoresOnly = false) {
+function buildRecords(S, basisOnly = false, scoresOnly = false, context = null) {
   const season = typeof YS !== 'undefined' ? YS : require('./yearsum.js');
   // 기준 숫자(정식판에서는 운영진 화면에서 바꿈)
   const CFG = {
@@ -5622,14 +5700,13 @@ function buildRecords(S, basisOnly = false, scoresOnly = false) {
     // 종합 서열(2026-12-11 원장님 "내전점수랑 섞어서 적절하게 티어를 나눠주는건 어때" → "오케이 그게 낫겟다")
     // 내전 점수를 래더 점수 눈금으로 바꿔(Le = 래더 평균 + (내전 − 내전 평균) × 래더 표준편차 ÷ 내전 표준편차) 섞음.
     // 섞는 비중 = half × min(1, 내전 판 수 ÷ full). 내전 평균·표준편차는 서열 대상 가운데 내전 minN판 이상인 사람으로(그런 사람이 minPeople명 미만이면 섞지 않음)
-    // duel: 맞대결 점수(12/22 원장님 "사람들끼리 내전이나 래더 보고 좀 더 조정해봐"). 최근 days일 내전 승률을 섞은 점수로 예상한 승률과 견준다.
-    //   상대 한 명은 cap판까지, tau는 지금 점수 쪽으로 당기는 힘, 한 사람 최대 ±max점, 센 판이 minN판이 안 되면 그 비율만큼만
+    // 같은 상대를 자주 만났을 때의 조정은 매 경기 Elo 계산에 한 번만 적용한다.
     // 대회 점수(bonus): 최근 days일 클랜전 세트 승 warW·패 warL, 리그 개인 경기 승 lgW·패 lgL, 팀 리그 세트 승 setW·패 setL, 입상 place[우승, 준우승, 3위], 합계 최대 max
-    // half: 내전 비중 최대(12/11 원장님 "레더 안하고 대부분 내전 위주" → 0.5에서 0.8), full: 그 비중이 되는 내전 판 수. eloOnly: 래더 점수 없이 내전만으로 서열에 드는 내전 판 수
+    // half는 내전 기본 비중의 상한. full판 미만은 내전 판수에 비례한다.
     // absent: 내전 불참 감점(12/11 원장님 "내전 안하면 점수 깎이는건 당연") 최근 days일 내전 min판 미만이면 모자란 한 판마다 per점(최대 max).
     //   newbie: 첫 경기가 days일 안인 사람은 지난 날수만큼 min을 줄임(가입 20일이면 10 × 20/90 → 3판)
-    mix: { half: 0.8, full: 30, formN: 10, ladderFull: 10, minN: 10, minPeople: 3, eloOnly: 10,
-      duel: { days: 90, cap: 10, tau: 60, max: 40, minN: 10 },
+    mix: { half: 0.7, full: 30, formN: 10, ladderFull: 10, minN: 10, minPeople: 3, eloOnly: 10,
+      current: .8, ladderGap: 150, peakMax: 50, peakPart: .25, staleMax: 45,
       absent: { days: 90, min: 10, per: 5, max: 50, newbie: true },
       // sb: 쉴드배터리 래더 점수를 래더와 같은 '바깥 점수' 자리에 넣을 자리(12/11 원장님). 연동한 사람이 minPeople명 이상이 되면 켤지 정함. 지금은 계산에 안 넣음(on: false)
       sb: { on: false, minPeople: 5 },
@@ -5771,18 +5848,20 @@ function buildRecords(S, basisOnly = false, scoresOnly = false) {
   // 내전 점수와 이변은 연간 결산과 동일하게 판정한다.
   const internalGames = games.filter((g) => g.internal);
   const scoredGames = games.filter(season.rated);
-  const { elo, steps } = season.eloRun(scoredGames.slice().sort((a, b) => a.time - b.time));
+  const ordered = scoredGames.slice().sort((a, b) => a.time - b.time);
+  const { elo, steps } = season.eloRun(ordered);
   // 종합 점수에만 최근 경기 평균을 사용한다. 원래 Elo, 이변, 전적은 그대로 둔다.
-  const recentRatings = new Map();
-  for (const { g, before, delta, upset, after } of steps) {
+  const recentRatings = new Map(), repeats=new Map();
+  for (const { g, before, delta, upset, after, weight, count } of steps) {
     for (let i = 0; i < 2; i++) {
       const id = g.p[i].id;
       if (!recentRatings.has(id)) recentRatings.set(id, []);
       const tail = recentRatings.get(id);
+      if (weight<1) repeats.set(id,(repeats.get(id)||0)+1);
       tail.push(after[i]);
       if (tail.length > CFG.mix.formN) tail.shift();
     }
-    g.elo = { before, delta };
+    g.elo = { before, delta, weight, count };
     g.upset = upset;
   }
   if (!basisOnly) markClanMoments(steps);
@@ -5894,9 +5973,10 @@ function buildRecords(S, basisOnly = false, scoresOnly = false) {
     }
     if (total === S.year.nI) {
       const p = { ...S.year.p };
+      const annual=season.annualRatings(steps,S.year.y);
       for (const [id, row] of Object.entries(p)) {
         const up = wins.get(id) || 0;
-        if (row.i && row.i.up !== up) p[id] = { ...row, i: { ...row.i, up } };
+        if (row.i && annual.has(id)) p[id] = { ...row, i: { ...row.i, up, e:annual.get(id) } };
       }
       S = { ...S, year: { ...S.year, p } };
     }
@@ -5915,7 +5995,7 @@ function buildRecords(S, basisOnly = false, scoresOnly = false) {
     const i=gradeRows.findIndex(x=>x.g===m.g&&x.t===m.t);
     return i>0?{...gradeRows[i-1],at:gradeRows[i-1].lo}:null;
   };
-  const gradeRule=g=>g===7?`종합 ${THUG_TIERS.god.score.toLocaleString('ko-KR')}점 이상과 상위권 내전 승급 조건 충족`:
+  const gradeRule=g=>g===6?'등급전 1,900점 이상과 킹 승급 조건 충족':g===7?`종합 ${THUG_TIERS.god.score.toLocaleString('ko-KR')}점 이상과 상위권 내전 승급 조건 충족`:
     g===1?`등급전 ${THUG_TIERS.floor(2).toLocaleString('ko-KR')}점 미만`:`등급전 ${THUG_TIERS.floor(g).toLocaleString('ko-KR')}점 이상`;
   const power = [];
   // 대회 점수: ev = [{ id: 사람 id, t: ms, pt: 점수, k: 'war'|'lg'|'set'|'place', win, place }]
@@ -5957,46 +6037,50 @@ function buildRecords(S, basisOnly = false, scoresOnly = false) {
     const short = Math.max(0, need - (p.intN90 || 0));
     return { n: p.intN90 || 0, need, short, pt: Math.min(AB.max, short * AB.per), newbie: need < AB.min };
   };
-  // 래더 점수와 내전 환산 점수를 섞은 값(반올림 전)
-  const baseOf = (p) => {
-    const e = p.elo && p.elo.n > 0 ? p.elo : null;
-    const recent = recentRatings.get(p.id);
-    const form = recent?.length ? avg(recent) : null;
-    const le = e && mixBase?.on ? mixBase.mL + ((e.r + (form ?? e.r)) / 2 - mixBase.mE) * mixBase.sL / mixBase.sE : null;
-    // 1~4판 래더는 이미 내전 점수가 있는 사람의 종합 점수에만 사용한다.
-    // 대표 래더 선정과 순위 자격은 여기서 바꾸지 않는다.
-    const eligible = le != null && e.n >= GR.eloMin;
-    const proxy = !p.mmr && eligible ? (p.ladderIds || [])
-      .filter(a => a.n > 0 && a.n < LR.min && Number.isFinite(a.cur?.v) && a.cur.v > 0)
-      .sort((a,b) => b.cur.v - a.cur.v || b.n - a.n)[0] : null;
-    const inputLad = p.mmr?.cur.v ?? proxy?.cur.v ?? null;
-    const ladCount = p.mmr ? (p.mmr.games30 ?? MX.ladderFull) : (proxy?.n ?? 0);
-    let base = inputLad, wE = 0;
-    if (le != null && inputLad != null) {
-      const normal = MX.half * Math.min(1, e.n / MX.full);
-      const wL = (1 - normal) * (eligible ? Math.min(1, ladCount / MX.ladderFull) : 1);
-      wE = 1 - wL;
-      base = le + wL * (inputLad - le);
-    } else if (eligible) {
-      base = le; wE = 1;
+  // 수집 시점의 상대 통계를 그대로 쓴다. 이전 묶음은 저장된 이력과 경기 전 점수를 사용해 복원한다.
+  const stored = !context && S.meta.scoreRules===THUG_TIERS.rules;
+  const upper = (()=>{
+    if (stored && persons.every(p=>p.rest||p.tierBasis?.upper)) return new Map();
+    const history=context?.history||new Map(persons.map(p=>[p.id,p.honors?.track?.points||[]]));
+    return THUG_TIERS.upperResults(season.eloRun(ordered,{classic:true}).steps,NOW,history,mixBase,GR.eloMin);
+  })();
+  const kingStats=new Map(), anchors=new Map(), proof=new Map();
+  const bases=new Map(persons.map(p=>{
+    const e=p.elo?.n>0?p.elo:null;
+    const recent=recentRatings.get(p.id), form=recent?.length?avg(recent):null;
+    const rating=e && (MX.current*e.r+(1-MX.current)*(form??e.r));
+    const le=e&&mixBase?.on?mixBase.mL+(rating-mixBase.mE)*mixBase.sL/mixBase.sE:null;
+    const detail=THUG_TIERS.mixLadder(p,le,e?.n||0,MX,GR.eloMin);
+    const saved=stored?p.tierBasis:null;
+    const evidence=saved?.upper||upper.get(p.id)||THUG_TIERS.emptyUpper();
+    kingStats.set(p.id,THUG_TIERS.qualifyKing(p,evidence));
+    const record={upper:evidence};
+    proof.set(p.id,record);
+    const ab=detail.base==null?null:absentOf(p);
+    if (detail.base!=null && le!=null && e.n>=GR.eloMin) {
+      const current={active:!!detail.active,n:e.n,w:e.w,uncapped:Math.round(detail.base)-ab.pt};
+      const prev=context?.previous?.get(p.id);
+      const limit=saved?.cap??THUG_TIERS.idleLimit(prev,current);
+      if (Number.isFinite(limit)) {
+        record.cap=limit;
+        detail.held=Math.max(0,Math.round(detail.base)-ab.pt-limit);
+        if (detail.held) detail.base=limit+ab.pt;
+      }
+      anchors.set(p.id,{...current,hold:Number.isFinite(limit)&&(!prev||current.n<=prev.n||!!detail.held),v:Math.round(detail.base)-ab.pt});
     }
-    return { e, base, le, wE, form, inputLad, ladCount };
-  };
-  const bases = new Map(persons.map(p => [p.id, baseOf(p)]));
-  // 맞대결 점수. 경기가 그대로면 값도 그대로라 한 번만 계산한다. 눈금은 내전 점수 400점 차를 래더 눈금으로 바꾼 값
-  const duelBy = mixBase && mixBase.on ? THUG_TIERS.duel(games,
-    new Map(persons.map((p) => [p.id, bases.get(p.id).base]).filter((x) => x[1] != null)), NOW, 400 * mixBase.sL / mixBase.sE, MX.duel) : new Map();
-  const noDuel = { pt: 0, raw: 0, foes: 0, n: 0, part: 0 };
+    return [p.id,{...detail,e,form,le,ab,repeat:repeats.get(p.id)||0}];
+  }));
   function rescore(ev) {
     if (Array.isArray(ev)) bonusEv = ev;
     for (const p of persons) {
-      const { e, base, le, wE, form, inputLad, ladCount } = bases.get(p.id), b = bonusOf(p), duel = duelBy.get(p.id) || noDuel;
-      const ab = base == null ? null : absentOf(p);
-      p.mix = base == null ? null : { rawBase: base, rawLe: le, form, inputLad, ladCount, base: Math.round(base), v: Math.round(base) + duel.pt + b.pt - ab.pt, duel, lad: p.mmr ? p.mmr.cur.v : null, elo: e ? e.r : null, eloN: e ? e.n : 0, le: le == null ? null : Math.round(le), wE, bonus: b, absent: ab };
+      const {e,base,le,ab,...detail}=bases.get(p.id), b=bonusOf(p);
+      p.mix=base==null?null:{...detail,rawBase:base,rawLe:le,base:Math.round(base),v:Math.round(base)+b.pt-ab.pt,
+        lad:p.mmr?.cur?.v??null,elo:e?.r??null,eloN:e?.n||0,le:le==null?null:Math.round(le),bonus:b,absent:ab};
+      p.kingStats=kingStats.get(p.id);
       p.godStats=godStats.get(p.id) || {rivals:0,games:0,wins:0,ok:false};
       if (p.mix) {
         const war=b.pt-Math.min(MX.bonus.max,b.league);
-        Object.assign(p.mix,gradeOf(p.mix.v,war,p.godStats.ok));
+        Object.assign(p.mix,gradeOf(p.mix.v,war,p.godStats.ok,p.kingStats.ok));
       }
       p.powerRank = null;
     }
@@ -6014,7 +6098,7 @@ function buildRecords(S, basisOnly = false, scoresOnly = false) {
       p.gradeName = m ? gradeName(m.g) : GR.none;
       p.gradeFull = m ? m.name : GR.none;
       p.gradeWhy = !m ? `대표 래더 점수 없음 · 내전 ${GR.eloMin}판 미만`
-        : `종합 ${m.v}점(` + [m.inputLad != null ? `${m.lad == null ? "참고 래더" : "래더"} ${m.inputLad}` : null, m.elo != null ? `내전 ${m.elo}` : null, m.duel.pt ? `맞대결 ${signed(m.duel.pt)}` : null, m.bonus.pt ? `대회 ${signed(m.bonus.pt)}` : null, m.absent.pt ? `내전 부족 -${m.absent.pt}` : null].filter(Boolean).join(' · ') + ')';
+        : `종합 ${m.v}점(` + [m.inputLad != null ? `${m.lad == null ? "참고 래더" : "래더"} ${m.inputLad}` : null, m.elo != null ? `내전 ${m.elo}` : null, m.bonus.pt ? `대회 ${signed(m.bonus.pt)}` : null, m.absent.pt ? `내전 부족 -${m.absent.pt}` : null].filter(Boolean).join(' · ') + ')';
       p.gradeAuto = p.grade; p.gradeAutoName = p.gradeFull; p.gradeAutoWhy = p.gradeWhy;
       if (p.gradeSet) {
         p.grade = p.gradeSet; p.gradeTier = null; p.gradeBy = 'admin'; p.gradeNone = false;
@@ -6024,7 +6108,7 @@ function buildRecords(S, basisOnly = false, scoresOnly = false) {
       } else if (!m) p.gradeNext = `래더 한 아이디 ${LR.min}판 또는 내전 ${GR.eloMin}판부터 등급이 정해집니다.` + (p.elo ? ` (지금 내전 ${p.elo.n}판)` : '');
       else {
         const nx=nextStep(m);
-        p.gradeNext=!nx?'최고 등급':nx.g===7?'갓 승급 · 종합 '+THUG_TIERS.god.score.toLocaleString('ko-KR')+'점 이상과 상위권 내전 조건 충족':
+        p.gradeNext=!nx?'최고 등급':m.kingBlocked?'킹 승급 조건 확인':nx.g===7?'갓 승급 · 종합 '+THUG_TIERS.god.score.toLocaleString('ko-KR')+'점 이상과 상위권 내전 조건 충족':
           nx.name+'까지 등급전 '+(nx.at-m.score)+'점';
       }
     }
@@ -6032,7 +6116,7 @@ function buildRecords(S, basisOnly = false, scoresOnly = false) {
   rescore([]);
   if (scoresOnly) {
     const scores=new Map(persons.map(p=>[p.id,p.mix?.v??null]));
-    scores.godStats=godStats;
+    scores.godStats=godStats; scores.kingStats=kingStats; scores.anchors=anchors; scores.proof=proof;
     return scores;
   }
 
@@ -6265,7 +6349,7 @@ function buildRecords(S, basisOnly = false, scoresOnly = false) {
   const def = (o) => TDEFS.push({ group: '실력', w: 50, ...o });
   // 실력
   // 본좌(12/11 원장님 '종합 1위로 옮기기'): 서열(종합 점수) 1위. 칭호 번호(id)는 지난 기록과 이어지게 그대로
-  def({ id: 'ladder-top', k: '본좌', w: 100, d: '서열(종합 점수) 클랜 1위', rule: `종합 점수 1위(래더·내전·맞대결·대회 점수 · ${PRtxt} · 같으면 래더 현재 점수가 높은 쪽)`, pick: () => (power[0] ? [{ p: power[0], v: power[0].mix.v }] : []), why: mixWhy0 });
+  def({ id: 'ladder-top', k: '본좌', w: 100, d: '서열(종합 점수) 클랜 1위', rule: `종합 점수 1위(래더·내전·대회 점수 · ${PRtxt} · 같으면 래더 현재 점수가 높은 쪽)`, pick: () => (power[0] ? [{ p: power[0], v: power[0].mix.v }] : []), why: mixWhy0 });
   def({ id: 'elo-top', k: '내전 최강', w: 95, d: '내전 점수 클랜 1위', rule: `정규 서열의 내전 점수 1위(클랜원 간 래더 포함 · 내전 ${CFG.ranked}판 이상${COL})`, pick: () => tops(ranked.filter((p) => p.elo && p.elo.n >= CFG.ranked), (p) => p.elo.r), why: (v, p) => `내전 점수 ${v}(${p.elo.n}판)` });
   def({ id: 'win-rate', k: '통산 승률왕', w: 86, d: '이기는 비율이 가장 높음', rule: `승률 1위(승패가 난 판 ${CFG.minGames}판 이상 · 같으면 판이 많은 쪽 · 전체 기록)`, pick: () => tops(ranked.filter((p) => p.w + p.l >= CFG.minGames), (p) => p.winRate, { tie: (p) => p.w + p.l }), why: (v, p) => `승률 ${fmt.pct(v)}(${fmt.num(p.w)}승 ${fmt.num(p.l)}패)` });
   def({ id: 'wins', k: '통산 다승왕', w: 82, d: '가장 많이 이김', rule: '이긴 판 수 1위(전체 기록)', pick: () => tops(ranked, (p) => p.w, { min: 1 }), why: (v) => `${fmt.num(v)}승` });
@@ -6588,7 +6672,7 @@ function monthForBundle(bundle, previous) {
   return {month,at,mL,sL,nL,mE,sE,nE,on};
 }
 if (typeof module === 'object' && module.exports) module.exports = {tiers:THUG_TIERS,monthForBundle, validMixMonth,
-  scoresForBundle: b=>buildRecords({...b,persons:b.persons.map(p=>({...p}))},false,true)};
+  scoresForBundle: (b,context)=>buildRecords({...b,persons:b.persons.map(p=>({...p}))},false,true,context)};
 const DB = typeof document === 'undefined' ? null : buildRecords(JSON.parse(document.getElementById('snapshot').textContent));
 
 /* THUG 클랜 — 창고의 클랜 기록: 클랜원 구분·등급 조정, 클랜전.
@@ -6977,33 +7061,40 @@ const ME = (() => {
   // 링크 복사·공유
   async function copy(text) {
     try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; } } catch { /* 아래 방법으로 */ }
+    const active = document.activeElement;
+    let t;
     try {
-      const t = h('textarea', { readonly: true, class: 'me-hide' });
+      t = h('textarea', { readonly: true, class: 'me-hide' });
       t.value = text;
       document.body.append(t);
       t.select();
-      const ok = document.execCommand('copy');
-      t.remove();
-      return ok;
-    } catch { return false; }
-  }
-  async function shareLink(app, link) {
-    if (navigator.share) {
-      try { await navigator.share({ title: 'THUG 클랜 본인 확인', url: link }); return 'share'; } catch (e) { if (e && e.name === 'AbortError') return 'cancel'; }
+      return document.execCommand('copy');
+    } catch { return false; } finally {
+      t?.remove();
+      if (active?.isConnected) active.focus?.({ preventScroll: true });
     }
-    if (await copy(link)) { app.toast('링크를 복사했습니다'); return 'copy'; }
-    app.toast('자동 복사가 안 됩니다(링크 글자를 길게 눌러 복사)');
+  }
+  // 공유를 취소하거나 브라우저가 공유를 막아도 개인 인증 링크를 클립보드에 남기지 않는다.
+  async function shareLink(app, link) {
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: 'THUG 클랜 본인 확인', url: link });
+        return 'share';
+      } catch (e) {
+        if (e?.name === 'AbortError') { app.toast('공유를 취소했습니다.'); return 'cancel'; }
+      }
+    }
+    app.toast('공유 창을 열지 못했습니다. 필요하면 복사를 눌러 주세요.');
     return 'fail';
   }
   // 링크 칸: 링크 글자 + [복사] [공유]
   function linkBox(app, link, note) {
-    const f = h('input', { type: 'text', class: 'field me-url', readonly: true, value: link, 'aria-label': '링크', spellcheck: 'false' });
+    const f = h('input', { type: 'text', class: 'field me-url', readonly: true, value: link, 'aria-label': '개인 인증 링크', spellcheck: 'false', autocomplete: 'off' });
     f.addEventListener('focus', () => f.select());
-    return h('div', { class: 'me-link' }, f,
+    return h('div', { class: 'me-link' }, note ? h('p', { class: 'note me-link-note' }, note) : null, f,
       h('div', { class: 'btns' },
-        h('button', { type: 'button', class: 'btn sm', onclick: async () => { app.toast(await copy(link) ? '링크를 복사했습니다' : '자동 복사가 안 됩니다(링크 글자를 길게 눌러 복사)'); } }, '복사'),
-        navigator.share ? h('button', { type: 'button', class: 'btn sm', onclick: () => shareLink(app, link) }, '공유') : null),
-      note ? h('p', { class: 'note' }, note) : null);
+        h('button', { type: 'button', class: 'btn sm', onclick: async () => { app.toast(await copy(link) ? '개인 인증 링크를 복사했습니다.' : '링크를 길게 눌러 직접 복사해 주세요.'); } }, '복사'),
+        typeof navigator.share === 'function' ? h('button', { type: 'button', class: 'btn sm', onclick: () => shareLink(app, link) }, '공유') : null));
   }
 
   const askWhy = (r) => (!r ? '연결이 안 됩니다. 잠시 뒤 다시 해 주세요.'
@@ -7175,7 +7266,7 @@ const ME = (() => {
       // 만든 링크. 이미 확인된 브라우저에서 연 링크(쓰지 않음)도 여기 둠
       if (LIVE.linkNote?.key) { made = { name: nameLc(), key: LIVE.linkNote.key, show: true }; LIVE.linkNote.key = null; }
       const drawMade = () => slot.replaceChildren(...(made && made.show ? [linkBox(app, LIVE.linkOf(made.key),
-        `본인이 쓸 브라우저에서만 여세요. 이 링크를 받은 사람은 내 계정으로 접속할 수 있습니다. 링크도 기기 1개로 셉니다(한 사람 ${LIVE.keyMax}개까지).`)] : []));
+        `링크를 받은 사람은 내 계정으로 접속할 수 있습니다. 본인이 쓸 브라우저에서만 여세요. 링크도 기기 1대로 셉니다. 최대 ${LIVE.keyMax}대까지 등록할 수 있습니다.`)] : []));
       drawMade();
       const more = h('button', { type: 'button', class: 'btn', disabled: off || making }, '다른 기기에서도 쓰기');
       more.addEventListener('click', async () => {
@@ -7204,7 +7295,8 @@ const ME = (() => {
         if (ready) {
           msg.textContent = '';
           drawMade();
-          shareLink(app, LIVE.linkOf(made.key));
+          // 휴대폰 고정 메뉴 아래에 가려진 복사·공유 단추까지 보이게 한다.
+          slot.firstElementChild?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
           return;
         }
         msg.textContent = r && r.reason === 'many'
@@ -7221,12 +7313,14 @@ const ME = (() => {
       const role = LIVE.has4() ? w.role : null;
       kids.push(
         h('p', { class: 'me-who me-verified' }, p ? app.icon(p, 24) : null, h('span', { class: 'nm' }, `${shown(w.name)} 님으로 확인됨`), roleTag(role)),
-        p ? h('a', { class: 'btn hot me-profile', href: '#p--' + p.id }, '내 프로필') : null,
-        h('p', { class: 'note me-done-s' }, '이제 채널에 글을 쓰고 꾸미기를 공유할 수 있습니다.'),
-        p ? null : h('p', { class: 'note' }, '명단에 없는 아이디(기록 갱신 전)'),
+        p ? h('div', { class: 'btns me-profile-actions' },
+          h('a', { class: 'btn hot me-profile', href: '#p--' + p.id }, '내 프로필'),
+          !p.rest && !p.out ? h('a', { class: 'btn', href: '#look' }, '프로필 편집') : null)
+          : h('p', { class: 'note me-done-s' }, '본인 확인은 끝났습니다. 클랜 명단에 아이디가 표시되면 내 프로필을 꾸밀 수 있습니다.'),
         role ? h('p', { class: 'note' }, LIVE.isAdmin() ? '이 기기는 운영진 · ' : '운영진으로 지정됨 · ',
           h('a', { class: 'plink', href: '#admin' }, '운영진 화면'), LIVE.isAdmin() ? '' : '에서 들어가기') : null,
-        h('div', { class: 'btns me-more' }, more, h('span', { class: 'me-more-s' }, '다른 브라우저나 앱에서 인증할 때')), msg, slot,
+        h('div', { class: 'btns me-more' },
+          h('p', { class: 'me-more-s' }, '다른 기기에서 쓸 인증 링크를 만듭니다. 카톡방에는 신청 번호 4자리와 아이디만 올리세요. 인증 링크는 본인에게만 보내세요.'), more), msg, slot,
         deviceInfo(true),
         h('p', { class: 'me-drop-r' }, drop));
     } else if (st === 'off' && CL.isOutName(w.name)) {
@@ -7239,7 +7333,7 @@ const ME = (() => {
       if (st === 'none') kids.push(deviceInfo(false));
       kids.push(...askForm(app, off, st === 'off' ? '다시 신청' : '신청 번호 받기', st === 'off' && !CL.isOutName(w.name) ? w.name : null));
     }
-    const title = st === 'ok' ? '내 계정' : st === 'pending' ? '신청 번호' : st === 'off' && CL.isOutName(w.name) ? '신청 불가' : '클랜 아이디';
+    const title = st === 'ok' ? '인증한 아이디' : st === 'pending' ? '신청 번호' : st === 'off' && CL.isOutName(w.name) ? '신청 불가' : '클랜 아이디';
     const tag = st === 'off' && CL.isOutName(w.name) ? '강퇴' : st === 'none' || st === 'ok' ? '' : TAG[st] || '';
     return [head(title, tag ? h('span', { class: 'pnl-sub' }, tag) : null), h('div', { class: 'pnl-b' }, ...kids)];
   }
@@ -7572,8 +7666,7 @@ const ME = (() => {
       // 확인된 뒤 갈 곳을 눈에 띄는 단추 하나로(보려던 화면이 있으면 그곳, 없으면 채널)
       foot.replaceChildren(...(st === 'ok' ? [h('div', { class: 'btns me-go' },
         h('a', { class: 'btn hot', href: '#' + (toBack ? back : 'channel') }, toBack ? '보려던 화면으로' : '채널로 가기'),
-        toBack ? h('a', { class: 'btn', href: '#channel' }, '채널') : null,
-        h('a', { class: 'btn', href: '#look' }, '꾸미기'))]
+        toBack ? h('a', { class: 'btn', href: '#channel' }, '채널') : null)]
         : !first ? []
           : st === 'pending' ? [h('div', { class: 'btns me-go' }, h('a', { class: 'btn', href: '#' + back }, back === 'channel' ? '채널로 가기' : '보려던 화면으로'))]
             : [h('div', { class: 'btns me-go' }, h('button', { type: 'button', class: 'btn', onclick: later }, '나중에 하기'))]));
@@ -8844,7 +8937,12 @@ const THUG_HONORS = (() => {
   const T=typeof THUG_TIERS==='undefined'?require('./model.js').tiers:THUG_TIERS;
   const ranks=['joker','jack','ace','king','god'].map((k,i)=>[k,T.names[i+3],T.floor(i+3)]);
   const comma=n=>n.toLocaleString('ko-KR');
-  const G=T.god;
+  const G=T.god,K=T.king;
+  function rankRule(k,v){
+    if(k==='god')return `종합 ${comma(G.score)}점 이상. 최근 ${G.days}일 내전에서 최고 래더 ${comma(G.foe)}점 이상인 상대 ${G.foes}명 이상과 ${G.games}판 이상 치르고 승률 ${G.rate}% 이상을 기록하세요. 상대별 최근 ${G.recent}판까지 셉니다.`;
+    if(k==='king'&&K)return `등급전 ${comma(v)}점 이상에 다음 중 한 가지를 충족하면 받습니다. ① 대표 래더 ${comma(K.ladder)}점 이상 ② 최고 래더 ${comma(K.peak)}점 이상과 최근 ${K.days}일 내전 ${K.games}판 이상 ③ 최근 ${K.days}일 에이스 이상 상대 ${K.foes}명 이상과 ${K.games}판 이상 치르고 승률 ${K.rate}% 이상. 갓으로 바로 승급해도 받습니다.`;
+    return '등급전 '+comma(v)+'점 달성. 이후 등급이 내려가도 카드는 남습니다.';
+  }
   const special=['breaker','duel','reverse'];
   // 캐릭터 성장의 기존 보상과 실전 훈장의 판수는 분리한다.
   const volume=[
@@ -8886,7 +8984,7 @@ const THUG_HONORS = (() => {
     ...volume.map(([k,n,title])=>[k,title,'누적 내전 '+n.toLocaleString('ko-KR')+'판. 래더·부전승·승패 미확정 경기는 제외합니다.']),
     ['peak','한계 돌파','확인된 래더 최고점을 경신하면 받습니다. 같은 날 직접 갱신한 점수도 포함합니다.'],
     ['back','다시 돌아왔다','1대1 경기를 30일 이상 쉰 뒤 첫 승리'],
-    ...ranks.map(([k,name,v])=>[k,name+' 달성',k==='god'?`종합 ${comma(G.score)}점 이상. 최근 ${G.days}일 내전에서 최고 래더 ${comma(G.foe)}점 이상인 상대 ${G.foes}명 이상과 ${G.games}판 이상 치르고 승률 ${G.rate}% 이상을 기록하세요. 상대별 최근 ${G.recent}판까지 셉니다.`:'등급전 '+v.toLocaleString('ko-KR')+'점 달성. 이후 등급이 내려가도 카드는 남습니다.']),
+    ...ranks.map(([k,name,v])=>[k,name+' 달성',rankRule(k,v)]),
     ['breaker','연승 파괴자','내전에서 서로 다른 클랜원 2명 이상을 꺾고 10연승 이상을 기록한 상대의 연승을 끊으면 받습니다.'],
     ['duel','끝장 승부','내전에서 5연승 이상인 두 선수가 맞붙으면 이긴 쪽이 받습니다. 두 선수 모두 연승 중에 2명 이상을 꺾어야 합니다.'],
     ['reverse','패패승승승','같은 상대와 연달아 치른 첫 5판에서 2패 뒤 3연승. 다른 내전을 하거나 경기 시작 간격이 90분을 넘으면 새로 셉니다.'],
@@ -8939,6 +9037,41 @@ const THUG_HONORS = (() => {
     if(!n||!early.every(([t,v],i)=>t%1000===0&&(v==null||Number.isInteger(v))&&(!i||t>=early[i-1][0])))return track;
     return {...track,old:pack(early),points:points.slice(n)};
   }
+  // 계정이 확인되기 전의 이름 이력만 연결한다. 이름을 두 사람이 쓰면 어느 계정에도 넘기지 않는다.
+  const keyOf=p=>p.acc?'account:'+p.acc:'name:'+p.name.toLowerCase();
+  const nameKeys=p=>new Set([p.name,...(p.aliases||[])].map(a=>'name:'+a.toLowerCase()));
+  function ownersOf(people){
+    const owners=new Map();
+    for(const p of people){
+      const owner=keyOf(p);
+      for(const key of nameKeys(p))owners.set(key,owners.has(key)&&owners.get(key)!==owner?null:owner);
+    }
+    return owners;
+  }
+  function lookupPrior(p,ledger,owners){
+    const key=keyOf(p),sources=[];
+    let old=ledger?.[key];
+    if(p.acc&&ledger&&!p.rest){
+      const keys=owners?nameKeys(p):['name:'+p.name.toLowerCase()];
+      for(const name of keys){
+        if(!ledger[name]||(owners&&owners.get(name)!==key))continue;
+        sources.push(name);
+        old=joinRows(old,ledger[name]);
+      }
+    }
+    return {old,key,sources};
+  }
+  // 수집기에서 경기 직전 상대 점수를 찾을 때도 본인 이력과 같은 계정 연결 규칙을 쓴다. 보관함은 변경하지 않는다.
+  function priorTrack(p,ledger,people){
+    return lookupPrior(p,ledger,people?ownersOf(people):null).old?.track;
+  }
+  // 이름 이력은 계정이 시작된 순간부터 계정 쪽 상태로 교체한다. 옛 규칙에서 갓은 미충족, 킹은 점수만으로 판정한다.
+  function joinFlags(early,late,from,initial){
+    const before=early.filter(x=>x[0]<from),flags=[];
+    if(before.length&&before.at(-1)[1]!==initial&&late[0]?.[0]!==from&&Number.isFinite(from))before.push([from,initial]);
+    for(const item of [...before,...late])if(!flags.length||item[1]!==flags.at(-1)[1])flags.push(item);
+    return flags;
+  }
   // 배틀넷 계정이 나중에 확인되면 이름으로 모은 이력을 계정 이력에 잇는다. 획득일은 이른 쪽, 최고 기록과 판 수는 큰 쪽을 쓴다.
   // 점수 변화는 계정 이력이 시작되기 전 것만 이어 붙인다(겹치는 때의 부캐 점수가 섞이면 거짓 승급이 생김).
   function joinRows(main,extra){
@@ -8957,21 +9090,19 @@ const THUG_HONORS = (() => {
     if(extra.lastPeak&&(!main.lastPeak||extra.lastPeak.value>main.lastPeak.value))out.lastPeak=extra.lastPeak;
     const a=main.track,b=extra.track;
     if(a&&b){
-      const from=a.points?.[0]?.[0]??Infinity;
-      const early=(b.points||[]).filter(x=>x[0]<from),late=[...(a.points||[])];
+      const late=[...(pointsOf(a)||[])],from=late[0]?.[0]??Infinity;
+      const early=(pointsOf(b)||[]).filter(x=>x[0]<from);
       // 계정이 확인되면 부캐 기록까지 합쳐져 점수가 한 번에 바뀌므로 이은 자리도 새 출발점이다.
-      if(early.length&&late[0][1]!=null)late.splice(0,1,[from-1000,null,1],[from,late[0][1],1]);
+      if(early.length&&late[0]?.[1]!=null)late.splice(0,1,...(early.at(-1)[0]<from-1000?[[from-1000,null,1]]:[]),[from,late[0][1],1]);
       const points=[...early,...late];
-      const flags=[];
-      const before=(b.qualified||[]).filter(x=>x[0]<from),after=a.qualified||[];
-      // 계정 이력은 조건을 채우지 못한 상태를 따로 적지 않는다. 이름 이력이 채운 상태로 끝났으면 거기서 닫는다.
-      if(before.at(-1)?.[1]&&after[0]?.[0]!==from&&Number.isFinite(from))before.push([from,false]);
-      for(const x of [...before,...after])if(x[1]!==(flags.at(-1)?.[1]??false))flags.push(x);
       out.track={...b,...a,seed:Math.min(a.seed??Infinity,b.seed??Infinity),points};
+      delete out.track.old; // pointsOf로 풀어 둔 구간을 두 번 세지 않는다.
       if(!Number.isFinite(out.track.seed))delete out.track.seed;
       const since=[a.tiersAt,b.tiersAt].filter(Number.isFinite);
       if(since.length)out.track.tiersAt=Math.min(...since);
-      if(flags.length||a.qualified||b.qualified)out.track.qualified=flags;
+      if(a.qualified||b.qualified)out.track.qualified=joinFlags(b.qualified||[],a.qualified||[],from,false);
+      if(a.kingQualified||b.kingQualified)out.track.kingQualified=joinFlags(b.kingQualified||[],a.kingQualified||[],from,true);
+      if(a.beforeReset||b.beforeReset)out.track.beforeReset=[...(b.beforeReset||[]).filter(x=>x[0]<from),...(a.beforeReset||[])];
     } else if(b)out.track=b;
     return out;
   }
@@ -8982,19 +9113,12 @@ const THUG_HONORS = (() => {
     const stamp=Date.parse(asOf);
     const opening=ledger&&!Object.values(ledger).some(x=>x.track);
     const duels=new Map();
-    const keyOf=p=>p.acc?'account:'+p.acc:'name:'+p.name.toLowerCase();
-    const used=new Set(people.filter(p=>!p.hidden&&!p.rest).map(keyOf));
+    const owners=ownersOf(people);
     for (const p of people) {
       if (p.hidden) continue;
-      const key = keyOf(p);
-      let old = ledger?.[key],joined=false;
-      if(p.acc&&ledger&&!p.rest)for(const a of new Set([p.name,...(p.aliases||[])].map(x=>x.toLowerCase()))){
-        const name='name:'+a;
-        if(!ledger[name]||used.has(name))continue;
-        if(!old)joined=true;
-        old=joinRows(old,ledger[name]);
-        delete ledger[name];
-      }
+      const {old,key,sources}=lookupPrior(p,ledger,owners);
+      const joined=sources.length>0&&!ledger[key]?.track;
+      for(const name of sources)delete ledger[name];
       const badges = { ...old?.badges };
       const give = (k, date) => { if (!badges[k] || date < badges[k]) badges[k] = date; };
       const daily = new Map();
@@ -9037,18 +9161,31 @@ const THUG_HONORS = (() => {
       const v=scores.get(id)??null,seen=r.old?.seen;
       const flag=!!scores.godStats?.get(id)?.ok,before=prev?.qualified||[];
       const turned=!!scores.godStats&&flag!==(before.at(-1)?.[1]??false);
+      // 처음 킹 조건을 적용한 시각을 남긴다. 그 전의 승급은 당시처럼 점수만으로 판정한다.
+      const kings=prev?.kingQualified||[],king=!!scores.kingStats?.get(id)?.ok;
+      const firstKing=!!scores.kingStats&&!kings.length;
+      const kingTurned=!!scores.kingStats&&(firstKing||king!==kings.at(-1)[1]);
       const moved=!points.length||points.at(-1)[1]!==v;
-      const reset=(!!scores.rebase||r.joined)&&points.length>0;
+      // 규칙이 바뀐 날 쉬던 사람은 복귀한 날이 첫 적용일이다.
+      const reset=(!!scores.rebase||r.joined||firstKing)&&points.length>0;
       // 내전 판 수, 전체 판 수, 아이디별 래더 점수가 지난번 그대로면 본인 경기로 바뀐 점수가 아니다.
       const idle=!reset&&points.length>0&&!!seen&&r.n<=seen[0]&&r.all<=seen[1]&&r.lad===seen[2];
       let track=prev;
-      if(moved&&!idle||reset&&turned){
+      if((moved&&!idle)||(reset&&(turned||kingTurned))){
         const from=points.at(-1)?.[0];
         const add=!reset?[[stamp,v]]:[...(v!=null&&from<stamp-1000?[[stamp-1000,null,1]]:[]),v==null?[stamp,v]:[stamp,v,1]];
         track={...prev,seed:prev?.seed??(opening?stamp:0),points:[...points,...add]};
+        // 조회 없이 다시 올리면 전후 점수의 자료 시각이 같다. 이때도 개편 직전의 실제 획득 기록을 먼저 판정한다.
+        const last=points.at(-1);
+        if(reset&&last?.[1]!=null&&!last[2]&&[from,before.at(-1)?.[0],kings.at(-1)?.[0]].includes(stamp)){
+          const old=[stamp,last[1],before.at(-1)?.[1]??false,kings.at(-1)?.[1]??true];
+          track.beforeReset=[...(prev.beforeReset||[]),old];
+        }
       }
       if(scores.godStats)track={...track,tiersAt:prev?.tiersAt??stamp,
         qualified:turned&&!idle?[...before,[stamp,flag]]:before};
+      // 쉬는 동안에는 새 자격을 얻었다고 보지 않는다. 자격을 잃으면 이후 대회 가산 시 잘못된 승급을 막는다.
+      if(kingTurned&&(!idle||!king))track={...track,kingQualified:[...kings,[stamp,king]]};
       return track;
     };
     const result = new Map();
@@ -9141,8 +9278,9 @@ const THUG_HONORS = (() => {
     const limit=bonus.days*DAY;
     const since=track.tiersAt??now;
     const times=new Set(points.map(x=>x[0]));
-    const conditions=track.qualified||[];
+    const conditions=track.qualified||[],kingConditions=track.kingQualified||[];
     for(const [at] of conditions)times.add(at);
+    for(const [at] of kingConditions)times.add(at);
     times.add(since);
     for(const e of events){
       if(e.t>=points[0][0]&&e.t<=now)times.add(e.t);
@@ -9151,8 +9289,10 @@ const THUG_HONORS = (() => {
     }
     // 기준이 바뀌며 들어온 등급은 업적으로 주지 않는다. 그 등급 아래로 내려갔다가 다시 오르거나 더 높은 티어로 오르면 준다.
     const resets=new Set(points.filter(x=>x[2]).map(x=>x[0])),held=new Set();
-    let i=0,j=0,v=null,qualified=false,prior=null,high=-1;
-    for(const t of [...times].sort((a,b)=>a-b)){
+    let i=0,j=0,k=0,v=null,qualified=false,king=true,prior=null,high=-1;
+    const frames=new Map((track.beforeReset||[]).map(row=>[row[0],row]));
+    const timeline=[...times].sort((a,b)=>a-b).flatMap(t=>frames.has(t)?[frames.get(t),[t]]:[[t]]);
+    for(const [t,prevScore,prevGod,prevKing] of timeline){
       if(t>now)break;
       while(i<points.length&&points[i][0]<=t){
         const [,to,mark]=points[i++];
@@ -9160,7 +9300,8 @@ const THUG_HONORS = (() => {
         v=to;
       }
       while(j<conditions.length&&conditions[j][0]<=t)qualified=conditions[j++][1];
-      if(v==null){prior=null;continue;}
+      while(k<kingConditions.length&&kingConditions[k][0]<=t)king=kingConditions[k++][1];
+      if(prevScore==null&&v==null){prior=null;continue;}
       let war=0,league=0;
       for(const e of events){
         if(e.t>t||e.t<t-limit)continue;
@@ -9169,11 +9310,11 @@ const THUG_HONORS = (() => {
       }
       league=Math.min(bonus.max,league);
       const plus=Math.min(bonus.max,league+Math.min(bonus.warCap??5,Math.max(-(bonus.warCap??5),war)));
-      const total=v+plus;
-      const m=T.gradeOf(total,plus-league,qualified);
+      const total=(prevScore??v)+plus;
+      const m=T.gradeOf(total,plus-league,prevGod??qualified,prevKing??king);
       const seed=t===since||t===track.seed||!prior;
       const level=m.g*5-(m.t||5);
-      if(resets.has(t)&&prior){
+      if(prevScore==null&&resets.has(t)&&prior){
         for(const [i,[k]] of ranks.entries())if(m.g<i+3)held.delete(k);else if(!badges[k])held.add(k);
         prior=m;high=level;
         continue;
@@ -9195,7 +9336,7 @@ const THUG_HONORS = (() => {
     return {...info,badges,proof,advances,...(held.size?{held:[...held]}:{})};
   }
 
-  return { EPOCH, restart, slim, unpack, pointsOf, joinRows, badges, ranks, special, promotions, levels, calculate, day, volume, counted, withVolume, withFirst };
+  return { EPOCH, restart, slim, unpack, pointsOf, priorTrack, joinRows, badges, ranks, special, promotions, levels, calculate, day, volume, counted, withVolume, withFirst };
 })();
 if (typeof module === 'object' && module.exports) module.exports = THUG_HONORS;
 
@@ -9295,6 +9436,7 @@ const HALL = (() => {
         return '종합 '+fmt.num(p.mix.v)+'점 · 상대 '+q.rivals+'명 · '+q.wins+'승 '+(q.games-q.wins)+'패';
       }
       if(p.mix&&p.mix.score<rank[2])return '등급전 '+fmt.num(p.mix.score)+'점 · '+fmt.num(rank[2]-p.mix.score)+'점 남음';
+      if(k==='king'&&p.mix&&p.kingStats?.ok===false)return '등급전 '+fmt.num(p.mix.score)+'점 · 킹 승급에 필요한 래더 또는 내전 조건이 남았습니다.';
     }
     const goal=playGoals.get(k);
     if(goal)return '내전 '+fmt.num(stats.playN)+'판'+(stats.playN<goal?' · '+fmt.num(goal-stats.playN)+'판 남음':' · '+fmt.num(goal)+'판 달성');
@@ -10311,6 +10453,10 @@ const CHEERS = (() => {
       state.reset=cut;delete state.rank;
       state.seen=state.seen.filter(s=>!/^badge-(joker|jack|ace|king|god)\|/.test(s));
     }
+    // 점수식만 바뀌었을 때는 직전 순위만 초기화한다. 보유 업적과 이미 확인한 알림은 그대로 둔다.
+    // 새 화면과 수집 자료의 배포 시각이 다를 수 있으므로 실제로 순위를 계산한 화면 쪽 규칙이 우선이다.
+    const rules=(typeof THUG_TIERS!=='undefined'&&THUG_TIERS.rules)||DB.S?.meta?.scoreRules;
+    if(rules&&state.scoreRules!==rules){state.scoreRules=rules;delete state.rank;}
     const rank=p.powerRank, score=p.mmr?.cur?.v;
     const high=Math.max(p.mmr?.max?.v||0,p.ladderHistory?.max?.v||0);
     if(!state.enter&&rank>0&&rank<=10&&state.rank>10){
@@ -10597,18 +10743,18 @@ const TIER_BOOK=(()=>{
     return h('div',{class:'tb-board'},hall,table);
   }
   function guide(db){
-    const B=db.CFG.mix.bonus,Q=db.CFG.mix.duel;
+    const B=db.CFG.mix.bonus;
     return h('section',{class:'tb-guide'},h('h2',null,'등급 안내'),
       h('div',{class:'tb-god tb-cut'},badge(7),h('div',null,h('strong',null,'갓'),h('p',null,'종합 '+num(G.score)+'점 이상 · 상위권 내전 조건 충족'))),
-      h('div',{class:'tb-cards'},rows.map(i=>h('article',{class:'tb-card tb-cut',style:style(i)},badge(i),h('strong',null,rankNames[i]),h('p',null,bounds[i])))),
+      h('div',{class:'tb-cards'},rows.map(i=>h('article',{class:'tb-card tb-cut',style:style(i)},badge(i),h('strong',null,rankNames[i]),h('p',null,bounds[i]+(i===6?' · 승급 조건 충족':''))))),
       h('h3',null,'세부 티어'),h('div',{class:'tb-key'},tiers.map(tierLabel)),
       h('div',{class:'tb-rules'},
-        h('h4',null,'세부 구간'),h('p',null,num(floor(1)+step)+'점 미만은 '+rankNames[1]+' 5티어입니다. '+num(floor(6)+4*step)+'점부터는 갓으로 승급할 때까지 '+rankNames[6]+' 1티어입니다.'),
+        h('h4',null,'세부 구간'),h('p',null,num(floor(1)+step)+'점 미만은 '+rankNames[1]+' 5티어입니다. '+num(floor(6)+4*step)+'점부터는 킹 승급 조건을 충족한 경우 갓으로 승급할 때까지 '+rankNames[6]+' 1티어입니다.'),
         h('h4',null,'갓 승급'),h('p',null,`종합 ${num(G.score)}점부터 도전할 수 있습니다. 최근 ${G.days}일 동안 최고 래더 점수가 ${num(G.foe)}점 이상인 상대 ${G.foes}명 이상과 내전 ${G.games}판 이상을 치르고 승률 ${G.rate}% 이상을 기록해야 합니다. 상대별로 최근 ${G.recent}판만 셉니다. 갓은 세부 티어가 없습니다.`),
-        h('h4',null,'맞대결'),h('p',null,DUEL_RULE(Q)),
+        h('h4',null,'킹 승급'),h('p',null,KING_RULE()),
         h('h4',null,'클랜전'),h('p',null,'개인 세트 승리 +'+B.warW+'점 · 패배 −'+Math.abs(B.warL)+'점. 최근 '+B.days+'일 합계는 −'+B.warCap+'점부터 +'+B.warCap+'점까지 반영합니다.')),
       h('details',{class:'tb-formula'},h('summary',null,'현재 점수 계산법'),
-        h('p',null,MIX_RULE(db.CFG)), h('p',null,'클랜전 점수를 제외한 '+curveText+' 비례 환산합니다. 나머지 구간은 종합 점수를 그대로 씁니다. 클랜전 점수는 환산 후 한 번만 더합니다.')));
+        h('p',null,MIX_RULE(db.CFG)),h('p',null,LADDER_RULE(db.CFG)),h('p',null,REPEAT_RULE()), h('p',null,'클랜전 점수를 제외한 '+curveText+' 비례 환산합니다. 나머지 구간은 종합 점수를 그대로 씁니다. 클랜전 점수는 환산 후 한 번만 더합니다.')));
   }
   const button=(txt,handler,c='')=>h('button',{type:'button',class:'tb-btn '+c,onclick:handler},txt);
   function view(app){
@@ -11157,7 +11303,20 @@ const V = (() => {
   const wbar = (w, l) => { const n = w + l; return h('span', { class: 'wbar', 'aria-hidden': 'true' }, h('i', { style: `width:${n ? (w / n) * 100 : 0}%` })); };
   const KIND = { internal: '내전', ladder: '래더', room: '방' };
   const kindText = (g) => g.walkover ? '래더 부전승' : g.internal && g.lad ? '내전·래더' : KIND[g.kind];
-  const hasName = (p, text) => [p.name, ...p.aliases].some((s) => s.toLowerCase().includes(text));
+  // 검색어만 확장한다. 계정 인증과 실제 전적 합산은 원래 선수 ID를 쓴다.
+  const initialChars='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+  const initials=s=>s.replace(/[가-힣]/g,c=>initialChars[Math.floor((c.charCodeAt(0)-44032)/588)]);
+  const searchNames=new WeakMap();
+  const hasName = (p,text) => {
+    if (!p) return false;
+    let fields=searchNames.get(p);
+    if (!fields) {
+      const ko=p.searchKo||[];
+      fields=[p.name,...p.aliases||[],...ko,...ko.map(initials).filter(v=>v.length>1)].map(s=>s.toLowerCase());
+      searchNames.set(p,fields);
+    }
+    return fields.some(s=>s.includes(text));
+  };
   const verified = () => typeof ME !== 'undefined' && ME.state() === 'ok' ? ME.person() : null;
   const internalSummary = () => `내전 ${fmt.num(DB.internalCount)}판(클랜원 간 래더 포함) · 점수 반영 ${fmt.num(DB.scoredCount)}판 · 승패 미확정 ${fmt.num(DB.internalCount - DB.scoredCount)}판 제외`;
   const REL = { nemesis: '천적', rival: '숙적', prey: '우세' };
@@ -11240,12 +11399,12 @@ const V = (() => {
     const byAct = (a, b) => a.daysAgo - b.daysAgo || lastT(b) - lastT(a) || b.games - a.games;
     const people = [...DB.persons.filter((p) => p.ranked !== false).sort(byAct), ...DB.persons.filter((p) => p.ranked === false).sort(byAct)];
     const memCount = h('span', { class: 'cnt' });
-    const memQ = h('input', { type: 'search', class: 'field sm', placeholder: '이름 찾기', 'aria-label': '클랜원 이름 찾기', value: st.mq });
+    const memQ = h('input', { type: 'search', class: 'field sm', placeholder: '이름·한글 별명', 'aria-label': '클랜원 이름 찾기', value: st.mq });
     const memChips=raceMenu('클랜원 종족',st.mr,k=>{st.mr=k;drawMem()});
     const memList = h('ul', { class: 'mem' });
     const drawMem = () => {
       const term = st.mq.trim().toLowerCase();
-      const rows = people.filter((p) => (st.mr === 'all' || p.main === st.mr) && (!term || p.aliases.some((a) => a.toLowerCase().includes(term))));
+      const rows = people.filter((p) => (st.mr === 'all' || p.main === st.mr) && (!term || hasName(p,term)));
       memCount.textContent = rows.length === people.length ? '' : ` (${rows.length}명)`;
       const out = [];
       let awayShown = false, guestShown = false;
@@ -11533,38 +11692,79 @@ const V = (() => {
     try { return CD.weeklyPanel(app); } catch (e) { console.error(e); return null; }
   }
 
+  function freshnessMessage() {
+    if (!LIVE) return '';
+    if (LIVE.offline) return '오프라인 · 이 기기에 저장된 기록입니다.';
+    const issue = {
+      pass:'입장 기간이 끝났습니다. 작성 중인 내용을 저장하고 사이트를 다시 열어 주세요.',
+      records:'새 전적을 읽지 못했습니다. 이전 기록을 표시합니다. 새로고침을 눌러 다시 확인해 주세요.',
+      club:'클랜전과 리그 기록을 받지 못했습니다. 잠시 후 다시 확인합니다.',
+      network:'서버에 연결하지 못했습니다. 이전 기록을 표시합니다.'
+    }[LIVE.dataIssue];
+    if (issue) return issue;
+    if (LIVE.newData) return '새 기록이 있습니다. 입력을 마친 뒤 ‘새 전적 보기’를 눌러 주세요.';
+    const meta=DB.S.meta, at=Date.parse(meta.rosterAt||meta.fetchedAt);
+    if (Date.now()-at>=65*60e3) return '수집 지연 · 명단을 확인한 지 한 시간이 넘었습니다.';
+    if (meta.backlog>0) return '일부 전적 확인 중 · 남은 아이디 '+meta.backlog+'개';
+    return '';
+  }
+  function updateFreshness() {
+    const el=document.querySelector('#view .fresh-times .fresh-warn');
+    if (!el) return;
+    const label=freshnessMessage();
+    if (label!==el.textContent) el.textContent=label;
+    el.hidden=!label;
+    const stamp=document.querySelector('#view .fresh-server');
+    if (stamp) {
+      const checked=LIVE.checkedAt?'사이트 확인 '+fmt.hm(LIVE.checkedAt):'';
+      if (checked!==stamp.textContent) stamp.textContent=checked;
+      stamp.hidden=!checked;
+    }
+  }
   // 수집에 성공한 시각과 실제 경기 시각을 따로 표시합니다.
   function freshness(app, person = null) {
     if (!LIVE) return null;
     const games = person ? (DB.byPerson.get(person.id) || []) : DB.games;
     const first = games[0], ladder = games.find(g => g.lad);
     const meta = DB.S.meta, roster = Date.parse(meta.rosterAt || meta.fetchedAt);
-    const stale = Date.now() - roster >= 65 * 60e3;
     const buttonLabel = person && verified()?.id===person.id ? '사이트 새로고침' : '새로고침';
     const check = h('button', {class:'btn sm',type:'button'}, buttonLabel);
     check.addEventListener('click', async () => {
       check.disabled = true; check.textContent = '확인 중';
       const before = LIVE.bundleVer;
-      const ok = LIVE.offline ? await LIVE.reconnect() : await LIVE.checkData();
+      const ok = LIVE.offline ? await LIVE.reconnect() : await LIVE.checkData({manual:true});
       if (check.isConnected) { check.disabled = false; check.textContent = buttonLabel; }
-      if (!ok) app.toast('서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+      updateFreshness();
+      if (!ok) app.toast(freshnessMessage()||'서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.');
       else if (LIVE.newData) app.toast('새 전적이 있습니다. 입력을 마치고 ‘새 전적 보기’를 눌러 주세요.');
-      else if (before === LIVE.bundleVer || !LIVE.changed) app.toast('서버에 새로 올라온 전적이나 점수가 없습니다.');
+      else if (before === LIVE.bundleVer || !LIVE.changed) app.toast('사이트에 새로 올라온 전적이나 점수가 없습니다.');
     });
     const stamp = person?.mmr?.checkedAt;
     const played = g => fmt.when(g.time);
     const alias = person?.mmr?.private ? null : person?.mmr?.alias || person?.name;
-    const reason = LIVE.offline ? '저장된 기록' : stale ? '수집 지연' : meta.backlog ? '일부 전적 확인 중' : '';
+    const myId=verified()?.id;
+    const reason = freshnessMessage();
     return h('section', {class:'freshness', 'aria-label':'전적 갱신 정보'},
       h('div', {class:'fresh-times'},
         h('span', null, '최근 경기 ', h('b',null,first ? played(first) : '없음')),
         person && ladder && ladder !== first ? h('span', null, '최근 래더 ', h('b',null,played(ladder))) : null,
-        h('span', {class:'score-checked-at'}, stamp ? '점수 확인 ' + fmt.when(Date.parse(stamp)) : '명단 확인 ' + fmt.when(roster)),
-        reason ? h('span', {class:'fresh-warn'}, reason) : null),
+        person?h('span', {class:'score-checked-at'}, stamp ? '점수 확인 ' + fmt.when(Date.parse(stamp)) : '명단 확인 ' + fmt.when(roster)):null,
+        h('span',{class:'fresh-server',hidden:!LIVE.checkedAt},LIVE.checkedAt?'사이트 확인 '+fmt.hm(LIVE.checkedAt):''),
+        h('span', {class:'fresh-warn',role:'status',hidden:!reason}, reason)),
       check,
       h('div', {class:'fresh-info'},
         person?.mmr?.private ? h('div', null, '대표 점수는 이름을 공개하지 않은 부캐의 기록입니다.') : null,
-        person?.mmr?.source === 'cwal.gg' ? 'cwal.gg에서 확인한 한국 서버 점수입니다. ' : '매시 정각과 30분에 RepMastered를 확인합니다. 배틀넷보다 늦게 반영될 수 있습니다. ',
+        person?.mmr?.source === 'cwal.gg' ? '한국 서버 래더 점수는 cwal.gg에서 확인했습니다. ' : null,
+        h('details',{class:'refresh-help'},h('summary',null,'전적 갱신 안내 · 매시 정각과 30분'),
+          h('p',null,'30분마다 RepMastered에서 새 경기를 확인합니다.'),
+          h('p',null,'새로고침은 사이트에 도착한 기록을 불러옵니다. 원본에 늦게 올라온 경기는 다음 수집 이후에 보일 수 있습니다.'),
+          myId&&myId===person?.id?
+            h('p',null,'점수만 먼저 확인하려면 ‘내 래더 갱신’을 눌러 주세요. 방에서 치른 내전은 정기 수집 때 반영됩니다.'):
+            h('p',null,'래더 점수는 본인 확인을 마친 뒤 내 프로필에서 직접 갱신할 수 있습니다.'),
+          myId&&myId===person?.id&&ME.nameLc()?.startsWith('thug_')&&!person.out?h('button',{type:'button',class:'plink',onclick:()=>{
+            const target=document.querySelector('.member-refresh-btn');
+            target?.scrollIntoView({block:'center'});target?.focus({preventScroll:true});
+          }},'내 래더 갱신 위치 보기'):h('a',{class:'plink',href:myId&&myId!==person?.id?'#p--'+myId:'#me'},myId?(myId===person?.id?'내 계정 보기':'내 프로필 보기'):'본인 확인하기')),
         alias ? h('a', {class:'plink',href:'https://cwal.gg/player/30/'+encodeURIComponent(alias), target:'_blank',rel:'noopener noreferrer'}, '한국 서버 래더 확인 ↗') : null));
   }
 
@@ -11581,7 +11781,7 @@ const V = (() => {
     st.rankMode = st.rankMode || 'mix';
     st.rankRace = st.rankRace || 'all';
     const mp = verified();
-    const query = h('input', { id: 'rank-search', type: 'search', class: 'field sm', placeholder: '이름 또는 별칭', value: st.rankQuery || '', 'aria-label': '서열에서 이름 또는 별칭 검색' });
+    const query = h('input', { id: 'rank-search', type: 'search', class: 'field sm', placeholder: '아이디·한글 별명·초성', value: st.rankQuery || '', 'aria-label': '서열에서 이름 또는 별칭 검색' });
     const status = h('p', { class: 'rank-msg', role: 'status', hidden: true });
     const message = (text) => { status.textContent = text; status.hidden = !text; };
     query.addEventListener('input', () => { st.rankQuery = query.value; draw(); });
@@ -11695,22 +11895,21 @@ const V = (() => {
             app.icon(p, 24),
             // 휴대폰: 이름 아래 '래더 · 내전' 점수만(두 줄로 짧게, 칭호는 '래더 점수' 칸·프로필). PC: 점수는 오른쪽 칸에 있어 이름 옆에는 칭호
             // 등급(킹 2티어)은 오른쪽 점수 칸에 있어 이름 아래 등급 표시는 뺌. 점수 줄은 조각마다 끊어 다음 줄로(자르지 않음)
-            nm(p, [dotLine([`${m.lad == null && m.inputLad != null ? "참고 " : ""}래더 ${m.inputLad ?? "없음"}`, `내전 ${m.elo == null ? '없음' : m.elo}`,
-              m.duel.pt ? h('span', { class: m.duel.pt > 0 ? 'mx-b' : 'mx-a' }, `맞대결 ${DB.signed(m.duel.pt)}`) : null,
+            nm(p, [dotLine([`${m.lad == null && m.inputLad != null ? "참고 " : ""}래더 ${m.lad ?? m.inputLad ?? "없음"}`, `내전 ${m.elo == null ? '없음' : m.elo}`,
               m.bonus.pt ? h('span', { class: 'mx-b' }, `대회 ${DB.signed(m.bonus.pt)}`) : null,
               m.absent.pt ? h('span', { class: 'mx-a' }, `내전 부족 -${m.absent.pt}`) : null], 'mx-v dup'),
               p.titles.length && typeof TT !== 'undefined' ? h('span', { class: 'mx-tt' }, TT.short(p, 1)) : null], false, { grade: false }),
             h('span', { class: 'sc mx-sc' }, h('b', null, m.v), mtier(p)),
             h('span', { class: 'd-only sc c-dim' }, m.lad ?? (m.inputLad == null ? '-' : '참고 '+m.inputLad)),
             h('span', { class: 'd-only sc c-dim' }, m.elo == null ? '-' : `${m.elo}(${m.eloN}판)`),
-            h('span', { class: 'd-only sc c-dim', title: [m.duel.pt ? `맞대결 ${DB.signed(m.duel.pt)}` : '', m.bonus.pt ? `대회 ${DB.signed(m.bonus.pt)}` : '', m.absent.pt ? `내전 부족 -${m.absent.pt}` : ''].filter(Boolean).join(' · ') || null },
-              [m.duel.pt ? DB.signed(m.duel.pt) : '', m.bonus.pt ? DB.signed(m.bonus.pt) : '', m.absent.pt ? `-${m.absent.pt}` : ''].filter(Boolean).join(' ') || '-'));
+            h('span', { class: 'd-only sc c-dim', title: [m.bonus.pt ? `대회 ${DB.signed(m.bonus.pt)}` : '', m.absent.pt ? `내전 부족 -${m.absent.pt}` : ''].filter(Boolean).join(' · ') || null },
+              [m.bonus.pt ? DB.signed(m.bonus.pt) : '', m.absent.pt ? `-${m.absent.pt}` : ''].filter(Boolean).join(' ') || '-'));
         };
         const plain = (p, sub) => h('a', { class: 'row mix' + (p.away ? ' away' : ''), href: '#p--' + p.id },
           h('span', { class: 'rk' }, '-'), app.icon(p, 24), nm(p, sub), h('span', { class: 'sc' }, p.mix ? h('span', { class: 'c-dim' }, `종합 ${p.mix.v}`) : h('span', { class: 'c-dim' }, '-')));
         showRows(
           h('div', { class: 'row mix head', 'aria-hidden': 'true' }, h('span', null, '#'), h('span', null, ''), h('span', null, '이름'), h('span', { class: 'sc' }, '종합'),
-            h('span', { class: 'd-only sc' }, '래더'), h('span', { class: 'd-only sc' }, '내전'), h('span', { class: 'd-only sc' }, '맞대결·대회·감점')),
+            h('span', { class: 'd-only sc' }, '래더'), h('span', { class: 'd-only sc' }, '내전'), h('span', { class: 'd-only sc' }, '대회·감점')),
           ...ranked.map(row),
           ranked.length || out.length || none.length ? null : h('p', { class: 'empty' }, '표시할 클랜원이 없습니다.'),
           out.length ? h('div', { class: 'row-sep' }, `순위 밖 ${out.length}명 · 최근 경기 수 또는 내전 참여 기준 미달`) : null,
@@ -11719,11 +11918,11 @@ const V = (() => {
           ...none.map((p) => plain(p, `대표 래더 없음 · 내전 ${DB.CFG.grade.eloMin}판 미만`)));
         const B=MX.bonus;
         const criterion = '최근 '+LR.days+'일 동안 래더와 내전을 합쳐 '+LR.min+'판 이상 해야 합니다. 클랜원끼리 한 래더는 한 번만 셉니다. 대표 래더 점수가 없으면 승패가 확정된 내전이 누적 '+MX.eloOnly+'판 이상이어야 합니다.';
-        const base = mb && mb.on ? '래더 점수와 내전 환산점수를 반영합니다. '+MIX_RULE(DB.CFG)
+        const base = mb && mb.on ? MIX_RULE(DB.CFG)
           : '내전 '+MX.minN+'판 이상인 회원이 '+MX.minPeople+'명 미만이라 현재는 래더 점수만 반영합니다.';
         const ab = MX.absent;
         note.replaceChildren(h('span',{class:'rank-explain'}, [
-          ['서열 참가',criterion+guestNote],['대표 래더',ladderRule],['종합 점수',base+' '+monthRule()+' 종합 점수가 같으면 현재 래더 점수가 높은 쪽이 앞섭니다. 래더 점수도 같으면 최근 '+LR.days+'일 래더 판 수, 내전 판 수 순으로 비교합니다.'],['맞대결 점수',DUEL_RULE(MX.duel)],
+          ['서열 참가',criterion+guestNote],['대표 래더',ladderRule],['종합 점수',base+' '+monthRule()+' 종합 점수가 같으면 현재 래더 점수가 높은 쪽이 앞섭니다. 래더 점수도 같으면 최근 '+LR.days+'일 래더 판 수, 내전 판 수 순으로 비교합니다.'],['래더 반영',LADDER_RULE(DB.CFG)],['반복 경기',REPEAT_RULE()],['킹 승급',KING_RULE()],
           ['대회 점수','최근 '+B.days+'일간 최대 +'+B.max+'점입니다. 클랜전은 본인이 뛴 세트마다 이기면 '+B.warW+'점을 더하고 지면 '+Math.abs(B.warL)+'점을 뺍니다. 승패를 합산해 최대 '+B.warCap+'점까지만 더하거나 뺍니다. 리그 경기와 팀 리그 세트는 승리 +'+B.lgW+'점과 패배 +'+B.lgL+'점입니다. 우승 +'+B.place[0]+'점 · 준우승 +'+B.place[1]+'점 · 3위 +'+B.place[2]+'점'],
           ['내전 부족 감점','최근 '+ab.days+'일 내전 '+ab.min+'판을 기준으로 부족한 경기당 '+ab.per+'점씩 최대 '+ab.max+'점을 뺍니다. 첫 경기 후 '+ab.days+'일이 지나지 않은 회원은 활동 기간에 맞춰 기준을 낮춥니다.'],
           ['등급','등급전 점수 '+5*MX.step+'점마다 등급이 바뀝니다. 5티어에서 1티어까지 '+MX.step+'점 간격입니다. 갓은 세부 티어가 없습니다. 종합 '+fmt.num(THUG_TIERS.god.score)+'점 이상이고 상위권 내전 조건도 충족해야 합니다.']
@@ -11784,7 +11983,7 @@ const V = (() => {
               h('span', { class: 'd-only sc' }, e.n),
               h('span', { class: 'd-only rate' }, wbar(e.w, e.l), h('small', null, `${e.w}승 ${e.l}패`)));
           }));
-        note.textContent = `${LIVE ? '' : '표본 기준 · '}${internalSummary()}. 내전 점수는 ${DB.CFG.eloStart}점에서 시작해 이기면 오르고 지면 내려갑니다. 점수가 같으면 같은 순위입니다.`;
+        note.textContent = `${LIVE ? '' : '표본 기준 · '}${internalSummary()}. 내전 점수는 ${DB.CFG.eloStart}점에서 시작합니다. ${REPEAT_RULE()} 점수가 같으면 같은 순위입니다.`;
       }
     };
     draw();
@@ -11807,12 +12006,12 @@ const V = (() => {
     st.gq = st.gq || '';
     st.gShow = st.gShow || 40;
     st.gPair = st.gPair || ['', ''];
-    const q = h('input', { type: 'search', id: 'gq', class: 'field sm', placeholder: '선수 이름 또는 별칭', value: st.gq, 'aria-label': '이름으로 찾기', 'aria-describedby': 'g-help g-result' });
+    const q = h('input', { type: 'search', id: 'gq', class: 'field sm', placeholder: '아이디 또는 한글 별명', value: st.gq, 'aria-label': '이름으로 찾기', 'aria-describedby': 'g-help g-result' });
     const qNote = h('p', { class: 'q-note', id: 'g-result', 'aria-live': 'polite' });
     const ul = h('ul', { class: 'glist' });
     const more = h('button', { type: 'button', class: 'btn wide' }, '더 보기');
     const cnt = h('span', { class: 'pnl-sub' });
-    const reset = () => { st.gShow = 40; draw(); };
+    const reset = (typing=false) => { st.gShow = 40; draw(typing); };
     const kinds=pickMenu('경기 상대',[['all','상대 전체'],['internal','내전'],['room','외부 경기']],st.gKind,k=>{st.gKind=k;reset()},'game-kind');
     const ladder = chipBtn(false, '래더만', () => { st.gLadder = !st.gLadder; reset(); }, { 'aria-label': '래더 경기만 보기' });
     const chips = h('div', { class: 'chips g-filters', role: 'group', 'aria-label': '상대 구분과 래더 여부' }, kinds, ladder);
@@ -11828,7 +12027,7 @@ const V = (() => {
     const choose = h('div', { class: 'g-choose' }, selects);
     const pairBox = h('details', { class: 'g-pair', open: st.gPair.some(Boolean) },
       h('summary', null, '두 선수 선택'), choose);
-    const draw = () => {
+    const draw = (typing=false) => {
       ladder.setAttribute('aria-pressed', String(st.gLadder));
       const terms = st.gq.toLowerCase().split(/[\s,]+/).filter(Boolean);
       const error = terms.length > 2;
@@ -11838,6 +12037,12 @@ const V = (() => {
       if (!error) {
         const choices = selects.map((_, i) => players.filter((p) => !terms[i] || hasName(p, terms[i])));
         st.gPair = choices.map((c, i) => c.some((p) => p.id === st.gPair[i]) ? st.gPair[i] : '');
+        // 2명을 한글 별명으로 정확히 적은 경우에만 자동 선택한다. 모호한 검색은 직접 고른다.
+        if (typing && terms.length===2 && !st.gPair.some(Boolean)) {
+          const exact=choices.map((players,i)=>players.filter(p=>p.searchKo?.includes(terms[i])));
+          if (exact.every(matches=>matches.length===1) && exact[0][0]!==exact[1][0])
+            st.gPair=exact.map(matches=>matches[0].id);
+        }
         if (st.gPair[0] === st.gPair[1]) st.gPair[1] = '';
         selects.forEach((sel, i) => {
           sel.replaceChildren(h('option', { value: '' }, choices[i].length ? (i ? '두 번째 선수' : '첫 번째 선수') : '일치하는 회원 없음'),
@@ -11865,6 +12070,7 @@ const V = (() => {
         const aw = wins(left), bw = wins(right), pending = rows.length - aw - bw;
         qNote.textContent = `맞대결 ${fmt.num(rows.length)}판 · ${DB.byId.get(left).name} ${aw}승 : ${DB.byId.get(right).name} ${bw}승`
           + (pending ? ` · 승패 미확정 ${pending}판` : '');
+        qNote.append(h('a',{class:'plink pair-jump',href:'#duel--'+left+'--'+right},'두 선수 맞대결 보기 ›'));
       } else qNote.textContent = terms.length === 2 || left || right ? '두 선수를 선택하면 각 선수의 승수를 볼 수 있습니다.' : '';
       qNote.hidden = !qNote.textContent;
       ul.replaceChildren(...rows.slice(0, st.gShow).map((g) => gameRow(app, g)));
@@ -11874,7 +12080,7 @@ const V = (() => {
       cnt.textContent = error ? '' : `${Math.min(rows.length, st.gShow)} / ${fmt.num(rows.length)}판`;
     };
     const foot = h('div', { class: 'pnl-foot' }, more);
-    q.addEventListener('input', () => { st.gq = q.value; st.gPair = ['', '']; pairBox.open = false; reset(); });
+    q.addEventListener('input', () => { st.gq = q.value; st.gPair = ['', '']; pairBox.open = false; reset(true); });
     more.addEventListener('click', () => { st.gShow += 40; draw(); });
     draw();
     return h('div', { class: 'page' }, pageTitle('전적', `1:1 경기 ${fmt.num(DB.games.length)}판 · ${internalSummary()}`), freshness(app),
@@ -11949,6 +12155,7 @@ const V = (() => {
     });
     const range = (x) => x.set ? '운영진 지정' : x.g===7 ? `종합 ${fmt.num(THUG_TIERS.god.score)}점 이상 + 내전 조건` : (x.lo == null ? `${x.hi}점 이하` : x.hi == null ? `${x.lo}점 이상` : `${x.lo}~${x.hi}점`);
     return h('table', { class: 'tbl gtab' },
+      h('caption',{class:'note'},`킹은 등급전 ${fmt.num(THUG_TIERS.king.score)}점 이상이어도 승급 조건을 채우기 전까지 에이스 1티어입니다. `,h('a',{href:'#tiers',class:'plink'},'조건 보기')),
       h('thead', null, h('tr', null, h('th', null, '등급'), h('th', null, '등급전 점수'), h('th', null, RANK_LIST.word(st,DB.power).trim()||'인원'))),
       h('tbody', null, steps.map((x) => {
         const me = p && at(p, x);
@@ -11962,24 +12169,26 @@ const V = (() => {
     const m = p.mix, MX = DB.CFG.mix, LR = DB.CFG.ladderRank;
     const line = (k, ...v) => h('li', null, h('span', { class: 'sb-k' }, k), h('span', { class: 'sb-v' }, ...v));
     const gradeRule = p.gradeSet ? '운영진이 등급을 직접 지정했습니다.' : '종합 점수를 등급전 점수로 환산한 뒤 클랜전 점수를 한 번만 반영합니다.';
-    const fixed = (v) => String(Number(v.toFixed(5)));
+    const fixed = v => String(Number(v.toFixed(2)));
     const how = h('details', { class: 'gdet sb-how' }, h('summary', null, '자세한 계산'),
       m ? [
-        h('p', null, m.inputLad == null ? '최근 래더 점수가 없어 내전 환산점수를 100% 반영합니다.'
-          : m.rawLe == null ? '환산할 내전 기록이 없어 래더 점수를 100% 반영합니다.'
-          : `내전 ${m.eloN}판 · 최근 ${LR.days}일 ${m.lad == null ? "참고" : "대표"} 래더 ${m.ladCount}판`),
-        h('p', null, ladderRule + ' ' + MIX_RULE(DB.CFG)),
-        m.rawLe != null && DB.mixBase?.month ? h('p', {class:'basis-date'}, monthRule()) : null,
-        m.rawLe == null ? null : h('p', null, `내전 현재 ${m.elo}점과 최근 ${Math.min(m.eloN,MX.formN)}판 평균 ${fixed(m.form)}점의 중간값 → 래더 기준 ${fixed(m.rawLe)}점`),
-        h('p', { class: 'sb-formula' }, [
-          m.inputLad != null ? `${m.lad == null ? "참고 래더" : "래더"} ${m.inputLad} × ${fixed(100 * (1 - m.wE))}%` : null,
-          m.rawLe != null ? `내전 환산 ${fixed(m.rawLe)} × ${fixed(100 * m.wE)}%` : null,
-        ].filter(Boolean).join(' + '), ` = ${fixed(m.rawBase)}점`),
-        m.rawLe == null ? null : h('p', null, (m.inputLad == null ? '내전 환산점수를' : '각 점수에 비중을 곱한 값의 합을') + ' 소수점 첫째 자리에서 반올림합니다. 위 계산식은 소수점 아래 5자리까지 표시했습니다.'),
-        h('p', null, `기본 ${m.base}점 ${m.duel.pt<0?"−":"+"} 맞대결 ${Math.abs(m.duel.pt)}점 ${m.bonus.pt<0?"−":"+"} 대회 ${Math.abs(m.bonus.pt)}점 − 내전 부족 감점 ${m.absent.pt}점 = 종합 ${m.v}점`),
-        h('p', null, DUEL_RULE(MX.duel) + (m.duel.n ? ` 상대 ${m.duel.foes}명과의 전적에 이 비중을 적용하면 ${m.duel.n}판 기준 실제 승률 ${(100*m.duel.weightedWins/m.duel.n).toFixed(1)}%, 예상 승률 ${(100*m.duel.expectedWins/m.duel.n).toFixed(1)}%입니다.` : ' 지금은 셀 경기가 없습니다.')),
-        h('p', null, `최근 ${MX.absent.days}일 승패 확정 내전 ${m.absent.n}판 · 기준 ${m.absent.need}판 · 부족한 1판당 ${MX.absent.per}점 감점`),
-      ] : null, h('p', null, gradeRule));
+        h('p',{class:'sb-formula'},`기본 ${m.base}점 ${m.bonus.pt<0?'−':'+'} 대회 ${Math.abs(m.bonus.pt)}점 − 내전 부족 ${m.absent.pt}점 = 종합 ${m.v}점`),
+        m.rawLe==null ? h('p',null,'환산할 내전 기록이 없어 래더 점수를 그대로 사용했습니다.') :
+          h('p',null,`현재 내전 ${m.elo}점 × ${Math.round(MX.current*100)}% + 최근 ${Math.min(m.eloN,MX.formN)}판 평균 ${fixed(m.form)}점 × ${Math.round(100-MX.current*100)}% → 내전 환산 ${fixed(m.rawLe)}점`),
+        m.rawLe!=null && m.inputLad!=null ? h('p',null,`내전 환산 ${m.le}점 ${m.base<m.le?'−':'+'} 래더 반영 ${Math.abs(m.base-m.le)}점 = 기본 ${m.base}점`,
+          h('br'),`계산에 쓴 래더 ${m.inputLad}점 · 최근 ${LR.days}일 ${m.ladCount}판 · 기본 비중 ${fixed((1-m.wE)*100)}%`,
+          m.lad!=null&&m.lad!==m.inputLad ? ` (대표 래더 ${m.lad}점)` : null,
+          m.extra>0&&m.fraction>0?[h('br'),`최고점 보정 ${fixed(m.extra)}점 · 가점 반영률 ${fixed(m.fraction*100)}%`]:null) : null,
+        m.inputLad==null?h('p',null,'확인된 래더가 없어 내전 환산점만 썼습니다.'):null,
+        m.limited?h('p',{class:'score-limit'},`최근 ${LR.days}일 래더가 0판이라 래더 감점을 ${Math.round(-m.impact)}점에서 ${MX.staleMax}점으로 줄였습니다.`):null,
+        m.held?h('p',{class:'score-limit'},`래더를 쉬면서 생긴 점수 차이 중 ${m.held}점은 아직 반영하지 않았습니다. 내전 승리 한 판에 최대 ${MX.step}점까지 원래 계산점으로 돌아갑니다.`):null,
+        m.repeat?h('p',null,`같은 날 같은 상대와 6판 이상 치러 ${m.repeat}판의 점수 변동 폭을 줄였습니다.`):null,
+        h('p',null,`최근 ${MX.absent.days}일 내전 ${m.absent.n}판 · 기준 ${m.absent.need}판 · 부족한 1판당 ${MX.absent.per}점 감점`),
+        h('p',null,'반올림 전 수치로 계산하며, 기본점에서 한 번 반올림합니다.'),
+        m.rawLe!=null&&DB.mixBase?.month?h('p',{class:'basis-date'},monthRule()):null,
+      ] : null,
+      h('p',null,gradeRule),h('details',{class:'gdet score-policy'},h('summary',null,'공통 계산 기준'),
+        h('p',null,MIX_RULE(DB.CFG)),h('p',null,LADDER_RULE(DB.CFG)),h('p',null,REPEAT_RULE())));
     if (!m) {
       return h('div', { class: 'gbox sbox g0', id: 'score' },
         h('p', { class: 'gb-k' }, '종합 점수'),
@@ -11991,7 +12200,9 @@ const V = (() => {
     const nx=DB.nextStep(m);
     const q=p.godStats;
     const goal=nx?.g===7;
-    const progress=p.gradeSet?'':goal?'갓 승급까지 '+(m.v<THUG_TIERS.god.score?'종합 '+(THUG_TIERS.god.score-m.v)+'점'+(!q.ok?'과 내전 조건':''):'내전 조건') :
+    const k=p.kingStats,K=THUG_TIERS.king;
+    const nearKing=!p.gradeSet&&(nx?.g===6&&m.g===5||m.g===6);
+    const progress=p.gradeSet?'':m.kingBlocked?'등급전 점수 충족 · 킹 승급 조건이 남았습니다.':goal?'갓 승급까지 '+(m.v<THUG_TIERS.god.score?'종합 '+(THUG_TIERS.god.score-m.v)+'점'+(!q.ok?'과 내전 조건':''):'내전 조건') :
       nx?nx.name+'까지 등급전 '+(nx.at-m.score)+'점':'최고 등급';
 
     const active=DB.power.filter(q=>!q.away);
@@ -12006,16 +12217,26 @@ const V = (() => {
     return h('div', { class: 'gbox sbox g' + p.grade, id: 'score' },
       h('p', { class: 'gb-k' }, '종합 점수'),
       h('p', { class: 'sb-top' }, h('b', { class: 'sb-big' }, m.v), h('span', { class: 'sb-rank' }, rankTxt)),
+      m.limited&&!m.held?h('p',{class:'sb-why score-limit'},`이전 래더 감점은 ${MX.staleMax}점까지만 반영했습니다.`):null,
       p.gradeSet ? h('p', { class: 'sb-why' }, `운영진이 정한 등급입니다. 점수로는 ${m.name}입니다.`) : null,
       p.powerRank&&!st.includeAway&&place&&DB.power.length!==active.length?h('p',{class:'sb-why'},'잠수 포함 전체 '+p.powerRank+'위 / '+DB.power.length+'명'):null,
       h('ul', { class: 'sb-list' },
         line('등급전',fmt.num(m.score)+'점'+(p.gradeSet?'':' · '+m.name)),
-        line(m.lad == null && m.inputLad != null ? '참고 래더' : '래더', m.inputLad != null ? `${m.inputLad}점` : p.ladderHistory ? `${LR.min}판 미만` : '기록 없음'),
-        line('내전', m.elo != null ? `${m.elo}점 · ${m.eloN}판` : '기록 없음', m.elo != null && m.inputLad != null ? h('span', { class: 'c-dim' }, ` (비중 ${Math.round(m.wE * 100)}%)`) : null),
-        m.duel.n ? line('맞대결', h('span', { class: m.duel.pt < 0 ? 'mx-a' : 'mx-b' }, DB.signed(m.duel.pt)), h('span', { class: 'c-dim' }, ` 최근 ${MX.duel.days}일 상대 ${m.duel.foes}명`)) : null,
+        line(m.lad == null && m.inputLad != null ? '참고 래더' : '래더', m.inputLad != null ? `${m.lad??m.inputLad}점` : p.ladderHistory ? `${LR.min}판 미만` : '기록 없음'),
+        line('내전', m.elo != null ? `${m.elo}점 · ${m.eloN}판` : '기록 없음', m.elo != null && m.inputLad != null ? h('span', { class: 'c-dim' }, ` (기본 ${Math.round(m.wE * 100)}%)`) : null),
         m.bonus.active ? line('대회', h('span', { class: 'mx-b' }, DB.signed(m.bonus.pt)), h('span', { class: 'c-dim' }, ' ' + DB.bonusText(m.bonus).replace(/^대회 [+-]?\d+/, '').replace(/^\s*·\s*/, ''))) : null,
         ab.pt ? line('내전 부족', h('span', { class: 'mx-a' }, `-${ab.pt}`), h('span', { class: 'c-dim' }, ` 최근 ${MX.absent.days}일 내전 ${ab.n}판 · 기준 ${ab.need}판${ab.newbie ? '(새로 온 사람이라 줄임)' : ''}`)) : null),
       progress?h('p',{class:'sb-step'},progress):null,
+      nearKing&&k?h('details',{class:'gdet king-progress',open:m.kingBlocked},
+        h('summary',null,'킹 승급 조건 · '+(k.ok?(m.g===6?'달성':'추가 조건 충족'):'도전 중')),
+        h('p',null,`등급전 ${fmt.num(K.score)}점 이상과 아래 조건 중 하나가 필요합니다.`),
+        h('ul',null,[
+          [k.ladder,`대표 래더 ${fmt.num(K.ladder)}점`,m.lad==null?'대표 래더 없음':`현재 ${fmt.num(m.lad)}점`+(k.ladder?'':` · ${K.ladder-m.lad}점 남음`)],
+          [k.record,`최고 래더 ${fmt.num(K.peak)}점과 내전 ${K.games}판`,`최고 ${k.peak?fmt.num(k.peak)+'점':'기록 없음'} · 최근 ${K.days}일 ${p.intN90}판`],
+          [k.strong,`에이스 이상 상대 승률 ${K.rate}%`,`최근 ${K.days}일 ${k.foes}명과 ${k.games}판`+(k.games?` · ${k.wins}승 ${k.games-k.wins}패 (${(k.wins*100/k.games).toFixed(1)}%)`:''),`상대 ${K.foes}명 이상 · ${K.games}판 이상`]
+        ].map(([ok,title,txt,minimum])=>h('li',{class:ok?'met':''},h('b',null,ok?'달성':'미달'),
+          h('span',null,h('b',null,title),minimum?[h('br'),minimum]:null,h('br'),txt)))),
+        h('p',{class:'note'},'최근 '+K.days+'일 내전은 클랜원 간 래더도 포함합니다. 에이스 이상인지는 경기 직전 종합 점수로 판단하며, 이력이 없을 때는 당시 내전 점수로 추정합니다.')):null,
       !p.gradeSet&&(goal||m.g===7)?h('p',{class:'sb-why'},'최근 '+THUG_TIERS.god.days+'일 상위권 내전 · 상대 '+q.rivals+'명 · '+q.wins+'승 '+(q.games-q.wins)+'패'+(q.games?' · 승률 '+(q.wins*100/q.games).toFixed(1)+'%':''),
         h('br'), (g=>`최고 래더 ${fmt.num(g.foe)}점 이상인 상대 ${g.foes}명 이상과 ${g.games}판 이상, 승률 ${g.rate}% 이상. 상대별 최근 ${g.recent}판만 셉니다.`)(THUG_TIERS.god)):null,
       h('a',{href:'#tiers',class:'more'},'전체 티어표와 등급 안내 ›'),
@@ -12172,7 +12393,7 @@ const V = (() => {
     const button = h('button', {class:'btn sm hot member-refresh-btn',type:'button',disabled:true}, '내 래더 갱신');
     const status = h('span',{class:'member-refresh-status',role:'status','aria-live':'polite'});
     const block = h('div',{class:'member-refresh'},button,status);
-    let alive = true, busy = false, timer = null, until = 0, next = 0, current = null, misses = 0;
+    let alive = true, busy = false, timer = null, until = 0, next = 0, current = null, misses = 0, readFailed = false, denied = '';
     const alias = p.aliases.find(n=>n.toLowerCase()===name) || p.name;
     const label = p.aliases.length > 1 || p.alts ? alias+' · ' : '';
     const base = label+'cwal.gg에서 한국 서버 점수를 확인합니다. 5분마다 요청할 수 있습니다.';
@@ -12180,7 +12401,7 @@ const V = (() => {
     function paint() {
       if (!alive) return;
       const wait = Math.max(0,Math.ceil((until-Date.now())/1000));
-      button.disabled = busy || pending() || wait>0 || LIVE.offline;
+      button.disabled = busy || pending() || wait>0 || LIVE.offline || !!denied;
       const buttonText = pending() ? current.state==='queued' ? '요청 접수' : '조회 중'
         : wait ? Math.floor(wait/60)+'분 '+String(wait%60).padStart(2,'0')+'초 후' : '내 래더 갱신';
       if (button.textContent!==buttonText) button.textContent=buttonText;
@@ -12190,8 +12411,10 @@ const V = (() => {
         expired:'요청 시간이 지났습니다. 다시 요청해 주세요.',denied:'이 아이디의 본인 확인 상태를 확인해 주세요.'};
       const at=Date.parse(current?.done || current?.at);
       const message = LIVE.offline ? '연결이 돌아오면 갱신할 수 있습니다.'
+        : denied ? denied
         : misses ? '요청 상태를 확인하지 못했습니다. 잠시 후 다시 확인합니다.'
         : current?.state==='updated' && LIVE.newData ? '새 전적 보기를 누르면 갱신한 기록이 표시됩니다.'
+        : current?.state==='updated' && readFailed && LIVE.dataIssue ? '조회는 끝났지만 새 기록을 받지 못했습니다. 잠시 후 다시 확인합니다.'
         : hint[current?.state] && (pending() || wait || current.state==='expired') ? (Number.isFinite(at)?fmt.hm(at)+' · ':'')+label+hint[current.state]
         : base;
       if (status.textContent!==message) status.textContent=message;
@@ -12210,12 +12433,18 @@ const V = (() => {
         const wasPending = pending();
         const r=await LIVE.meCall('thug_member_refresh',{p_submit:submit});
         if (!alive || ME.nameLc()!==name) return;
-        if (!r?.ok || r.name!==name) { misses++; next=Date.now()+15000; return; }
+        if (!r?.ok || r.name!==name) {
+          denied=r?.reason==='pass'?'입장 기간이 끝났습니다. 다시 입장해 주세요.':
+            r?.reason==='key'?'내 계정에서 본인 확인 상태를 확인해 주세요.':'';
+          misses++; next=Date.now()+(denied?60000:15000); return;
+        }
+        denied='';
         current=r; misses=0;
         until=Date.now()+Math.max(0,Number(r.wait)||0)*1000;
         next=pending()?Date.now()+6500:Infinity;
         if (r.state==='updated' && (wasPending || submit || Date.parse(r.done)>Date.parse(LIVE.builtAt))) {
-          await LIVE.checkData();
+          readFailed=!(await LIVE.checkData({manual:true}));
+          if(readFailed)next=Date.now()+15000;
         }
       } finally {busy=false;paint();}
     }
@@ -12971,7 +13200,7 @@ const V = (() => {
   const leagueWait = () => h('div', { class: 'page' }, pageTitle('내전 리그'),
     pnl('리그 화면 준비 중', null, h('p', null, '내전 리그 화면은 아직 준비 중입니다. 내전 기록은 ', h('a', { class: 'plink', href: '#rank' }, '서열'), '의 내전 점수와 ', h('a', { class: 'plink', href: '#games' }, '전적'), '에서 볼 수 있습니다.')));
 
-  return { channel, rank, games, profile, duel, look, leagueWait, heads, headText, freshness };
+  return { channel, rank, games, profile, duel, look, leagueWait, heads, headText, freshness, updateFreshness };
 })();
 
 /* THUG 클랜 — 운영진 화면(#admin, 정식판). 원장님 결정(2026-11-25): 운영 암호 하나를 함께 쓰고, 넣으면 그 기기에 운영진 통행증 30일.
@@ -20490,18 +20719,37 @@ const NS = (() => {
   /* ---------- 기사 만들기 ---------- */
   const art = (k, s, t, tt, v, sub, href, who, pic) => ({ k, s, t, tt, v, sub, href, who: who.filter(Boolean), pic });
 
+  function warNewsAt(w, now, cut) {
+    // 현재 등록 화면은 날짜와 결과만 저장한다. 종료 시각이 별도로 있으면 그 시각만 사용한다.
+    // 투표 마감이나 MVP 확정은 경기 종료가 아니므로 시각으로 쓰지 않는다.
+    const at = w.raw?.completedAt;
+    if (at != null) {
+      const t = typeof at === 'number' ? at :
+        typeof at === 'string' && /T.*(?:Z|[+-]\d\d:\d\d)$/i.test(at) ? Date.parse(at) : NaN;
+      if (Number.isFinite(t)) return t <= now && dayStart(t) === dayStart(w.t) ? t : NaN;
+    }
+    // 날짜뿐인 결과의 정오 기준은 유지한다. 오늘 정오 전에는 한국 날짜 시작점에 고정해
+    // 기사를 바로 내고, 소식 초기화 시각이 더 늦으면 그 시각부터 표시한다.
+    if (w.t <= now) return w.t;
+    const day = dayStart(w.t);
+    return day === dayStart(now) ? Math.max(day, cut) : NaN;
+  }
+
   function wars(W, out) {
     if (!hasCL() || !LIVE) return;
     let list = [];
     try { list = CL.wars(); } catch (e) { console.error(e); return; }
+    const now = Date.now(), cut = resetAt();
     for (const w of list) {
-      if (!inW(W,w.t)) continue;
+      if (!(w.our + w.their > 0)) continue;
+      const at = warNewsAt(w, now, cut);
+      if (!inW(W, at)) continue;
       const sc = `${w.our}:${w.their}`, opp = w.opp;
       const tt = w.result === 'w' ? T.warW : w.result === 'd' ? T.warD : w.their - w.our === 1 ? T.warL1 : T.warL;
       const played=w.sets.filter(x=>typeof x.win==='boolean');
       const won = played.filter((x) => x.win).map((x) => (x.p ? nm(x.p) : strip(x.name)));
       const sub = `${fmt.date(w.on)} 클랜전` + (played.length ? ` · 세트 ${wl(won.length, played.length - won.length)}` + (won.length ? ` · 승리 ${[...new Set(won)].slice(0, 3).join(', ')}` : '') : '');
-      out.push(art('war', 100 + (w.result === 'w' ? 8 : 0), w.t, tt, { opp, sc }, sub, '#war--' + w.id, [], 'clan'));
+      out.push(art('war', 100 + (w.result === 'w' ? 8 : 0), at, tt, { opp, sc }, sub, '#war--' + w.id, [], 'clan'));
     }
   }
 
@@ -20725,7 +20973,7 @@ const NS = (() => {
   /* ---------- 고르기 ---------- */
   // 소식을 새로 시작한 시각(CFG.newsReset 'all'일 때 meta.tierResetAt). 이보다 앞선 기사는 어느 화면에도 내지 않는다.
   // 소식지는 7일만 보므로 8일이 지나면 보지 않는다. 값이 없거나 틀리면 0(거르지 않음).
-  // 클랜전은 날짜만 적으므로 그날 낮 12시의 일로 본다. 경기 수 요약(counts)은 기사가 아니라서 하루치를 그대로 센다.
+  // 날짜만 있는 클랜전의 정오 전 처리는 warNewsAt에 둔다. 경기 수 요약(counts)은 기사와 별도로 하루치를 센다.
   function resetAt() {
     if (DB.CFG.newsReset !== 'all') return 0;
     const t = Date.parse(DB.S.meta.tierResetAt), now = Math.max(Date.now(), DB.NOW);
@@ -22645,7 +22893,7 @@ const ST = (() => {
         if (!/^(channel|games|rank|tiers|news|titles(?:--.+)?|p--.+)$/.test(page) || document.visibilityState !== 'visible' ||
             draftPresent() || document.activeElement?.matches('input,textarea,select,[contenteditable=true]') ||
             document.querySelector('dialog[open], [role=dialog]:not([hidden])') ||
-            (!asked && document.querySelector('#view details[open]:not(.tb-formula)'))) return false;
+            (!asked && document.querySelector('#view details[open]:not(.tb-formula,.king-progress)'))) return false;
         const changed = LIVE.hasChanges(b);
         const newSnapshot = JSON.stringify(b);
         let next;
@@ -22676,6 +22924,19 @@ const ST = (() => {
         route({keep:true});
         if (LIVE.changed) app.toast('전적과 점수를 갱신했습니다.');
       });
+      // 앱을 켜 두어도 수집 지연과 서버 연결 상태가 실제 경과 시간에 맞게 바뀐다.
+      const updateStamps = () => {
+        if (document.visibilityState !== 'visible') return;
+        const meta = document.querySelector('.chan-meta'), current=meta?.querySelector('.collection-late');
+        const warning=staleTag();
+        if (!warning) current?.remove();
+        else if (!current) meta?.append(warning);
+        V.updateFreshness();
+      };
+      window.addEventListener('thug:checked',updateStamps);
+      window.addEventListener('thug:net',updateStamps);
+      document.addEventListener('visibilitychange',updateStamps);
+      setInterval(updateStamps,60000);
       window.addEventListener('thug:install', drawInstTag);
       if (LIVE.newBuild) newTag.hidden = false;
       // 본인 상태가 바뀌면: 확인 완료 알림, 본인 확인·꾸미기·채널 화면 다시 그림
@@ -22807,7 +23068,8 @@ const ST = (() => {
     if(!meBtn)return;
     const pid=myPid(), hs=hashNow(),nav=document.querySelector('#nav [data-tab="look"]');
     if(hs==='me')meBtn.setAttribute('aria-current','page');else meBtn.removeAttribute('aria-current');
-    meBtn.textContent=pid?'내 계정':'본인 확인';
+    const confirmed=typeof ME!=='undefined' && ME.can() && ME.state()==='ok';
+    meBtn.textContent=confirmed?'내 계정':'본인 확인';
     if(!nav)return;
     nav.href=pid?'#p--'+pid:'#look';
     nav.querySelector('.nav-t').textContent=pid?'내 프로필':'꾸미기';
@@ -22978,7 +23240,7 @@ const ST = (() => {
     if (!opt.keep && LIVE && !LIVE.offline && /^(games|rank|tiers|news|titles(?:--.+)?|p--.+|channel)$/.test(hashNow() || 'channel')) {
       queueMicrotask(() => {
         LIVE.applyData();
-        if (/^(tiers|news|titles(?:--.+)?)$/.test(hashNow())) LIVE.checkData();
+        LIVE.checkData({ifOlderThan:15000});
       });
     }
     // 스타 영상: 새 전적이 와도 틀어 둔 영상을 끊지 않는다.
@@ -23094,7 +23356,7 @@ const ST = (() => {
   function staleTag() {
     if (!LIVE) return h('span', { class: 'temp-tag' }, '임시 사이트');
     const mins = Math.floor((Date.now() - Date.parse(DB.S.meta.rosterAt || DB.S.meta.fetchedAt)) / 60000);
-    return mins >= 65 ? h('span', {class:'temp-tag record-stamp'}, '수집 지연') : null;
+    return mins >= 65 ? h('span', {class:'temp-tag record-stamp collection-late'}, '수집 지연') : null;
   }
 
   if (LIVE) { enter(); }
@@ -23103,7 +23365,7 @@ const ST = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "159085336a"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "0de1429f99"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
@@ -23309,6 +23571,7 @@ const ST = (() => {
     if (mine && !adminPass() && !get(ANO) && !live.offline && Date.now() - byKeyAt > 20e3) await live.adminByKey();
   }
 
+  let clubRequest=0, clubApplied=0;
   const live = window.THUG_LIVE = {
     offline: false,
     call,
@@ -23368,7 +23631,9 @@ const ST = (() => {
     // 새 기록(12/11): 열어 둔 뒤 수집기가 래더·내전 기록 묶음을 새로 올림(thug_version의 bundle 판). thug:newdata 이벤트
     bundleVer: null,
     newData: false,
-    checkData: () => checkData(),
+    dataIssue: '',
+    checkedAt: 0,
+    checkData: opt => checkData(opt),
     applyData: (opt) => applyData(opt),
     showingAt: null,
     changed: false,
@@ -23601,9 +23866,9 @@ const ST = (() => {
     // 클랜 기록만 다시 받기(입장 통행증, 없으면 운영진 통행증으로)
     reconnect: () => reconnect(),
     async refreshClub({ silent = false } = {}) {
-      const p = get(PASS), a = adminPass();
-      const tok = (p && p.token) || (a && a.token);
+      const a = adminPass(), tok = live.token();
       if (!tok || !C.url) return false;
+      const seq = ++clubRequest;
       let r = null;
       try { r = await call('thug_club', { p_token: tok }); } catch { r = null; }
       if (!r || !r.ok) return false;
@@ -23611,8 +23876,11 @@ const ST = (() => {
       if (r.club?.lgHid && a && tok !== a.token) {
         let full;
         try { full = await call('thug_club', { p_token: a.token }); } catch { return false; }
-        if (full?.ok) r = full;
+        if (!full?.ok || !full.club) return false;
+        r = full;
       }
+      if (!r.club || tok!==live.token() || a?.token!==adminPass()?.token || seq<clubApplied) return false;
+      clubApplied=seq;
       setClub(r.club, silent);
       return true;
     },
@@ -23684,30 +23952,41 @@ const ST = (() => {
     }
     return true;
   }
-  function checkData() {
-    if (!checking) checking = fetchNewData().catch(() => false).finally(() => {checking = null;});
+  function checkData({ifOlderThan=0,manual=false}={}) {
+    if (checking) return checking;
+    if (ifOlderThan && Date.now()-dataAt<ifOlderThan) return Promise.resolve(!live.dataIssue);
+    checking = fetchNewData(manual).catch(() => 'network').then(issue=>{
+      live.dataIssue=issue;
+      if (!issue) live.checkedAt=Date.now();
+      fire('thug:checked');
+      return !issue;
+    }).finally(() => {checking = null;});
     return checking;
   }
-  async function fetchNewData() {
-    if (!started || live.offline || !live.has3()) return false;
+  async function fetchNewData(manual) {
+    if (!started || live.offline || !live.has3()) return 'network';
     const tok = live.token();
-    if (!tok) return false;
     dataAt = Date.now();
+    if (!tok) return 'pass';
     let v = null;
     try { v = await call('thug_version', { p_token: tok }, 6000); } catch { v = null; }
-    if (!v?.ok || live.token() !== tok) return false;
+    if (!v?.ok || live.token()!==tok || live.offline) return v?.reason==='pass'?'pass':'network';
     const mark = String(v.club || '');
     // 처음 확인: 클랜 기록을 받은 때(이 기기 시계)보다 창고의 마지막 변경이 늦으면(시계 차이 1분은 넉넉히 봄) 한 번 받음. 그 뒤로는 표시가 바뀔 때만
     const at = Date.parse(mark);
-    if (clubMark != null ? mark !== clubMark : at > 0 && at > live.clubAt - 60e3) await live.refreshClub();
-    clubMark = mark;
+    const changedClub=clubMark!=null?mark!==clubMark:at>0&&at>live.clubAt-60e3;
+    // 실패한 변경 시각을 완료로 저장하면 다음 폴링 때 같은 버전의 재시도를 건너뛴다.
+    const clubOk=!changedClub||await live.refreshClub();
+    if (live.token()!==tok || live.offline) return 'network';
+    if (clubOk) clubMark=mark;
     if (queued) applyData();
-    if (v.bundle != null && Number(v.bundle) > Math.max(Number(queued?.version ?? live.bundleVer ?? 0), badVer)) {
+    if (v.bundle != null && Number(v.bundle) > Number(queued?.version ?? live.bundleVer ?? 0)) {
+      if (!manual && Number(v.bundle)<=badVer) return 'records';
       const r = await call('thug_bundle', {p_token:tok}, 20000);
-      if (!r?.ok || live.token() !== tok || live.offline || Number(r.version) < Number(v.bundle)) return false;
-      return offer(r);
+      if (!r?.ok || live.token()!==tok || live.offline) return r?.reason==='pass'?'pass':'network';
+      if (!Number.isSafeInteger(Number(r.version)) || Number(r.version)<Number(v.bundle) || !offer(r)) return 'records';
     }
-    return true;
+    return clubOk?'':'club';
   }
 
   const gate = document.getElementById('gate');
@@ -23882,6 +24161,8 @@ const ST = (() => {
       }
       live.clubAt = Date.now();
       live.builtAt = good ? r.builtAt || null : null;
+      live.checkedAt = good ? Date.now() : 0;
+      live.dataIssue = good ? '' : 'records';
       live.bundleVer = good && r.version != null ? r.version : null;
       if (!put(CLUB, live.club)) del(CLUB);
       start(bundle, false);
@@ -23931,11 +24212,13 @@ const ST = (() => {
       if (!r || !r.ok || !r.club || live.token() !== token || !navigator.onLine) return false;
       // 묶음을 읽을 수 없어도 연결은 된 것: 보던 기록을 그대로 두고 이어 감(offer가 그 판을 거름)
       live.offline = false;
+      clubApplied=++clubRequest;
       setClub(r.club);
+      live.dataIssue=offer(r)?'':'records';
+      if (!live.dataIssue) live.checkedAt=Date.now();
       fire('thug:net');
-      offer(r);
       afterStart();
-      return true;
+      return !live.dataIssue;
     })().catch(() => false).finally(() => { retrying = null; });
     return retrying;
   }
@@ -24026,10 +24309,14 @@ const ST = (() => {
   const installLink = location.origin + location.pathname + '?install=1';
   const direct = new URLSearchParams(location.search).get('install') === '1';
   const show = () => (mobile || direct) && !installed && !standalone();
+  const inTransfer = () => !!window.THUG_LIVE?.linkIn || location.hash.startsWith('#key=');
+  function syncGate() {
+    if (gateLine && !gateDone) gateLine.hidden = !show() || (kakao && inTransfer());
+  }
   let refreshPrompt = null;
   function fire() {
     if (refreshPrompt) refreshPrompt();
-    if (gateLine && !gateDone) gateLine.hidden = !show();
+    syncGate();
     try { window.dispatchEvent(new Event('thug:install')); } catch { /* 옛 브라우저 */ }
   }
   function tell(msg) {
@@ -24038,7 +24325,10 @@ const ST = (() => {
     if (gateLine) { gateDone = true; gateLine.hidden = false; gateLine.replaceChildren(msg); }
   }
 
-  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; fire(); });
+  window.addEventListener('beforeinstallprompt', (e) => {
+    if (!show() || inapp) return;
+    e.preventDefault(); deferred = e; fire();
+  });
   window.addEventListener('appinstalled', () => {
     deferred = null; installed = true;
     if (openNow) openNow();
@@ -24161,14 +24451,17 @@ const ST = (() => {
   }
 
   function open(from) {
-    if (kakao && window.THUG_LIVE?.linkIn) return;
+    if (kakao && inTransfer()) return;
     if (kakao) {
+      // 직접 누른 직후에만 앱 밖으로 이동한다. 자동 실행 시 외부 앱 확인 창이
+      // 설치 안내를 가로막을 수 있으므로 안내 안의 '설치하러 가기'를 사용한다.
+      if (navigator.userActivation?.isActive === false) return guide(from);
       let left = false;
       const changed = () => { if (document.hidden) left = true; };
       document.addEventListener('visibilitychange', changed);
       setTimeout(() => {
         document.removeEventListener('visibilitychange', changed);
-        if (!left && !document.hidden && !openNow) guide(from);
+        if (!left && !document.hidden && !openNow && show() && !inTransfer()) guide(from);
       }, 1800);
       location.href = external();
     } else if (deferred && !inapp) ask(from);
@@ -24179,16 +24472,22 @@ const ST = (() => {
   const body = document.querySelector('#gate .gate-body');
   if (body) {
     gateLine = el('p', { class: 'inst-gate' }, el('button', { type: 'button', class: 'inst-link', onclick: (e) => open(e.currentTarget) }, 'THUG 앱 설치'));
-    gateLine.hidden = !show() || (kakao && !!window.THUG_LIVE?.linkIn);
+    syncGate();
     body.append(gateLine);
-    if (kakao) window.addEventListener('hashchange', () => {
-      if (!gateDone) gateLine.hidden = !show() || !!window.THUG_LIVE?.linkIn;
-    });
+    // 본인 확인 링크는 live.js가 같은 탭에서 주소를 지운 뒤 전파를 멈춘다.
+    if (kakao) window.addEventListener('hashchange', () => setTimeout(syncGate, 0), true);
   }
 
-  if (direct && show() && !window.THUG_LIVE?.linkIn && !location.hash.startsWith('#key=')) {
+  if (direct && show() && !inTransfer()) {
     document.addEventListener('DOMContentLoaded', () => {
-      if (show() && !openNow) guide(null);
+      if (!show() || openNow || inTransfer()) return;
+      // 설치 안내를 보고 닫은 뒤 새로고침해도 다시 열리지 않게 한다.
+      try {
+        const url = new URL(location.href);
+        url.searchParams.delete('install');
+        history.replaceState(history.state, '', url.href);
+      } catch { /* 주소 변경이 막혀도 안내는 보여 준다. */ }
+      guide(null);
     }, { once: true });
   }
 
