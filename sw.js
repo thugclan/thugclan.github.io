@@ -1,5 +1,5 @@
 /* THUG 앱은 공개 화면과 그림·글꼴만 저장한다. 개인 기록과 인증 요청은 처리하지 않는다. */
-const VER = 'thug-93e350e538d9-shell2';
+const VER = 'thug-b6fa6ac15ac8-shell2';
 const ROOT = new URL('./', self.registration.scope);
 const INDEX = new URL('index.html', ROOT);
 const SHELL = ['./', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
