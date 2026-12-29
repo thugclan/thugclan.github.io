@@ -2836,7 +2836,7 @@ html.cin-lock { overflow:hidden; }
 .cin-dialog .cin-top { position:sticky; top:0; z-index:2; padding-block:4px; background:linear-gradient(105deg,#193966,#0d213e); border-bottom:1px solid #4771a1; }
 .cin-dialog h2 { display:flex; align-items:center; gap:10px; font:inherit; color:#ffda72; }
 .cin-dialog h2::before { content:""; width:6px; height:16px; background:#ffda72; box-shadow:3px 3px #734f24; }
-.cin-dialog .cin-close,.cin-dialog .cin-skip { background:transparent; border-color:transparent; }
+.cin-dialog .cin-close { background:transparent; border-color:transparent; }
 .cin-dialog .cin-close::after { content:" ×"; color:#93dfff; }
 .cin-dialog .cin-screen { position:relative; background:#020712; }
 .cin-dialog video { display:block; width:100%; aspect-ratio:16/9; max-height:calc(100vh - 255px); max-height:max(152px,calc(100dvh - 255px)); object-fit:contain; }
@@ -2849,7 +2849,11 @@ html.cin-lock { overflow:hidden; }
 .cin-dialog .cin-no,.cin-dialog .cin-time { font:12px/22px var(--g11); color:#b7cdeb; }
 .cin-dialog .cin-item[aria-pressed=true] .cin-no,.cin-dialog .cin-sound { color:#85e6ff; }
 .cin-dialog .cin-foot { border-top:1px solid #264873; background:#061329; }
-.cin-dialog .cin-skip { color:#c1d1eb; }
+.cin-dialog .cin-hint { font:13px/1.55 var(--g14); text-align:right; word-break:keep-all; color:#c1d1eb; }
+.cin-dialog .cin-sound { flex-shrink:0; }
+@media(max-width:699px) {
+  .cin-dialog .cin-hint { max-width:17em; font-size:12px; text-wrap:balance; }
+}
 @media (hover:hover) {
   .cin-dialog button:hover,.cin-open:hover { border-color:#ffdc78; background:#223859; color:#ffdc78; }
 }
@@ -2857,7 +2861,7 @@ html.cin-lock { overflow:hidden; }
   .cin-dialog { font:12px/22px var(--g11); }
   .cin-dialog .cin-item { padding:6px 8px; gap:8px; }
   .cin-dialog .cin-list,.cin-dialog .cin-top,.cin-dialog .cin-foot { padding-inline:8px; }
-  .cin-dialog .cin-close,.cin-dialog .cin-skip { padding-inline:6px; }
+  .cin-dialog .cin-close { padding-inline:6px; }
   .cin-open { min-height:40px; margin-block:-6px; }
 }
 @media (max-height:520px) and (orientation:landscape) {
@@ -2868,6 +2872,9 @@ html.cin-lock { overflow:hidden; }
   .cin-dialog .cin-list { padding-block:6px; }
   .cin-dialog .cin-status,.cin-dialog .cin-list,.cin-dialog .cin-foot { grid-column:2; }
 }
+
+.lobby > .cin-open { display:flex; align-items:center; justify-content:center; width:100%; min-height:44px; margin:0 0 10px; font:600 15px/22px Pre,sans-serif; color:var(--qtext,#ffdc78); background:var(--quick,#162a48); border:0; border-radius:var(--sm,6px); }
+.lobby > .cin-open::before { border-left-color:currentColor; }
 
 /* THUG 페이지 스킨. 기본 화면은 data-skin 없음. 스킨별 변경은 공통 규칙 뒤에 둔다. */
 @font-face {font-family:Pre;src:url(fonts/PretendardVariable.woff2) format('woff2');font-weight:100 900;font-display:swap}
@@ -22960,17 +22967,34 @@ const RW = (() => {
 
 /* 채널 입장 영상. 채널을 다시 그려도 재생 중인 창과 위치는 유지한다. */
 const THUG_CINEMA = (() => {
-  const playlist=[{"id":"tour","title":"스타크래프트 클랜 떠그","duration":"0:40","src":"assets/cinema/tour-98dec4e31517.mp4","poster":"assets/cinema/tour-2fd10e5c71ea.webp"},{"id":"loot","title":"한 판만 더? 내전 뽑기와 주간 빙고","duration":"0:38","src":"assets/cinema/loot-fca0911eff42.mp4","poster":"assets/cinema/loot-cfc057264075.webp"}];
-  const version = playlist.map(v => [v.id,v.src]);
-  const key = 'thug.cinema.skip';
-  const today = () => new Date(Date.now()+9*3600000).toISOString().slice(0,10);
-  const stamp = () => JSON.stringify([today(),version]);
+  const playlist=[{"id":"tour","title":"스타크래프트 클랜 떠그","duration":"0:40","src":"assets/cinema/tour-842027f0ab5d.mp4","poster":"assets/cinema/tour-136317a58ee4.webp"},{"id":"loot","title":"한 판만 더? 내전 뽑기와 주간 빙고","duration":"0:38","src":"assets/cinema/loot-fca0911eff42.mp4","poster":"assets/cinema/loot-cfc057264075.webp"}];
+  // Show once per browser. Replacing the video or turning the calendar must not reset this.
+  const key = 'thug.cinema.seen';
+  const seen = () => {
+    if (store.get(key,false) || store.get('thug.cinema.skip','')) return true;
+    try { return sessionStorage.getItem(key)==='1'; } catch { return false; }
+  };
+  const remember = () => {
+    if (!store.set(key,true)) {
+      try { sessionStorage.setItem(key,'1'); } catch { /* pending is already false in this tab */ }
+    }
+  };
   const transfer = () => !!window.THUG_LIVE?.linkIn || /^#(?:key|move)=/.test(location.hash);
   const busy = () => transfer() || document.querySelector('dialog[open],[role=dialog]:not([hidden]),.inst-ov,.cd-ov,#gate:not([hidden])');
   const manual = () => navigator.connection?.saveData || matchMedia('(prefers-reduced-motion: reduce), (prefers-reduced-data: reduce)').matches;
   const button = (cls,label,fn) => h('button',{type:'button',class:'cin-'+cls,onclick:fn},label);
   let pending = /^#?(channel|me)?$/.test(location.hash) && !transfer() && new URLSearchParams(location.search).get('install') !== '1';
   let trigger, dismiss;
+  const compact = matchMedia('(max-width: 999px)');
+  function placeButton(view) {
+    const row = view.querySelector('.p-news .pnl-r');
+    if (!compact.matches && row) row.prepend(trigger);
+    else view.prepend(trigger);
+  }
+  compact.addEventListener?.('change',()=>{
+    const view = trigger?.closest('.lobby');
+    if (view?.isConnected) placeButton(view);
+  });
 
   function show(auto) {
     if (dismiss || busy() || !trigger?.isConnected) return;
@@ -23001,10 +23025,7 @@ const THUG_CINEMA = (() => {
       player.muted = !enable;
       if (player.paused) play();
     });
-    const skip = button('skip','오늘은 그만 보기',()=>{
-      if (store.set(key,stamp())) close();
-      else status.textContent = '이 기기에는 설정을 저장할 수 없습니다. 닫기를 눌러 주세요.';
-    });
+    const hint = h('span',{class:'cin-hint'},'다시 보려면 채널에서 ‘소개 영상’을 누르세요.');
     const status = h('p',{class:'cin-status',role:'status'});
     const start = button('start','▶ 재생',()=>play());
     const items = playlist.map((item,i)=>{
@@ -23021,7 +23042,7 @@ const THUG_CINEMA = (() => {
     }
     function waiting() {
       clearTimeout(timer);
-      timer = setTimeout(()=>prompt('연결이 느립니다. 잠시 후 다시 시도해 주세요.','다시 시도'),15000);
+      timer = setTimeout(()=>prompt('영상을 불러오는 데 시간이 걸립니다. 잠시 후 다시 시도해 주세요.','다시 시도'),15000);
     }
     function play() {
       const seq = ++run;
@@ -23032,7 +23053,7 @@ const THUG_CINEMA = (() => {
       waiting();
       player.play()?.catch(err=>{
         if (!active || seq !== run || err.name === 'AbortError' || player.error) return;
-        prompt('재생 버튼을 눌러 주세요.','▶ 재생');
+        prompt('‘재생’을 눌러 주세요.','▶ 재생');
       });
     }
     function select(i,now) {
@@ -23053,17 +23074,17 @@ const THUG_CINEMA = (() => {
     player.onwaiting = () => { if (active && !player.paused) waiting(); };
     player.onplaying = () => { clearTimeout(timer); start.hidden = true; status.textContent = ''; };
     player.onpause = () => { if (player.paused) clearTimeout(timer); };
-    player.onerror = () => { if (active && player.error) prompt('영상을 불러오지 못했습니다. 연결을 확인해 주세요.','다시 시도'); };
+    player.onerror = () => { if (active && player.error) prompt('영상을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.','다시 시도'); };
     player.onended = () => {
       if (!active || !player.ended) return;
       if (index+1 < playlist.length && !manual()) select(index+1,true);
-      else prompt('','▶ 다시 보기');
+      else prompt('','▶ 이 영상 다시 보기');
     };
     dlg.append(
-      h('div',{class:'cin-top'},h('h2',{id:'cin-heading'},'THUG 소개 영상'),done),
+      h('div',{class:'cin-top'},h('h2',{id:'cin-heading'},'떠그 소개 영상'),done),
       h('div',{class:'cin-screen'},player,start),status,
-      h('div',{class:'cin-list',role:'group','aria-label':'영상 선택'},items),
-      h('div',{class:'cin-foot'},sound,skip)
+      h('div',{class:'cin-list',role:'group','aria-label':'재생할 영상 선택'},items),
+      h('div',{class:'cin-foot'},sound,hint)
     );
     dlg.oncancel = e=>{ e.preventDefault(); close(); };
     dlg.onclose = () => close();
@@ -23071,6 +23092,7 @@ const THUG_CINEMA = (() => {
     document.body.append(dlg);
     if (dlg.showModal) dlg.showModal();
     else { dlg.setAttribute('open',''); dlg.setAttribute('role','dialog'); }
+    if (dlg.isConnected && dlg.hasAttribute('open')) remember();
     document.documentElement.classList.add('cin-lock');
     window.addEventListener('pagehide',leave);
     dismiss = leave;
@@ -23088,12 +23110,12 @@ const THUG_CINEMA = (() => {
     if (!trigger) {
       trigger = button('open','소개 영상',()=>show(false));
       trigger.setAttribute('aria-haspopup','dialog');
-      (view.querySelector('.p-news .pnl-r') || view).prepend(trigger);
+      placeButton(view);
     }
     if (!pending) return;
     pending = false;
     requestAnimationFrame(()=>{
-      if (!/^#?(channel)?$/.test(location.hash) || store.get(key,'') === stamp() ||
+      if (!/^#?(channel)?$/.test(location.hash) || seen() ||
           document.activeElement?.matches('input,textarea,select,[contenteditable=true]')) return;
       show(true);
     });
@@ -24007,7 +24029,7 @@ const THUG_CINEMA = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "dda3f15c4c"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "851b046bae"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
