@@ -2849,10 +2849,11 @@ html.cin-lock { overflow:hidden; }
 .cin-dialog .cin-no,.cin-dialog .cin-time { font:12px/22px var(--g11); color:#b7cdeb; }
 .cin-dialog .cin-item[aria-pressed=true] .cin-no,.cin-dialog .cin-sound { color:#85e6ff; }
 .cin-dialog .cin-foot { border-top:1px solid #264873; background:#061329; }
-.cin-dialog .cin-hint { font:13px/1.55 var(--g14); text-align:right; word-break:keep-all; color:#c1d1eb; }
+.cin-dialog .cin-hint { display:flex; align-items:center; gap:8px; min-height:44px; font:600 14px/1.45 Pre,sans-serif; word-break:keep-all; color:#d2e2ff; cursor:pointer; }
+.cin-dialog .cin-hint input { width:19px; height:19px; margin:0; flex:none; accent-color:#ffdc78; }
 .cin-dialog .cin-sound { flex-shrink:0; }
 @media(max-width:699px) {
-  .cin-dialog .cin-hint { max-width:17em; font-size:12px; text-wrap:balance; }
+  .cin-dialog .cin-hint { font-size:13px; text-wrap:balance; }
 }
 @media (hover:hover) {
   .cin-dialog button:hover,.cin-open:hover { border-color:#ffdc78; background:#223859; color:#ffdc78; }
@@ -2865,7 +2866,7 @@ html.cin-lock { overflow:hidden; }
   .cin-open { min-height:40px; margin-block:-6px; }
 }
 @media (max-height:520px) and (orientation:landscape) {
-  .cin-dialog[open] { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(230px,1fr); align-content:start; }
+  .cin-dialog[open]:not(.cin-invite) { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(230px,1fr); align-content:start; }
   .cin-dialog .cin-top { grid-column:1/-1; }
   .cin-dialog .cin-screen { grid-column:1; grid-row:2/5; align-self:stretch; display:grid; align-items:center; }
   .cin-dialog video { max-height:calc(100dvh - 84px); }
@@ -2875,6 +2876,30 @@ html.cin-lock { overflow:hidden; }
 
 .lobby > .cin-open { display:flex; align-items:center; justify-content:center; width:100%; min-height:44px; margin:0 0 10px; font:600 15px/22px Pre,sans-serif; color:var(--qtext,#ffdc78); background:var(--quick,#162a48); border:0; border-radius:var(--sm,6px); }
 .lobby > .cin-open::before { border-left-color:currentColor; }
+.cin-invite { width:min(500px,calc(100vw - 24px)); border-radius:10px; overflow-x:hidden; }
+.cin-invite .cin-top { padding:5px 8px 5px 16px; }
+.cin-invite .cin-top h2 { font:16px/1.5 var(--g14); margin:0; }
+.cin-invite .cin-close { font:600 15px/1.4 Pre,sans-serif; padding-inline:10px; }
+.cin-invite .cin-poster { width:100%; display:block; position:relative; border:0; padding:0; background:#030a1b; }
+.cin-invite .cin-poster img { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:contain; }
+.cin-invite .cin-poster:focus-visible { outline-offset:-4px; }
+.cin-invite .cin-duration { position:absolute; right:9px; bottom:8px; padding:1px 7px; background:#020617e6; color:white; border-radius:4px; font:700 13px/1.55 Pre,sans-serif; }
+.cin-invite #cin-invite-help { margin:0; padding:16px 16px 12px; font:500 15px/1.55 Pre,sans-serif; color:#deecff; text-align:center; word-break:keep-all; text-wrap:balance; }
+.cin-invite .cin-actions { display:flex; padding:4px 14px 14px; gap:10px; }
+.cin-invite .cin-actions button { flex:1; min-height:48px; border-radius:6px; padding:8px 3px; font:700 16px/1.4 Pre,sans-serif; }
+.cin-invite .cin-actions .cin-never { background:#192d4a; color:#dceaff; border:1px solid #405879; }
+.cin-invite .cin-actions .cin-watch { background:#ffda67; color:#08162b; border:1px solid #ffe99e; }
+.cin-invite .cin-watch::before { content:''; display:inline-block; margin-right:8px; border:6px solid transparent; border-left:9px solid currentColor; border-right:0; }
+@media (hover:hover) {
+  .cin-invite .cin-actions button:hover,.cin-invite .cin-poster:hover { filter:brightness(1.12); }
+}
+@media (max-height:480px) and (orientation:landscape) {
+  .cin-invite[open] { display:grid; width:min(680px,calc(100vw - 28px)); grid-template-columns:minmax(0,1.2fr) minmax(212px,1fr); align-items:center; }
+  .cin-invite .cin-poster { grid-row:2/4; grid-column:1; }
+  .cin-invite #cin-invite-help { padding:8px 10px; font-size:14px; }
+  .cin-invite .cin-actions { padding:4px 10px 10px; gap:6px; }
+  .cin-invite .cin-actions button { font-size:14px; }
+}
 
 /* THUG 페이지 스킨. 기본 화면은 data-skin 없음. 스킨별 변경은 공통 규칙 뒤에 둔다. */
 @font-face {font-family:Pre;src:url(fonts/PretendardVariable.woff2) format('woff2');font-weight:100 900;font-display:swap}
@@ -22967,24 +22992,23 @@ const RW = (() => {
 
 /* 채널 입장 영상. 채널을 다시 그려도 재생 중인 창과 위치는 유지한다. */
 const THUG_CINEMA = (() => {
-  const playlist=[{"id":"tour","title":"스타크래프트 클랜 THUG","duration":"0:40","src":"assets/cinema/tour-1bfdcadad242.mp4","poster":"assets/cinema/tour-f1b7e02a4eca.webp"},{"id":"loot","title":"한 판만 더? 내전 뽑기와 주간 빙고","duration":"0:38","src":"assets/cinema/loot-fca0911eff42.mp4","poster":"assets/cinema/loot-cfc057264075.webp"}];
-  // Show once per browser. Replacing the video or turning the calendar must not reset this.
-  const key = 'thug.cinema.seen';
-  const seen = () => {
-    if (store.get(key,false) || store.get('thug.cinema.skip','')) return true;
-    try { return sessionStorage.getItem(key)==='1'; } catch { return false; }
-  };
-  const remember = () => {
-    if (!store.set(key,true)) {
-      try { sessionStorage.setItem(key,'1'); } catch { /* pending is already false in this tab */ }
-    }
-  };
+  const playlist=[{"id":"tour","title":"스타크래프트 클랜 THUG","duration":"0:40","src":"assets/cinema/tour-497ec112da4c.mp4","poster":"assets/cinema/tour-19194c22e88f.webp"},{"id":"loot","title":"한 판만 더? 내전 뽑기와 주간 빙고","duration":"0:38","src":"assets/cinema/loot-fca0911eff42.mp4","poster":"assets/cinema/loot-cfc057264075.webp"}];
+  // The previous 'seen' flag was automatic, not an opt-out.
+  const preference = 'thug.cinema.hideNotice', session = 'thug.cinema.noticeSession';
+  const hidden = () => store.get(preference,false) === true;
+  function seen() {
+    if (hidden()) return true;
+    try { return sessionStorage.getItem(session)==='1'; } catch { return false; }
+  }
+  function rememberSession() {
+    try { sessionStorage.setItem(session,'1'); } catch { /* in-memory pending flag still works */ }
+  }
   const transfer = () => !!window.THUG_LIVE?.linkIn || /^#(?:key|move)=/.test(location.hash);
   const busy = () => transfer() || document.querySelector('dialog[open],[role=dialog]:not([hidden]),.inst-ov,.cd-ov,#gate:not([hidden])');
   const manual = () => navigator.connection?.saveData || matchMedia('(prefers-reduced-motion: reduce), (prefers-reduced-data: reduce)').matches;
   const button = (cls,label,fn) => h('button',{type:'button',class:'cin-'+cls,onclick:fn},label);
   let pending = /^#?(channel|me)?$/.test(location.hash) && !transfer() && new URLSearchParams(location.search).get('install') !== '1';
-  let trigger, dismiss;
+  let trigger, dismiss, retry;
   const compact = matchMedia('(max-width: 999px)');
   function placeButton(view) {
     const row = view.querySelector('.p-news .pnl-r');
@@ -22996,28 +23020,81 @@ const THUG_CINEMA = (() => {
     if (view?.isConnected) placeButton(view);
   });
 
-  function show(auto) {
-    if (dismiss || busy() || !trigger?.isConnected) return;
-    pending = false;
-    const dlg = h('dialog',{class:'cin-dialog','aria-labelledby':'cin-heading','aria-modal':'true'});
-    const player = h('video',{controls:true, muted:true, playsinline:true,'webkit-playsinline':true,preload:'none'});
-    player.defaultMuted = player.muted = true;
-    let index = 0, active = true, timer, run = 0;
-    const close = (restore=true) => {
-      if (!active) return;
-      active = false;
-      clearTimeout(timer);
+  function openDialog(dlg,close,focus) {
+    const leave = () => close(false);
+    dismiss = leave;
+    dlg.oncancel = e=>{ e.preventDefault(); close(); };
+    dlg.onclose = () => close();
+    dlg.onkeydown = e=>{
+      if(e.key==='Escape'){e.preventDefault();close();return;}
+      if(e.key!=='Tab'||dlg.showModal)return;
+      const nodes=Array.from(dlg.querySelectorAll('button,input,video[controls]')).filter(el=>!el.hidden&&!el.disabled);
+      const first=nodes[0],last=nodes[nodes.length-1];
+      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+    };
+    document.body.append(dlg);
+    if (dlg.showModal) dlg.showModal();
+    else { dlg.setAttribute('open',''); dlg.setAttribute('role','dialog'); }
+    document.documentElement.classList.add('cin-lock');
+    window.addEventListener('pagehide',leave);
+    focus.focus({preventScroll:true});
+    return (restore)=>{
       window.removeEventListener('pagehide',leave);
-      player.pause();
-      player.removeAttribute('src');
-      player.load();
+      dlg.onclose = null;
       if (dlg.open) dlg.close?.();
       dlg.remove();
       document.documentElement.classList.remove('cin-lock');
       dismiss = null;
       if (restore && trigger?.isConnected) trigger.focus({preventScroll:true});
     };
-    const leave = () => close(false);
+  }
+
+  function invite() {
+    const dlg = h('dialog',{class:'cin-dialog cin-invite','aria-labelledby':'cin-invite-label','aria-describedby':'cin-invite-help','aria-modal':'true'});
+    let cleanup;
+    function close(restore=true) {
+      if (!cleanup) return;
+      const finish=cleanup;cleanup=null;finish(restore);
+    }
+    const watch=()=>{close(false);show();};
+    const done=button('close','닫기',()=>close());
+    const playNow=button('watch','영상 보기',watch);
+    const poster=button('poster',h('img',{src:playlist[0].poster,alt:'',width:960,height:540}),watch);
+    poster.setAttribute('aria-label',playlist[0].title+' 재생');
+    poster.append(h('span',{class:'cin-duration'},playlist[0].duration));
+    const help=h('p',{id:'cin-invite-help'},'나중에 보려면 채널에서 ‘소개 영상’을 누르세요.');
+    const never=button('never','다시 보지 않기',()=>{
+      if(store.set(preference,true)){close();return;}
+      help.setAttribute('role','status');
+      help.textContent='이 브라우저에서는 설정을 저장할 수 없습니다. 이번 접속 동안만 알림을 숨깁니다.';
+      never.hidden=true;
+      done.focus({preventScroll:true});
+    });
+    dlg.append(h('div',{class:'cin-top'},h('h2',{id:'cin-invite-label'},'떠그 소개 영상'),done),
+      poster,help,h('div',{class:'cin-actions'},never,playNow));
+    cleanup=openDialog(dlg,close,playNow);
+    rememberSession();
+  }
+
+  function show() {
+    if (dismiss || busy() || !trigger?.isConnected) return;
+    pending = false;
+    clearTimeout(retry);
+    rememberSession();
+    const dlg = h('dialog',{class:'cin-dialog','aria-labelledby':'cin-heading','aria-modal':'true'});
+    const player = h('video',{controls:true, muted:true, playsinline:true,'webkit-playsinline':true,preload:'none'});
+    player.defaultMuted = player.muted = true;
+    let index = 0, active = true, timer, run = 0, cleanup;
+    const close = (restore=true) => {
+      if (!active) return;
+      active = false;
+      clearTimeout(timer);
+      player.pause();
+      player.removeAttribute('src');
+      player.load();
+      cleanup?.(restore);
+    };
     const done = button('close','닫기',()=>close());
     const sound = button('sound','소리 켜기',()=>{
       const enable = player.muted || !player.volume;
@@ -23025,8 +23102,16 @@ const THUG_CINEMA = (() => {
       player.muted = !enable;
       if (player.paused) play();
     });
-    const hint = h('span',{class:'cin-hint'},'다시 보려면 채널에서 ‘소개 영상’을 누르세요.');
+    const toggle=h('input',{type:'checkbox'});
+    toggle.checked=hidden();
+    const hint=h('label',{class:'cin-hint'},toggle,'접속할 때 영상 알림 숨기기');
     const status = h('p',{class:'cin-status',role:'status'});
+    toggle.onchange=()=>{
+      if (!store.set(preference,toggle.checked)) {
+        toggle.checked=hidden();
+        status.textContent='이 브라우저에서는 알림 설정을 저장할 수 없습니다.';
+      }
+    };
     const start = button('start','▶ 재생',()=>play());
     const items = playlist.map((item,i)=>{
       const b = button('item',h('span',null,item.title),()=>select(i,true));
@@ -23086,39 +23171,36 @@ const THUG_CINEMA = (() => {
       h('div',{class:'cin-list',role:'group','aria-label':'재생할 영상 선택'},items),
       h('div',{class:'cin-foot'},sound,hint)
     );
-    dlg.oncancel = e=>{ e.preventDefault(); close(); };
-    dlg.onclose = () => close();
-    dlg.onkeydown = e=>{ if (e.key === 'Escape') { e.preventDefault(); close(); } };
-    document.body.append(dlg);
-    if (dlg.showModal) dlg.showModal();
-    else { dlg.setAttribute('open',''); dlg.setAttribute('role','dialog'); }
-    if (dlg.isConnected && dlg.hasAttribute('open')) remember();
-    document.documentElement.classList.add('cin-lock');
-    window.addEventListener('pagehide',leave);
-    dismiss = leave;
-    done.focus({preventScroll:true});
-    select(0,!auto || !manual());
+    cleanup=openDialog(dlg,close,done);
+    select(0,true);
+  }
+
+  function suggest(remaining=24) {
+    if(!pending || !trigger?.isConnected || seen() || transfer() || !/^#?(channel)?$/.test(location.hash))return;
+    if(busy()){
+      if(remaining>0) retry=setTimeout(()=>suggest(remaining-1),240);
+      return;
+    }
+    if(document.activeElement?.matches('input,textarea,select,[contenteditable=true]'))return;
+    pending=false;
+    invite();
   }
 
   function mount(view,tab,path) {
+    clearTimeout(retry);
     if (transfer()) { pending = false; dismiss?.(); return; }
     if (!playlist.length || path !== 'channel' || tab !== 'channel' || !view.matches('.lobby')) {
+      pending=false;
       dismiss?.();
       return;
     }
     trigger = view.querySelector('.cin-open');
     if (!trigger) {
-      trigger = button('open','소개 영상',()=>show(false));
+      trigger = button('open','소개 영상',show);
       trigger.setAttribute('aria-haspopup','dialog');
       placeButton(view);
     }
-    if (!pending) return;
-    pending = false;
-    requestAnimationFrame(()=>{
-      if (!/^#?(channel)?$/.test(location.hash) || seen() ||
-          document.activeElement?.matches('input,textarea,select,[contenteditable=true]')) return;
-      show(true);
-    });
+    if(pending) requestAnimationFrame(()=>suggest());
   }
   return {mount};
 })();
@@ -24029,7 +24111,7 @@ const THUG_CINEMA = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "32124f5517"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "06e7d984d9"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
