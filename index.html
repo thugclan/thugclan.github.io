@@ -22706,6 +22706,203 @@ const ST = (() => {
   return { flow, view, eloSeries, canvas };
 })();
 
+/* Live internal rewards. Only the authenticated RPC issues, spends or equips items.
+   The transient view never calculates balances, identity or entitlement. */
+const RW = (() => {
+  const scriptPath = 'assets/rewards-77a50bbfe593.js';
+  const css = ":host{display:block;margin:0 0 14px;container-type:inline-size;color:#f1f6ff;font-family:\"Galmuri14\",\"Malgun Gothic\",sans-serif}\n*{box-sizing:border-box}.rewards{display:grid;grid-template-columns:minmax(245px,1fr) 1fr 1fr;gap:10px;padding:11px;background:#132749;border-radius:12px;line-height:1.5}\n.person,.idcard{display:flex;flex-wrap:wrap;align-content:center;align-items:center;gap:3px 12px;min-width:0}.person{padding:0 7px;flex-wrap:nowrap}.idcard{flex:1}\n.person .look{width:108px;aspect-ratio:16/9;flex:none;position:relative;display:block;overflow:hidden;border-radius:6px;padding:0;line-height:0}\n.look img{display:block;height:100%;width:600%;max-width:none;image-rendering:pixelated;animation:motion 4.5s steps(6,end) infinite}\n@keyframes motion{to{transform:translateX(-100%)}}\n@media(prefers-reduced-motion:reduce){.look img{animation:none}}\n@container(max-width:560px){.idcard{gap:2px 7px}.person.equipped{flex-wrap:nowrap!important}.person.equipped .details{margin-left:0}.person .look{width:89px}}\nbutton{font:inherit;cursor:pointer;color:inherit;background:#20395e;border:0;letter-spacing:-.03em;min-width:0;min-height:40px}\nbutton:focus-visible{outline:3px solid #ffdc75;outline-offset:2px}\nsmall,.description span{color:#c0d5ef;font-family:\"Galmuri11\",\"Malgun Gothic\",sans-serif;font-size:13px}\nsmall{width:100%;color:#92efdb}.person strong{font-size:16px}.details{background:transparent;font-size:14px;padding:0 2px;color:#a6d8ff}\n.draw,.board{border-radius:9px;display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:18px;padding:5px 16px;min-height:72px}\n.draw:hover,.board:hover{background:#31507c}.details:hover{color:white}\n.draw b,.board b{font-size:17px;color:#ffdb89}.board b{color:#7ff2ce}\n.description{display:flex;flex-direction:column;gap:2px}\n.monitor,.blocks{display:grid;place-content:center;width:55px;flex:none}\n.blocks{grid-template-columns:repeat(3,11px);gap:3px}.blocks i{width:11px;height:11px;background:#4c6187;border-radius:2px}.blocks .lit{background:#68edc6}\n@container(max-width:960px){.rewards{grid-template-columns:1fr 1fr}.person{grid-column:1/-1;display:flex;flex-wrap:wrap}.details{margin-left:auto;min-height:32px}.person small{width:auto}.draw,.board{gap:10px}}\n@container(max-width:560px){.rewards{padding:9px;gap:7px}.person{padding:0 3px;gap:4px 6px}.person small{width:100%;font-size:12px}.draw,.board{padding:8px;min-height:75px;align-items:center;flex-direction:column;text-align:center;gap:2px}.monitor,.blocks{height:40px}.monitor svg{height:43px}.blocks{gap:2px;grid-template-columns:repeat(3,9px)}.blocks i{width:9px;height:9px}.person strong,.draw b,.board b{font-size:14px}.description span,.details{font-size:12px}}\n\n\n.entry{width:100%;min-height:48px;padding:8px 10px;border-radius:10px;font-size:15px;color:#8ef4e4}\n.look canvas{width:100%;display:block;image-rendering:pixelated}\n:host{margin:0 0 12px} :host:has(.waiting){margin:0}\n@container(max-width:560px){.description b{white-space:normal}.idcard{flex-wrap:wrap}.person .details{margin-left:0}.person small{font-size:12px}}\n";
+  const mk = (tag,cl,txt) => {
+    const n=document.createElement(tag);
+    if(cl)n.className=cl;
+    if(txt!=null)n.textContent=txt;
+    if(tag==='button')n.type='button';
+    return n;
+  };
+  const err = {pass:'입장 상태가 만료됐습니다. 다시 입장해 주세요.',member:'활동 회원만 보상을 받을 수 있습니다.',key:'본인 확인을 마친 뒤 다시 시도해 주세요.',
+    data:'선택한 내용을 다시 확인해 주세요.',empty:'남은 뽑기권이 없습니다.',shards:'조각이 부족합니다.',locked:'보유한 아이템만 저장할 수 있습니다.',
+    item:'이미 받은 아이템이거나 선택할 수 없는 아이템입니다.',proof:'경기와 달성 내용을 3자 이상 적어 주세요.',closed:'내전 보상은 곧 열립니다.',
+    stale:'다른 창에서 보상이 바뀌었습니다. 닫고 다시 열어 주세요.',conflict:'이 요청은 이미 처리됐습니다. 보상을 다시 열어 주세요.'};
+  const desc={play3:['내전 3판','일반권 1장'],play5:['내전 5판','일반권 1장'],play10:['내전 10판','고급권 1장'],play20:['내전 20판','조각 1개'],two:['빙고 2칸','조각 1개'],one:['빙고 1줄','조각 1개'],three:['빙고 3줄','조각 1개'],all:['빙고 9칸','왕관 7일']};
+  const week = n => {
+    const short = d=>d.toISOString().slice(5,10).replace('-','/');
+    const t=Date.parse(n+'T00:00:00Z');return short(new Date(t))+' ~ '+short(new Date(t+518400000));
+  };
+  const profile = p=>({nick:p.short||p.name,race:p.main||'T',key:CH.of(p)});
+  function unpack(p,r){
+    const start=new Date(Date.parse(r.since)+32400000).toISOString().slice(0,16).replace('T',' ');
+    return {...r,...profile(p),normal:r.normal||0,gold:r.gold||0,shards:r.shards||0,miss:r.miss||0,inv:r.inv||[],history:r.history||[],
+      week:week(r.monday),since:start+' (한국 시간) 이후 시작한 클랜 내전부터 집계합니다.',
+      credits:(r.credits||[]).map(o=>({title:desc[o.code][0],label:desc[o.code][1],week:week(o.monday)}))}
+  }
+  let assets=null,active=null,session=null;
+  const load=()=>{
+    if(!assets)assets=new Promise((resolve,reject)=>{
+      const s=mk('script');
+      s.src=new URL(scriptPath,location.href).href;
+      s.async=true;s.onload=()=>{const a=window.THUG_REWARD_ART;if(!a||!window.THUG_REWARDS_VIEW){reject();return}a.ready.then(()=>resolve(a),reject)};
+      s.onerror=()=>reject();document.head.append(s)
+    }).catch(()=>{assets=null;throw Error('아이템 그림을 불러오지 못했습니다. 다시 열어 주세요.')});
+    return assets
+  };
+  function same(ctx){return ctx.host.isConnected&&ctx.identity===ME.nameLc()&&ctx.pid===ctx.p.id}
+  const pending=new Map();
+  async function remote(ctx,op='read',payload={}){
+    if(!same(ctx))throw Error(err.key);
+    const pid=ctx.pid;
+    if(op!=='read'&&op!=='honor'&&!ctx.data?.can)throw Error(err.key);
+    let request=null,arg=payload;
+    if(op!=='read'){
+      arg={...payload,revision:ctx.data.revision||0};
+      const tag=JSON.stringify([ctx.identity,pid,op,arg]);
+      request=pending.get(tag)||crypto.randomUUID();pending.set(tag,request);
+    }
+    let r=await LIVE.rewardCall(pid,op,arg,request);
+    if(!r&&request&&same(ctx))r=await LIVE.rewardCall(pid,op,arg,request);
+    if(!r)throw Error(request?'처리 결과를 받지 못했습니다. 창을 다시 열어 획득 내역을 확인해 주세요.':'보상을 불러오지 못했습니다. 다시 시도해 주세요.');
+    if(request)pending.delete(JSON.stringify([ctx.identity,pid,op,arg]));
+    if(!same(ctx))throw Error(err.key);
+    if(!r.ok||r.pid!==pid){const ex=Error(err[r.reason]||err.data);ex.reason=r.reason;throw ex}
+    return unpack(ctx.p,r)
+  }
+  function close(){
+    if(!active)return;
+    const box=active;active=null;
+    if(RW.redraw){const fn=RW.redraw;RW.redraw=null;queueMicrotask(fn)}
+    try{box.handle?.destroy()}finally{box.el.close();box.el.remove();box.origin?.focus?.({preventScroll:true})}
+  }
+  window.addEventListener('hashchange',close);
+  window.addEventListener('thug:me',()=>{if(active&&!same(active.ctx))close()});
+  function windowFor(ctx){
+    close();
+    const origin=document.activeElement;
+    const d=mk('dialog');d.id='thug-loot';d.setAttribute('aria-label','내전 보상');
+    d.style.cssText='border:0;box-sizing:border-box;color:#eff6ff;background:#0b1526;width:min(1240px,100vw);height:96dvh;max-height:96dvh;max-width:100vw;overflow:hidden;padding:0;margin:auto;border-radius:12px';
+    const h=mk('div');h.style.cssText='height:100%;width:100%;overflow:hidden';d.append(h);
+    const root=h.attachShadow({mode:'open'}), style=mk('style'), view=mk('div');
+    style.textContent=':host{font-family:Galmuri14,"Malgun Gothic",sans-serif;color:#eff6ff}.waiting{padding:30px;font-size:16px}.waiting button{background:#285178;padding:10px;border:none;color:white;border-radius:8px;font:inherit}';
+    view.style.cssText='height:100%;width:100%;overflow:auto';root.append(style,view);
+    const box=active={ctx,el:d,view,origin};d.addEventListener('cancel',e=>{e.preventDefault();close()});
+    d.onclick=e=>{if(e.target===d)close()};document.body.append(d);d.showModal();return box
+  }
+  function message(box,txt){
+    const wrap=mk('div','waiting'),b=mk('button','','닫기');
+    b.onclick=close;wrap.append(mk('p','',txt),b);box.view.replaceChildren(wrap)
+  }
+  async function open(ctx,pane){
+    if(!same(ctx))return;
+    const box=windowFor(ctx);message(box,'보상과 아이템을 불러오는 중입니다.');
+    try{
+      const [art,data]=await Promise.all([load(),remote(ctx)]);
+      if(active!==box||!same(ctx))return;
+      apply(ctx,data);
+      if(pane==='honor'&&data.master){honor(box,ctx,art);return}
+      box.view.replaceChildren(mk("style","",window.THUG_REWARDS_STYLE));
+      box.handle=window.THUG_REWARDS_VIEW.mount(box.view,{art,data,pane,close,act:async(op,payload)=>{
+        if(active!==box||!same(ctx))throw Error(err.key);
+        if(!['draw','exchange','equip'].includes(op)||!ctx.data.can)throw Error(err.key);
+        if(ctx.busy)throw Error('앞선 요청을 처리하고 있습니다.');
+        ctx.busy=true;
+        try{const d=await remote(ctx,op,payload);apply(ctx,d);return d}
+        finally{ctx.busy=false}
+      }})
+    }catch(e){if(active===box)message(box,e instanceof TypeError?'보상 창을 열 수 없습니다. 다시 시도해 주세요.':e.message)}
+  }
+  function honor(box,ctx,art){
+    const card=mk('div','waiting'),select=mk('select'),proof=mk('input'),status=mk('p'),cancel=mk('button','','닫기'),submit=mk('button','','내용 확인'),rule=mk('p');
+    for(const i of art.items.filter(x=>x.grade===5))select.add(new Option(i.name,i.id));
+    proof.placeholder='공식 대회명, 경기 날짜와 달성 내용';proof.maxLength=160;
+    for(const field of [proof,select])field.style.cssText='display:block;padding:12px;width:100%;max-width:540px;color:#fff;background:#182e49;border:solid 1px #445e88;font:inherit;box-sizing:border-box;margin:16px 0';
+    card.style.cssText='max-width:610px;margin:auto;line-height:1.65';
+    const name=ctx.data.nick;let confirmed=false;const undo=()=>{confirmed=false;submit.textContent='내용 확인';status.textContent='';rule.textContent=art.items[+select.value].effect};
+    proof.oninput=select.onchange=undo;undo();cancel.onclick=close;
+    submit.onclick=async()=>{
+      if(proof.value.trim().length<3){status.textContent=err.proof;return}
+      if(!confirmed){status.textContent=name+' 님에게 '+art.items[+select.value].name+'을 지급합니다. 경기일과 조건을 확인하셨나요?';submit.textContent='확인하고 지급';confirmed=true;return}
+      submit.disabled=select.disabled=proof.disabled=true;
+      try{
+        const d=await remote(ctx,'honor',{id:+select.value,proof:proof.value.trim()});apply(ctx,d);status.textContent=name+' 님의 수집함에 지급했습니다.';submit.hidden=true
+      }catch(e){status.textContent=e.message;submit.disabled=select.disabled=proof.disabled=false}
+    };
+    card.append(mk('h2','','방장 전용 · '+name+' 명예 아이템'),mk('p','',ctx.data.since+' 이전 기록은 제외하세요.'),select,rule,proof,status,submit,document.createTextNode('　'),cancel);box.view.replaceChildren(card)
+  }
+  const limits=[1,1,1,2,3,2,1,2,1],lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  function apply(ctx,data){
+    ctx.data=data;
+    if(!same(ctx))return;
+    const inner=ctx.root,wrap=mk('div','rewards'),person=mk('div','person'),idcard=mk('div','idcard');
+    const on=data.progress.map((v,i)=>v>=limits[i]),rows=lines.filter(a=>a.every(i=>on[i])).length,n=data.progress[4];
+    let tip=[[3,'일반권'],[5,'일반권'],[10,'고급권'],[20,'조각']].find(([v])=>v>n);
+    const label=mk('small','',data.week+'　·　내전 '+n+'판');
+    const title=mk('strong','',data.nick);
+    const link=mk('button','details',data.can?'내 보상 보기 →':'착용 모습 보기 →');
+    link.onclick=()=>open(ctx,data.can?'hub':'room');
+    idcard.append(label,title,link);
+    if(data.master&&ctx.profile){
+      const give=mk('button','details','명예 지급');give.onclick=()=>open(ctx,'honor');idcard.append(give)
+    }
+    const hasLook=Object.keys(data.look||{}).length||data.until;
+    if(hasLook){
+      const btn=mk('button','look'),c=mk('canvas');
+      btn.setAttribute('aria-label',data.nick+' 라커룸');btn.onclick=()=>open(ctx,'room');
+      c.width=320;c.height=180;btn.append(c);person.append(btn);person.classList.add('equipped');
+      load().then(a=>{
+        let last=0;
+        function tick(t){
+          if(!c.isConnected)return;
+          if(!document.hidden&&!active&&t-last>120&&c.getBoundingClientRect().bottom>=0){
+            last=t;a.frame(c,data.key,{name:data.nick,race:data.race},data.look,t/1000,!!data.until,null)
+          }
+          if(!last||!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(tick)
+        }
+        requestAnimationFrame(tick)
+      }).catch(()=>btn.remove())
+    }
+    person.append(idcard);
+    const draw=mk('button','draw'),monitor=mk('div','monitor');
+    monitor.innerHTML='<svg viewBox="0 0 36 32" width="55" height="49" aria-hidden="true" shape-rendering="crispEdges"><path fill="#070d24" d="M4 3H32v2h2v21h-6v3H8v-3H2V5h2Z"/><path fill="#d5943a" d="M4 5H32v19H4Z"/><path fill="#ffd990" d="M4 5H32v3H4ZM4 22H32v2H4Z"/><path fill="#12285b" d="M6 8H30v13H6Z"/><path fill="#6decff" d="M8 9h9v1h-7v3H8Z"/><path fill="#ffdf75" d="M17 9h2v3h3v1h2v1h-2v2h-1v3h-2v-2h-2v2h-2v-3h-1v-2h-2v-1h2v-1h3Z"/><path fill="#fff0cd" d="M17 12h2v3h-2Z"/></svg>';
+    const desc=mk('div','description');
+    desc.append(mk('b','',data.can?'내전 뽑기　'+(data.normal+data.gold)+'장':'아이템 도감'),mk('span','',data.can?(tip?tip[1]+'까지 '+(tip[0]-n)+'판':'판수 보상 완료'):'의상 · 장비 · 동작'));
+    draw.append(monitor,desc);draw.onclick=()=>open(ctx,data.can?'draw':'room');
+    const grid=mk('button','board'),blocks=mk('div','blocks');
+    blocks.setAttribute('aria-hidden','true');on.forEach(v=>blocks.append(mk('i',v?'lit':'')));
+    const txt=mk('div','description');
+    txt.append(mk('b','','주간 빙고　'+rows+'줄'),mk('span','',on.filter(Boolean).length+'/9칸'+(data.can?' · 조각 '+data.shards+'개':'')+(data.until?' · 왕관':'')));
+    grid.append(blocks,txt);grid.onclick=()=>open(ctx,'week');
+    wrap.append(person,draw,grid);inner.replaceChildren(wrap)
+  }
+  function mount(parentNode,p,pf){
+    if(!LIVE||typeof LIVE.rewardCall!=='function')return;
+    const host=mk('section');host.id='thug-rewards-mount';host.setAttribute('aria-label','내전 뽑기와 주간 빙고');
+    host.style.cssText='display:block;width:100%;min-width:0';
+    parentNode.prepend(host);
+    const shade=host.attachShadow({mode:'open'}),sheet=mk('style'),root=mk('div');
+    sheet.textContent=css;shade.append(sheet,root);
+    const row=mk('button','entry','내전 뽑기 · 주간 빙고　불러오는 중');root.append(row);
+    if(!p||!p.id){
+      if(pf){host.remove();return}
+      row.textContent='내전 뽑기 · 주간 빙고　본인 확인 후 내 보상 보기 →';
+      row.onclick=()=>{location.hash='me'};return
+    }
+    const ctx={host,p,pid:p.id,root,profile:pf,identity:ME.nameLc(),busy:false};
+    const read=async()=>{
+      if(!same(ctx)||ctx.busy||active)return;
+      try{
+        const version=ctx.data?.revision;
+        const d=await remote(ctx);
+        if(same(ctx)&&version===ctx.data?.revision&&!ctx.busy)apply(ctx,d)
+      }catch(e){
+        if(!same(ctx))return;
+        if(e.reason==='member'||e.reason==='closed'){root.replaceChildren();return}
+        if(ctx.data)return;
+        row.textContent='내전 보상　·　'+e.message+'　다시 확인';row.onclick=read
+      }
+    };
+    const timer=setInterval(()=>{if(!host.isConnected){clearInterval(timer);return}if(!document.hidden)read()},90000);
+    read()
+  }
+  return {mount,isOpen:()=>!!active,close}
+})();
+
 /* THUG 클랜 — 입장, 채널 줄, 메뉴, 화면 바꾸기 */
 (() => {
   const iconCache = new Map();
@@ -23356,6 +23553,10 @@ const ST = (() => {
 
   // 화면 그리기. 한 화면이 오류를 내도 빈 화면으로 멈추지 않고 채널을 그림(12/10 레드팀 M1)
   function route(opt = {}) {
+    if (typeof RW!=='undefined' && RW.isOpen()) {
+      if(opt.keep){ RW.redraw=()=>route({keep:true});return; }
+      RW.redraw=null; RW.close();
+    }
     // 이미지 저장 중 전적이나 클랜 기록이 갱신되면 닫은 뒤 최신 명단으로 바꾼다.
     if (opt.keep && document.querySelector('.cd-ov') && refreshProfileWhenReady(hashNow())) return;
     try { routeIn(opt); } catch (e) {
@@ -23386,6 +23587,13 @@ const ST = (() => {
     }
     markMeBtn();
     if (tab === 'channel' && view.matches('.lobby')) showParticipation(view);
+    if (typeof RW!=='undefined' && LIVE) {
+      const path=hashNow()||'channel', member=path.startsWith('p--')?DB.byId.get(path.slice(3)):null;
+      if(member||['channel','me','look'].includes(path)){
+        try { RW.mount(document.getElementById('view'),member||DB.byId.get(myPid()),!!member); }
+        catch (error) { console.error(error); }
+      }
+    }
   }
 
   // 펼쳐 둔 칸: 순서와 제목으로 적어 두었다가 다시 그린 화면에서 같은 칸을 펼친다
@@ -23597,7 +23805,7 @@ const ST = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "a05e4a1ad8"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "102c0c0475"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
@@ -23843,6 +24051,16 @@ const ST = (() => {
     },
     // 읽기 함수의 p_token: 입장 통행증, 없으면 운영진 통행증
     token: () => passTok() || ((adminPass() || {}).token || null),
+    async rewardCall(pid, action, payload, request) {
+      const token=live.token(),key=keyOf()||null;
+      if(!token||live.offline)return {ok:false,reason:'pass'};
+      try {
+        const r=await call('thug_rewards',{p_token:token,p_key:key,p_pid:pid,p_action:action,p_payload:payload,p_request:request});
+        if(token!==live.token()||key!==(keyOf()||null))return {ok:false,reason:'key'};
+        if(r?.reason==='key')live.refreshMe();
+        return r;
+      }catch{return null}
+    },
     async awardPoll(y, kind = null, target = null) {
       const token = live.token(), key = keyOf() || null;
       if (!token) return { ok: false, reason: 'pass' };
