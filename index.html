@@ -2839,7 +2839,17 @@ html.cin-lock { overflow:hidden; }
 .cin-dialog .cin-close { background:transparent; border-color:transparent; }
 .cin-dialog .cin-close::after { content:" ×"; color:#93dfff; }
 .cin-dialog .cin-screen { position:relative; background:#020712; }
-.cin-dialog video { display:block; width:100%; aspect-ratio:16/9; max-height:calc(100vh - 255px); max-height:max(152px,calc(100dvh - 255px)); object-fit:contain; }
+.cin-dialog video { display:block; width:100%; aspect-ratio:16/9; max-height:calc(100vh - 310px); max-height:max(152px,calc(100dvh - 310px)); object-fit:contain; }
+.cin-dialog .cin-chat {
+  display:flex; align-items:center; justify-content:center; gap:10px; min-height:48px;
+  padding:0 8px; background:#fee500; color:#211a13; text-decoration:none;
+  font:800 clamp(14px,3.9vw,17px)/1.4 Pre,sans-serif; word-break:keep-all;
+}
+.cin-chat .cin-bubble { width:21px; height:16px; flex:none; border-radius:50%; background:currentColor; position:relative; }
+.cin-chat .cin-bubble::after { content:""; position:absolute; width:7px; height:6px; bottom:-3px; left:3px; background:currentColor; clip-path:polygon(20% 0,100% 0,0 100%); }
+.cin-dialog .cin-chat::after { content:""; width:7px; height:7px; border:solid currentColor; border-width:2px 2px 0 0; transform:rotate(45deg); }
+.cin-dialog .cin-chat:focus-visible { outline:3px solid #291e11; outline-offset:-5px; }
+.cin-dialog .cin-chat:active { background:#edcf00; }
 .cin-dialog video:fullscreen { width:100%; height:100%; max-height:none; }
 .cin-dialog .cin-start { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:#ffdc78; border-color:#fff0bb; color:#091831; min-width:110px; }
 .cin-dialog .cin-status:not(:empty) { padding:8px 12px 0; color:#ffdc78; }
@@ -2868,8 +2878,9 @@ html.cin-lock { overflow:hidden; }
 @media (max-height:520px) and (orientation:landscape) {
   .cin-dialog[open]:not(.cin-invite) { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(230px,1fr); align-content:start; }
   .cin-dialog .cin-top { grid-column:1/-1; }
-  .cin-dialog .cin-screen { grid-column:1; grid-row:2/5; align-self:stretch; display:grid; align-items:center; }
-  .cin-dialog video { max-height:calc(100dvh - 84px); }
+  .cin-dialog .cin-media { grid-column:1; grid-row:2/5; align-self:center; min-width:0; }
+  .cin-dialog .cin-chat { min-height:44px; font-size:14px; gap:7px; }
+  .cin-dialog video { max-height:calc(100vh - 128px); max-height:calc(100dvh - 128px); }
   .cin-dialog .cin-list { padding-block:6px; }
   .cin-dialog .cin-status,.cin-dialog .cin-list,.cin-dialog .cin-foot { grid-column:2; }
 }
@@ -23028,7 +23039,7 @@ const THUG_CINEMA = (() => {
     dlg.onkeydown = e=>{
       if(e.key==='Escape'){e.preventDefault();close();return;}
       if(e.key!=='Tab'||dlg.showModal)return;
-      const nodes=Array.from(dlg.querySelectorAll('button,input,video[controls]')).filter(el=>!el.hidden&&!el.disabled);
+      const nodes=Array.from(dlg.querySelectorAll('button,a[href],input,video[controls]')).filter(el=>!el.hidden&&!el.disabled);
       const first=nodes[0],last=nodes[nodes.length-1];
       if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
       else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
@@ -23113,6 +23124,12 @@ const THUG_CINEMA = (() => {
       }
     };
     const start = button('start','▶ 재생',()=>play());
+    const chat = h('a',{
+      class:'cin-chat',href:'https://open.kakao.com/o/ghmvjhAi',
+      target:'_blank',rel:'noopener noreferrer',
+      'aria-label':'카카오톡 오픈채팅 바로가기 (새 창)',
+      onclick:()=>player.pause()
+    },h('span',{class:'cin-bubble','aria-hidden':'true'}),'카카오톡 오픈채팅 바로가기');
     const items = playlist.map((item,i)=>{
       const b = button('item',h('span',null,item.title),()=>select(i,true));
       b.prepend(h('span',{class:'cin-no','aria-hidden':'true'},String(i+1).padStart(2,'0')));
@@ -23167,7 +23184,7 @@ const THUG_CINEMA = (() => {
     };
     dlg.append(
       h('div',{class:'cin-top'},h('h2',{id:'cin-heading'},'떠그 소개 영상'),done),
-      h('div',{class:'cin-screen'},player,start),status,
+      h('div',{class:'cin-media'},h('div',{class:'cin-screen'},player,start),chat),status,
       h('div',{class:'cin-list',role:'group','aria-label':'재생할 영상 선택'},items),
       h('div',{class:'cin-foot'},sound,hint)
     );
@@ -24111,7 +24128,7 @@ const THUG_CINEMA = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "891af38368"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "15d3fc9b4e"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
