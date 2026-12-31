@@ -1214,6 +1214,16 @@ select.field option { background: #0a1530; color: var(--tx); }
 .member-refresh-btn { min-height:40px; min-width:104px; flex-shrink:0; }
 .member-refresh-btn:disabled { opacity:1; color:var(--sub); background:#101d33; border-color:var(--edge-dim); }
 @media(max-width:420px){.member-refresh{padding:10px;gap:9px;} .member-refresh-btn { min-width:96px; }}
+/* 리플레이 올리기(2026-12-31): 래더 갱신 줄 바로 아래의 같은 모양 */
+.rep-up { flex-wrap:wrap; margin-top:2px; outline:2px dashed transparent; outline-offset:-4px; }
+.rep-up.over { outline-color:var(--link); }
+.rep-up .member-refresh-status { flex:1 1 150px; }
+.rep-file { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
+.rep-up .rep-help { flex-basis:100%; margin:0; }
+.rep-list { flex-basis:100%; list-style:none; margin:0; padding:0; font:var(--f-s); }
+.rep-list li { display:flex; gap:10px; padding:5px 0; }
+.rep-list .rep-foe { font-weight:700; min-width:0; overflow-wrap:anywhere; }
+.rep-list .rep-at { margin-left:auto; color:var(--sub); white-space:nowrap; }
 
 /* 촘촘한 목록은 잔선 대신 행의 명도 차이로 구분합니다. */
 :where(.rows > .row:not(.head), .opp-li, .nw-rows > li, .lg-recs > li, .aw-list > li, .adm-keys > li, .me-alts > li, .tbl tbody tr, .cw-row, .adm-m, .lad-id):nth-child(even) {
@@ -5419,12 +5429,14 @@ const MD = (() => {
   // 서열 점수용 원기록을 바꾸지 않고, 시상에서만 실전 내전을 골라 계산한다.
   function counted(g){
     const p=g.p;
-    return !g.lad&&!g.walkover&&(!g.kind||g.kind==='internal')&&p?.length===2&&
+    return !g.lad&&!g.rep&&!g.walkover&&(!g.kind||g.kind==='internal')&&p?.length===2&&
       p[0].id!=null&&p[1].id!=null&&p[0].id!==p[1].id&&
       ((p[0].w===1&&p[1].w===0)||(p[0].w===0&&p[1].w===1));
   }
   // 내전 점수·맞대결·내전 부족·연승에 세는 경기. 클랜원끼리 만난 래더도 세지만 부전승은 겨룬 경기가 아니라 뺀다.
-  const rated = (g) => !!g.internal && g.winner >= 0 && !g.walkover;
+  // 리플레이로 먼저 읽은 경기(g.rep)는 RepMastered에 들어올 때까지 점수·티어·칭호·어워드에 넣지 않고 전적·맞대결·연승 표시에만 씀(met, 2026-12-31)
+  const met = (g) => !!g.internal && g.winner >= 0 && !g.walkover;
+  const rated = (g) => met(g) && !g.rep;
   // 오래된 경기부터 처리한다. 승패 미확정 경기와 부전승은 맞대결 기록과 점수에서 모두 제외한다.
   // 한국 시각 같은 날 같은 두 선수의 반복 경기에만 적용한다. 승패·경기 수는 전부 남긴다.
   function repeatWeight(n) { return n<=5 ? 1 : n<=10 ? .8 : n<=15 ? .6 : .4; }
@@ -5681,7 +5693,7 @@ const MD = (() => {
     return list;
   }
 
-  const YS = { CFG, AW, AWARD_MAX, cleanMap, mapNames, mergeMaps, packAward, openAward, storedLength, dayOf, lastDay, firstDay, daysSince, rated, counted, build, form, awardOk, awardFoe, awards, eloRun, annualRatings, isUpset, upsetRule };
+  const YS = { CFG, AW, AWARD_MAX, cleanMap, mapNames, mergeMaps, packAward, openAward, storedLength, dayOf, lastDay, firstDay, daysSince, met, rated, counted, build, form, awardOk, awardFoe, awards, eloRun, annualRatings, isUpset, upsetRule };
   if (typeof module === 'object' && module && module.exports) module.exports = YS;
   else root.YS = YS;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -5991,7 +6003,7 @@ function buildRecords(S, basisOnly = false, scoresOnly = false, context = null) 
     const p = g.p.map((x) => ({ ...x, id: x.id && byId.has(x.id) ? byId.get(x.id).id : null }));
     const internal = p.length === 2 && p[0].id && p[1].id && p[0].id !== p[1].id;
     const winner = p.findIndex((x) => x.w === 1);
-    return { ...g, i, p, time: Date.parse(g.t), internal, winner, kind: g.lad ? 'ladder' : internal ? 'internal' : 'room' };
+    return { ...g, i, p, time: Date.parse(g.t), internal, winner, kind: g.lad ? 'ladder' : internal ? 'internal' : 'room', ...(g.kind === 'rep' ? { rep: true } : {}) };
   });
   const byPerson = new Map();
   for (const g of games) for (const x of g.p) if (x.id) (byPerson.get(x.id) || byPerson.set(x.id, []).get(x.id)).push(g);
@@ -6019,7 +6031,7 @@ function buildRecords(S, basisOnly = false, scoresOnly = false, context = null) 
   const ownFirst = new Map();
   for (const g of games) {
     const mem = g.p.filter((x) => x.id);
-    if (mem.length !== 1) continue;
+    if (mem.length !== 1 || g.rep) continue;
     const k = String(mem[0].n).toLowerCase();
     if (!ownFirst.has(k) || g.time < ownFirst.get(k)) ownFirst.set(k, g.time);
   }
@@ -6030,7 +6042,7 @@ function buildRecords(S, basisOnly = false, scoresOnly = false, context = null) 
   for (const p of persons) {
     const fs = p.aliases.map((a) => ownFirst.get(String(a).toLowerCase()));
     p.ownFrom = fs.length && fs.every((t) => t != null) ? Math.max(...fs) : null;
-    p.ladN = (byPerson.get(p.id) || []).filter(g => g.lad && g.time >= lrFrom && g.time <= NOW).length;
+    p.ladN = (byPerson.get(p.id) || []).filter(g => g.lad && !g.rep && g.time >= lrFrom && g.time <= NOW).length;
     p.ladBestN = p.ladderIds ? Math.max(p.mmr?.games30 || 0, ...p.ladderIds.filter(a=>a.cur).map(a=>a.n)) : p.ladN;
     p.ladState = p.ladderIds ? (p.mmr ? 'on' : p.ladderHistory ? 'off' : null)
       : !p.mmr ? null : p.ladN >= LR.min ? 'on' : p.daysAgo > LR.days || hasFrom(p, lrFrom) ? 'off' : 'wait';
@@ -6083,7 +6095,7 @@ function buildRecords(S, basisOnly = false, scoresOnly = false, context = null) 
   const pairKey = (a, b) => (a < b ? a + '|' + b : b + '|' + a);
   const h2h = new Map();
   for (const g of games) {
-    if (!season.rated(g)) continue;
+    if (!season.met(g)) continue;
     const k = pairKey(g.p[0].id, g.p[1].id);
     const e = h2h.get(k) || { w: {}, games: [] };
     const wid = g.p[g.winner].id;
@@ -6127,7 +6139,7 @@ function buildRecords(S, basisOnly = false, scoresOnly = false, context = null) 
 
   // 내전 연승(표본 안에서 가장 최근 경기부터)
   for (const p of persons) {
-    const list = (byPerson.get(p.id) || []).filter(season.rated);
+    const list = (byPerson.get(p.id) || []).filter(season.met);
     let s = 0;
     for (const g of list) { if (g.p[g.winner].id === p.id) s++; else break; }
     p.streak = s;
@@ -6148,7 +6160,7 @@ function buildRecords(S, basisOnly = false, scoresOnly = false, context = null) 
     const mine = (byPerson.get(p.id) || []).filter((g) => g.internal);
     p.intN90 = mine.filter((g) => season.rated(g) && g.time >= abFrom).length;
     // 클랜원 간 래더는 두 통계에 모두 속하지만 최근 활동에는 한 번만 센다.
-    p.actN30 = (byPerson.get(p.id) || []).filter((g) => g.time >= lrFrom && g.time <= NOW && (g.lad || g.internal)).length;
+    p.actN30 = (byPerson.get(p.id) || []).filter((g) => g.time >= lrFrom && g.time <= NOW && !g.rep && (g.lad || g.internal)).length;
   }
   const powerPool = ranked.filter((p) => (p.mmr ? p.actN30 >= LR.min || p.ladState === 'wait' : !!(p.elo && p.elo.n >= MX.eloOnly) && p.actN30 >= LR.min));
   const mixBase = (() => {
@@ -6438,7 +6450,7 @@ function buildRecords(S, basisOnly = false, scoresOnly = false, context = null) 
       const won = g.winner === i;
       if (won && g.upset) p.upsets++;
       if (p.vsR[o.r]) p.vsR[o.r][won ? 0 : 1]++;
-      if (season.rated(g)) { run = won ? run + 1 : 0; p.bestStreak = Math.max(p.bestStreak, run); }
+      if (season.met(g)) { run = won ? run + 1 : 0; p.bestStreak = Math.max(p.bestStreak, run); }
     }
   }
 
@@ -9156,6 +9168,150 @@ const EX = (() => {
   return { view, row, rich, parse };
 })();
 
+/* THUG 클랜 — 스타크래프트 리플레이(.rep) 읽기, 2026-12-31.
+   RepMastered에 경기가 늦게 올라와서, 리플레이에서 시각·맵·선수·승패를 바로 읽는다.
+   수집기와 사이트가 같은 계산을 쓰려고 한 파일로 둔다.
+   - 수집기(collector/lib/replays.mjs): 이 PC에 저장된 리플레이를 읽는다.
+   - 사이트(tools/build_site.py의 JS_ORDER): 전역 REP. 클랜원이 고른 파일을 그 사람의 브라우저 안에서 읽는다.
+     파일은 어디로도 보내지 않고, 읽은 결과 한 줄(pack)만 보낸다. 게임 안 대화는 읽지 않는다.
+
+   승패: 먼저 나간 선수가 진 것으로 본다. 나간 기록이 없으면 저장한 사람이 먼저 나간 판이다(리플레이에 자기가 나간 기록은 남지 않음).
+   2026-11-01~12-29의 원장님 리플레이 가운데 사이트에도 있는 382판에서 확인: 승패를 정한 379판이 모두 같았고 시작 시각은 모두 같았음. */
+(function (root) {
+  // 1분 50초보다 짧은 경기는 RepMastered도 세지 않는다
+  const CFG = { minSec: 110, maxSec: 6 * 3600, minCmds: 20, maxBytes: 8e6, tick: 0.042, sep: '¦', days: 14, send: 7, room: 1650 }; // days·send: 이 PC에서 읽을 때와 클랜원이 보낼 때 이보다 오래된 경기는 받지 않음, room: 본인 설정 칸(2,000자)에서 쓰는 글자 수
+  // 명령 번호마다 뒤에 붙는 글자 수
+  const LEN = { 5: 0, 8: 0, 12: 7, 13: 2, 14: 4, 15: 1, 16: 0, 17: 0, 18: 4, 19: 2, 20: 9, 21: 10, 24: 0, 25: 0, 26: 1, 27: 0, 28: 0, 29: 0, 30: 1, 31: 2, 32: 2, 33: 1, 34: 1, 35: 2, 37: 1, 38: 1, 39: 0,
+    40: 1, 41: 2, 42: 0, 43: 1, 44: 1, 45: 1, 46: 0, 47: 4, 48: 1, 49: 0, 50: 1, 51: 0, 52: 0, 53: 2, 54: 0, 55: 6, 56: 0, 57: 0, 58: 1, 59: 1, 60: 0, 61: 1, 62: 5, 63: 7, 64: 17, 65: 2, 66: 1, 67: 1, 68: 2, 69: 2,
+    72: 12, 84: 0, 85: 1, 86: 9, 87: 1, 88: 4, 90: 0, 91: 0, 92: 81, 95: 1, 96: 11, 97: 12, 98: 4 };
+  const LEAVE = 87, LADDER_ROOM = /^[A-Za-z\\[\]^_`]{12}$/;
+
+  const cut = (b) => { const i = b.indexOf(0); return i < 0 ? b : b.subarray(0, i); };
+  // 글자: 새 판은 utf-8, 예전 이름은 euc-kr. 칸이 모자라 끝 글자가 잘린 것은 그 글자만 버린다
+  function text(b) {
+    b = cut(b);
+    const s = new TextDecoder('utf-8').decode(b).replace(/\uFFFD+$/, '');
+    const out = s.includes('\uFFFD') ? new TextDecoder('euc-kr').decode(b).replace(/\uFFFD/g, '') : s;
+    return out.replace(/[\u0000-\u001f\u007f-\u009f]/g, '').trim();
+  }
+  function join(list, total) {
+    const out = new Uint8Array(total);
+    let o = 0;
+    for (const x of list) { out.set(x, o); o += x.length; }
+    return out;
+  }
+  // 조각으로 나뉘어 압축된 구역을 차례로 읽는다. inflate: (압축된 글자) → 풀린 글자(Promise여도 됨)
+  function reader(b, inflate) {
+    const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
+    let o = 0, n = 0;
+    return async () => {
+      if (++n === 2) o += 4;
+      o += 4;
+      const count = v.getInt32(o, true); o += 4;
+      if (!(count >= 0 && count < 5000)) throw new Error('구역 모양이 다름');
+      const list = [];
+      let total = 0;
+      for (let i = 0; i < count; i++) {
+        const len = v.getInt32(o, true); o += 4;
+        if (!(len >= 0 && o + len <= b.length)) throw new Error('조각 길이가 다름');
+        const raw = b.subarray(o, o + len); o += len;
+        const x = len > 4 && raw[0] === 0x78 ? new Uint8Array(await inflate(raw)) : raw;
+        list.push(x); total += x.length;
+        if (total > 4e7) throw new Error('너무 큼');
+      }
+      return join(list, total);
+    };
+  }
+  // 파일 하나 → { t(시작, 초), sec, map, title, type, players: [{ id, n, r, human, cmds }], leaves: [id] }
+  // skip(시작 시각): 참이면 명령까지 풀지 않고 { t, skipped } 만 돌려줌(이미 있는 경기를 빨리 넘김)
+  async function read(bytes, inflate, skip) {
+    const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    if (b.length < 200 || b.length > CFG.maxBytes) throw new Error('리플레이 파일이 아님');
+    if (String.fromCharCode(...b.subarray(12, 16)) !== 'seRS') throw new Error('예전 판 리플레이');
+    const next = reader(b, inflate);
+    await next();
+    const h = await next();
+    if (h.length < 0x279) throw new Error('머리 부분이 짧음');
+    const t = new DataView(h.buffer, h.byteOffset, h.byteLength).getUint32(8, true);
+    if (skip && skip(t)) return { t, skipped: true };
+    await next();
+    const c = await next();
+    const v = new DataView(h.buffer, h.byteOffset, h.byteLength), byId = new Map();
+    for (let k = 0; k < 12; k++) {
+      const o = 0xa1 + 36 * k, type = h[o + 8];
+      if ((type === 1 || type === 2) && h[o + 11]) byId.set(h[o + 4], { id: h[o + 4], n: text(h.subarray(o + 11, o + 36)), r: 'ZTP'[h[o + 9]] || '?', human: type === 2, cmds: 0 });
+    }
+    const leaves = [];
+    for (let o = 0; o + 5 <= c.length;) {
+      let q = o + 5;
+      const end = Math.min(c.length, q + c[o + 4]);
+      while (q + 2 <= end) {
+        const who = c[q], cmd = c[q + 1];
+        q += 2;
+        if (cmd >= 9 && cmd <= 11) q += 1 + 2 * c[q];
+        else if (cmd >= 99 && cmd <= 101) q += 1 + 4 * c[q];
+        else if (cmd in LEN) { if (cmd === LEAVE) leaves.push(who); q += LEN[cmd]; }
+        else break;
+        const p = byId.get(who);
+        if (p) p.cmds++;
+      }
+      o = end;
+    }
+    return { t, sec: v.getUint32(1, true) * CFG.tick, map: text(h.subarray(0x61, 0x61 + 26)), title: text(h.subarray(0x18, 0x18 + 28)), type: v.getUint16(0x3c, true), players: [...byId.values()], leaves };
+  }
+  const lc = (s) => String(s || '').toLowerCase();
+  const clan = (n) => /^thug_/i.test(n);
+  const two = (n) => String(n).padStart(2, '0');
+  const stamp = (sec) => new Date(sec * 1000).toISOString().slice(0, 19).replace('T', ' ');
+  const clock = (sec) => (sec >= 3600 ? two(Math.floor(sec / 3600)) + ':' : '') + two(Math.floor(sec / 60) % 60) + ':' + two(sec % 60);
+
+  /* 읽은 것 → 창고 경기 줄과 같은 꼴 { t, lad, map, len, host, room, p, mm }. 셀 수 없으면 { why }.
+     saver: 리플레이를 저장한 사람의 아이디들(소문자). known(소문자 이름): 클랜 아이디가 아니어도 셀 이름인지(부캐) */
+  function toGame(x, saver = [], known = () => false) {
+    const act = x.players.filter((p) => p.human && p.cmds >= CFG.minCmds);
+    if (act.length !== 2 || x.players.some((p) => !p.human)) return { why: 'notduel' };
+    if (!act.some((p) => clan(p.n) || known(lc(p.n)))) return { why: 'noclan' };
+    if (!(x.sec >= CFG.minSec)) return { why: 'short' };
+    const mine = act.filter((p) => saver.includes(lc(p.n)));
+    const first = x.leaves.find((id) => act.some((p) => p.id === id));
+    const lose = first != null ? act.find((p) => p.id === first) : mine.length === 1 ? mine[0] : null;
+    if (!lose) return { why: 'noresult' };
+    const sec = Math.floor(x.sec + 1e-6), lad = x.type === 15 && LADDER_ROOM.test(x.title) ? 1 : 0;
+    const game = { t: stamp(x.t), lad, map: x.map, len: clock(sec), host: '', room: '',
+      p: act.map((p) => ({ n: p.n, r: p.r, a: Math.round(p.cmds / (x.sec / 60)), w: p === lose ? 0 : 1 })), mm: '' };
+    return check(game) ? { game, mine: mine.length === 1, sure: first != null } : { why: 'odd' };
+  }
+  // 창고에 넣어도 되는 꼴인지. 사이트에서 온 줄도 이것으로 거른다
+  function check(g) {
+    const name = (n) => typeof n === 'string' && n.length <= 24 && /^[!-~]([ -~]*[!-~])?$/.test(n) && !/[<>]/.test(n); // 배틀넷 아이디는 영문과 기호뿐
+    const sec = lenSec(g.len);
+    return /^20\d\d-\d\d-\d\d \d\d:\d\d:\d\d$/.test(g.t) && Number.isFinite(Date.parse(g.t.replace(' ', 'T') + 'Z')) && (g.lad === 0 || g.lad === 1) &&
+      typeof g.map === 'string' && g.map.length >= 1 && g.map.length <= 32 && !g.map.includes(CFG.sep) && !/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff<>]/.test(g.map) &&
+      sec >= CFG.minSec && sec <= CFG.maxSec && g.p.length === 2 && g.p.every((p) => name(p.n) && /^[PTZ]$/.test(p.r) && Number.isInteger(p.a) && p.a >= 0 && p.a < 2000) &&
+      lc(g.p[0].n) !== lc(g.p[1].n) && g.p[0].w + g.p[1].w === 1 && [0, 1].includes(g.p[0].w);
+  }
+  const lenSec = (s) => String(s || '').split(':').reduce((n, x) => n * 60 + +x, 0);
+  const secOf = (g) => Date.parse(g.t.replace(' ', 'T') + (g.t.endsWith('Z') ? '' : 'Z')) / 1000;
+
+  // 한 판을 짧은 글 한 줄로(본인 설정 칸이 2,000자라 줄여 적음)와 되돌리기
+  const pack = (g) => [secOf(g).toString(36), g.lad + g.p[0].r + g.p[1].r + (g.p[0].w ? 0 : 1), g.p[0].a.toString(36), g.p[1].a.toString(36), lenSec(g.len).toString(36), g.p[0].n, g.p[1].n, g.map].join(CFG.sep);
+  function unpack(s) {
+    const x = typeof s === 'string' && s.length <= 140 ? s.split(CFG.sep) : [];
+    if (x.length !== 8 || !/^[01][PTZ][PTZ][01]$/.test(x[1]) || ![x[0], x[2], x[3], x[4]].every((n) => /^[0-9a-z]{1,7}$/.test(n))) return null;
+    const [t, a, b, len] = [x[0], x[2], x[3], x[4]].map((n) => parseInt(n, 36)), win = +x[1][3];
+    if (!(t > 1.7e9 && t < 4e9)) return null;
+    const g = { t: stamp(t), lad: +x[1][0], map: x[7], len: clock(len), host: '', room: '',
+      p: [{ n: x[5], r: x[1][1], a, w: win === 0 ? 1 : 0 }, { n: x[6], r: x[1][2], a: b, w: win === 1 ? 1 : 0 }], mm: '' };
+    return check(g) ? g : null;
+  }
+  // 같은 판인지: 두 선수가 모두 나오고 시작 시각이 2초 안(모든 사람의 리플레이와 RepMastered에 같은 시각이 적힘)
+  const same = (a, b) => Math.abs(secOf(a) - secOf(b)) <= 2 && a.p.filter((x) => x.w === 0 || x.w === 1).every((x) => b.p.some((y) => lc(y.n) === lc(x.n)));
+
+  const REP = { CFG, read, toGame, check, pack, unpack, same, secOf, lenSec };
+  if (typeof module === 'object' && module && module.exports) module.exports = REP;
+  else root.REP = REP;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
 /* 수집기와 사이트가 공유하는 업적 계산. 일자와 단계만 공개하고 계정별 보관함은 수집기에 둔다. */
 const THUG_HONORS = (() => {
   const DAY = 86400000;
@@ -9703,14 +9859,14 @@ const HALL = (() => {
     if(p.honors?.badges){
       if(Number.isInteger(p.honors.playN)&&p.honors.firstRule===2)return p.honors;
       if(!legacyVolume.has(p)){
-        const games=(DB.byPerson.get(p.id)||[]).filter(THUG_HONORS.counted).sort((a,b)=>a.time-b.time);
+        const games=(DB.byPerson.get(p.id)||[]).filter(g=>!g.rep&&THUG_HONORS.counted(g)).sort((a,b)=>a.time-b.time);
         const info=Number.isInteger(p.honors.playN)?p.honors:THUG_HONORS.withVolume(p.honors,games.map(g=>g.time));
         const won=games.find(g=>g.p[g.winner]?.id===p.id);
         legacyVolume.set(p,THUG_HONORS.withFirst(info,won?.time));
       }
       return legacyVolume.get(p);
     }
-    if (fallbackGames !== DB.games) { fallback = calculate([...DB.all,...(DB.rests||[])], DB.games); fallbackGames = DB.games; }
+    if (fallbackGames !== DB.games) { fallback = calculate([...DB.all,...(DB.rests||[])], DB.games.filter(g=>!g.rep)); fallbackGames = DB.games; }
     return fallback.get(p.id) || { n:0,playN:0,badges:{} };
   }
   const level = p => earned(p).n;
@@ -11590,7 +11746,7 @@ const V = (() => {
     return h('li', { class: 'g', 'data-game': g.i },
       h('div', { class: 'g-top' },
         h('span', { class: 'kind k-' + g.kind }, kindText(g)),
-        g.winner < 0 ? h('span', { class: 'g-pending' }, '미확정') : g.upset ? h('span', { class: 'upset' }, '이변') : null,
+        g.winner < 0 ? h('span', { class: 'g-pending' }, '미확정') : g.upset ? h('span', { class: 'upset' }, '이변') : g.rep && g.internal && !g.lad ? h('span', { class: 'g-pending', title: '리플레이로 먼저 읽은 경기입니다. RepMastered에서 확인되면 점수에 들어갑니다.' }, '확인 전') : null,
         h('time', { datetime: g.t }, fmt.when(g.time)),
         h('span', { class: 'g-map' }, `${g.map} · ${fmt.lenKo(g.len)}`)),
       h('div', { class: 'g-vs' }, side(A, 0), h('span', { class: 'g-x' }, 'vs'), B ? side(B, 1) : null),
@@ -12783,6 +12939,116 @@ const V = (() => {
     return block;
   }
 
+  // 리플레이 올리기(2026-12-31): 고른 파일을 이 브라우저 안에서 읽어 내가 뛴 경기의 결과 한 줄만 본인 설정 칸(prefs.rep)에 둔다.
+  // 30분마다 도는 수집기가 가져간다. 파일과 게임 안 대화는 어디로도 보내지 않는다. 읽기 규칙은 replay.js(수집기와 같은 파일)
+  function ownReplays(app, p) {
+    const name = ME.nameLc();
+    if (!name || !name.startsWith('thug_') || p.out || !DB.S.meta.rep) return null; // meta.rep: 수집기가 리플레이를 받고 있음
+    if (matchMedia('(hover: none) and (pointer: coarse)').matches) return h('div', { class: 'member-refresh rep-up' }, h('span', { class: 'member-refresh-status' }, '방금 한 경기를 바로 올리려면 스타를 하는 PC에서 이 화면을 열어 주세요.'));
+    const WHY = { have: '이미 사이트에 있는 판', wait: '이미 보낸 판', short: '1분 50초가 안 되는 판', noresult: '승패를 알 수 없는 판', old: `${REP.CFG.send}일이 지난 판`, bad: '읽지 못한 파일', more: '다음에 올릴 판', etc: '내 1:1이 아닌 판' };
+    const input = h('input', { type: 'file', accept: '.rep', class: 'rep-file', tabindex: '-1', 'aria-hidden': 'true' });
+    input.multiple = true;
+    const button = h('button', { class: 'btn sm hot member-refresh-btn', type: 'button' }, '리플레이 올리기');
+    const status = h('span', { class: 'member-refresh-status', role: 'status', 'aria-live': 'polite' });
+    const list = h('ul', { class: 'rep-list', hidden: true });
+    const help = h('details', { class: 'refresh-help rep-help' }, h('summary', null, '리플레이가 있는 곳'),
+      h('p', null, '문서 폴더 안의 StarCraft → Maps → Replays → AutoSave에 날짜별로 있습니다. 날짜 폴더를 통째로 끌어다 놓아도 됩니다.'),
+      h('p', null, '파일과 게임 안 대화는 보내지 않습니다. 시각, 맵, 선수, 종족, APM, 승패만 읽어서 보냅니다.'),
+      h('p', null, '올린 경기는 전적과 상대 전적에 먼저 나옵니다. 점수, 티어, 보상, 업적에는 RepMastered에서 확인된 뒤에 들어갑니다.'));
+    const block = h('div', { class: 'member-refresh rep-up' }, button, input, status, help, list);
+    let alive = true, busy = false;
+    const base = '방금 한 경기를 바로 사이트에 올립니다. 파일을 고르거나 여기로 끌어다 놓으세요.';
+    const say = (t) => { if (alive) status.textContent = t; };
+    // 수집기가 본인 기록으로 세는 아이디만: 같은 계정의 Thug_ 아이디, 운영진이 이은 부캐, 본인이 합치기를 켠 부캐(collect.mjs ownNames와 같게)
+    const mineNames = () => {
+      const on = ['count', 'names'].includes(LIVE.who.prefs?.alts), alts = (LIVE.who.alts || []).filter((a) => a.state === 'ok' && (a.via === 'admin' || (on && !a.data?.shared)));
+      return new Set([name, ...p.aliases, ...alts.map((a) => a.alt)].map((n) => String(n).toLowerCase()));
+    };
+    // 사이트에 이미 있는 내 경기의 시작 시각(승패가 빈 경기는 뺌)
+    const have = () => { const at = new Set(); for (const g of DB.byPerson.get(p.id) || []) if (g.p.some((x) => x.w === 1)) { const s = Math.round(REP.secOf(g)); for (let d = -2; d <= 2; d++) at.add(s + d); } return at; };
+    // 보냈지만 아직 수집기가 읽지 않은 줄. 수집기가 설정 칸을 읽은 때(meta.rep)가 보낸 때보다 뒤이면 이미 읽은 것이라 칸을 비움
+    const read = () => Date.parse(DB.S.meta.rep) > (LIVE.who.prefs?.repAt || 0) + 2 * 60e3;
+    const sentAt = () => { const m = DB.S.meta; return Math.max(...[Date.now(), Date.parse(m.rep), Date.parse(m.postedAt || m.fetchedAt)].filter(Number.isFinite)); }; // 이 PC의 시계가 늦어도 앞서 읽은 때보다 뒤가 되게
+    const waiting = (at) => (Array.isArray(LIVE.who.prefs?.rep) && !read() ? LIVE.who.prefs.rep : []).filter((x) => { const g = REP.unpack(x); return g && !at.has(REP.secOf(g)) && REP.secOf(g) * 1000 > Date.now() - REP.CFG.send * 864e5; });
+    const nextRun = () => { const d = new Date(Date.now() + 60e3); d.setMinutes(d.getMinutes() < 30 ? 30 : 60, 0, 0); return fmt.hm(d.getTime()); };
+    const rest = () => { const n = LIVE.who.prefs ? waiting(have()).length : 0; say(n ? `보낸 경기 ${n}판이 다음 수집을 기다리고 있습니다. ${nextRun()}쯤 사이트에 나옵니다.` : base); };
+    const inflate = (b) => new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
+
+    async function take(files) {
+      if (busy || !alive) return;
+      const from = Date.now() - (REP.CFG.send + 1) * 864e5;
+      const reps = files.filter((f) => /\.rep$/i.test(f.name)), fresh = reps.filter((f) => f.lastModified > from).sort((a, b) => b.lastModified - a.lastModified).slice(0, 300);
+      list.hidden = true; list.replaceChildren();
+      if (!reps.length) return say('리플레이 파일(.rep)이 아닙니다. 파일을 다시 골라 주세요.');
+      if (LIVE.offline) return say('연결이 돌아온 뒤에 다시 올려 주세요.');
+      busy = true; button.disabled = true;
+      try {
+        say('리플레이를 읽고 있습니다.');
+        const got = await LIVE.refreshMe();
+        if (!alive || ME.nameLc() !== name) return;
+        if (!got || LIVE.who.prefs == null) return say('내 계정을 확인하지 못했습니다. 잠시 후 다시 올려 주세요.');
+        const mine = mineNames(), at = have(), wait = waiting(at), sent = new Set(wait.map((x) => REP.secOf(REP.unpack(x)))), skip = {}, found = [];
+        const miss = (k) => { k = WHY[k] ? k : 'etc'; skip[k] = (skip[k] || 0) + 1; };
+        if (reps.length > fresh.length) skip.old = reps.length - fresh.length;
+        let n = 0;
+        for (const f of fresh) {
+          if (!alive) return;
+          if (++n % 10 === 0) say(`리플레이를 읽고 있습니다. ${n}/${fresh.length}`);
+          let r;
+          try {
+            const x = f.size > REP.CFG.maxBytes ? null : await REP.read(new Uint8Array(await f.arrayBuffer()), inflate, (t) => at.has(t) || sent.has(t) || t * 1000 < Date.now() - REP.CFG.send * 864e5);
+            r = !x ? { why: 'bad' } : x.skipped ? { why: at.has(x.t) ? 'have' : sent.has(x.t) ? 'wait' : 'old' } : REP.toGame(x, [...mine], (k) => mine.has(k));
+          } catch { r = { why: 'bad' }; }
+          if (r.game && r.game.p.filter((q) => mine.has(q.n.toLowerCase())).length !== 1) r = { why: 'other' };
+          if (!r.game) { miss(r.why); continue; }
+          sent.add(REP.secOf(r.game)); found.push(r.game);
+        }
+        found.sort((a, b) => (a.t < b.t ? 1 : -1));
+        // 본인 설정 칸에 들어가는 만큼만. 넘치면 옛 경기부터 먼저 보내고 나머지는 다음에
+        const lines = [...wait], put = [];
+        let size = JSON.stringify(lines).length + lines.length;
+        for (const g of [...found].reverse()) { const s = REP.pack(g); if (size + s.length + 4 > REP.CFG.room) { miss('more'); continue; } size += s.length + 4; lines.push(s); put.push(g); }
+        const extra = Object.entries(skip).map(([k, c]) => `${WHY[k]} ${c}개`).join(', ');
+        if (!put.length) return say((skip.more ? '앞서 보낸 경기가 아직 많이 남아 있습니다. 다음 수집 뒤에 다시 올려 주세요.' : '새로 올릴 경기가 없습니다.') + (extra ? ` (${extra})` : ''));
+        const r = await LIVE.prefPut({ rep: lines, repAt: sentAt() });
+        if (!alive || ME.nameLc() !== name) return;
+        if (!r?.ok) return say(r?.reason === 'pass' ? '입장 기간이 끝났습니다. 다시 입장해 주세요.' : r?.reason === 'key' ? '내 계정에서 본인 확인 상태를 확인해 주세요.' : '보내지 못했습니다. 잠시 후 다시 올려 주세요.');
+        say(`${put.length}판을 보냈습니다. ${nextRun()}쯤 사이트에 나옵니다.` + (extra ? ` (뺀 것: ${extra})` : ''));
+        list.replaceChildren(...put.reverse().slice(0, 12).map((g) => {
+          const me = g.p.find((q) => mine.has(q.n.toLowerCase())), foe = g.p.find((q) => q !== me);
+          return h('li', null, h('b', { class: me.w ? 'w' : 'l' }, me.w ? '승' : '패'), h('span', { class: 'rep-foe' }, foe.n), h('span', { class: 'rep-at' }, fmt.when(REP.secOf(g) * 1000)));
+        }), put.length > 12 ? h('li', { class: 'rep-more' }, `그 밖에 ${put.length - 12}판`) : '');
+        list.hidden = false;
+      } finally { busy = false; button.disabled = false; input.value = ''; }
+    }
+    // 끌어다 놓은 폴더 안의 파일까지 모음
+    async function dropped(dt) {
+      const out = [], roots = [...dt.items].map((i) => i.webkitGetAsEntry?.()).filter(Boolean);
+      if (!roots.length) return [...dt.files];
+      const walk = async (e, depth) => {
+        if (out.length >= 5000) return;
+        if (e.isFile) { if (/\.rep$/i.test(e.name)) out.push(await new Promise((ok, no) => e.file(ok, no))); return; }
+        if (depth > 3) return;
+        const rd = e.createReader();
+        for (;;) { const part = await new Promise((ok, no) => rd.readEntries(ok, no)); if (!part.length) break; for (const x of part) await walk(x, depth + 1); }
+      };
+      for (const e of roots) await walk(e, 0);
+      return out;
+    }
+    button.onclick = () => input.click();
+    input.onchange = () => { void take([...input.files]); };
+    const over = (e) => { if (!e.dataTransfer?.types?.includes('Files')) return; e.preventDefault(); block.classList.toggle('over', block.contains(e.target)); };
+    const drop = async (e) => {
+      if (!e.dataTransfer?.types?.includes('Files')) return;
+      e.preventDefault(); block.classList.remove('over'); // 칸 밖에 놓아도 브라우저가 파일을 여느라 화면을 떠나지 않게
+      if (!block.contains(e.target)) return;
+      try { await take(await dropped(e.dataTransfer)); } catch { say('파일을 읽지 못했습니다. ‘리플레이 올리기’로 골라 주세요.'); }
+    };
+    app.onMount(() => { rest(); addEventListener('dragover', over); addEventListener('drop', drop); });
+    app.onLeave(() => { alive = false; removeEventListener('dragover', over); removeEventListener('drop', drop); });
+    return block;
+  }
+
   function accountLadder(p) {
     if (!p.ladderIds) return p.aliases.length > 1 ? h('p',{class:'prof-alias'},'같은 계정 · ',p.aliases.join(', ')) : null;
     const rows = [...p.ladderIds];
@@ -12834,6 +13100,7 @@ const V = (() => {
           ['pf-showcase','명경기'],...(graph?[['pf-graph','그래프']]:[]),['#month--'+p.id,'월간 결산']
         ],'profile-jump')),
       mine && LIVE ? ownRefresh(app,p) : null,
+      mine && LIVE ? ownReplays(app,p) : null,
       h('div', { class: 'prof-b' },
         charFig(app, p, { grade: false }, () => comm(app.portrait(p, { scale: 4 }), p)),
         h('div', { class: 'prof-id' },
@@ -24128,7 +24395,7 @@ const THUG_CINEMA = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "15d3fc9b4e"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "00304ea505"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
