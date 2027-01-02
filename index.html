@@ -2051,6 +2051,9 @@ span.md-wrap > canvas.md {
 .nv-top{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;text-align:center;min-height:118px}
 .nv-top h3{margin:2px 0 3px;font:800 24px/1.25 Pre,sans-serif;color:var(--gold,#ffd15c);word-break:keep-all}
 .nv-top p{margin:0;font:600 15px/1.45 Pre,sans-serif;color:var(--tx);word-break:keep-all;text-wrap:balance}
+.nv-top .nv-say{margin:7px auto 5px;padding:8px 12px;width:fit-content;max-width:100%;box-sizing:border-box;border-radius:10px;background:color-mix(in srgb,var(--nk) 20%,#0a1530);color:#eef3ff;font-weight:750}
+/* 명언 상자는 스킨과 상관없이 짙은 바탕이라 글자색도 밝은 색으로 고정한다(밝은 스킨에서 글자가 묻히지 않게) */
+.nv-say q{quotes:'“' '”'}.nv-top .nv-say small{display:block;color:#b9c6e0}
 .nv-top small,.nv-no{font:550 13px/1.5 Pre,sans-serif;color:var(--sub)}
 .nv-arrow{width:44px;height:64px;border:0;border-radius:6px;background:transparent;color:var(--tx);font:700 30px/1 Pre,sans-serif;cursor:pointer}
 .nv-arrow:hover{background:#ffffff14}.nv-arrow:disabled{opacity:.25;cursor:default}
@@ -2066,7 +2069,7 @@ span.md-wrap > canvas.md {
 .nv-who[aria-pressed=true] b::before{content:'✓ '}
 @media(hover:hover){.nv-who:not(:disabled):hover{background:#ffffff1f}}
 .nv-who:focus-visible,.nv-arrow:focus-visible,.nv-picks button:focus-visible{outline:2px solid var(--sys);outline-offset:2px}
-.nv-all{display:block;width:100%;min-height:44px;margin:10px 0 0}
+.nv-key{margin:10px 0 0;text-align:center;font:550 12px/1.5 Pre,sans-serif;color:var(--sub);word-break:keep-all}
 .nv-msg{margin:0;padding:10px 14px;min-height:41px;box-sizing:border-box;font:600 14px/1.5 Pre,sans-serif;color:var(--sys)}.nv-msg.bad{color:#ff9d8a}
 .nv-admin .nv-msg:empty{display:none}
 .nv-picks{padding:12px 14px 14px;border-top:1px solid var(--line,#ffffff1c)}
@@ -14437,6 +14440,7 @@ const AD = (() => {
         h('div', { class: 'btns' },
           h('a', { class: 'btn hot', href: '#war-edit' }, '클랜전 넣기'),
           h('a', { class: 'btn', href: '#league' }, '리그 만들기·결과 넣기'),
+          typeof NV !== 'undefined' ? NV.adminLink() : null,
           leaveB()));
     }
     const msg = h('p', { class: 'note', role: 'status' });
@@ -20889,31 +20893,15 @@ const CD = (() => {
    묶는 순서는 model.js 뒤, nickvote.js와 titles.js 앞 */
 const NK = (() => {
   // [닉네임, 원래 주인, 어떤 사람에게 어울리는지, 기록 기준...]. 기준이 없으면 기록으로 셀 수 없는 닉네임이라 투표로만 준다.
-  // 승부조작으로 제명된 선수의 닉네임과 놀리던 닉네임은 넣지 않았다. 토스 앞 6개는 육룡의 닉네임이다
+  // 승부조작으로 제명된 선수의 닉네임과 놀리던 닉네임은 넣지 않았다.
+  // 종족마다 대표 닉네임 5개(2027-01-02 원장 말씀, 22개와 12개는 투표하기에 너무 많음). 늘리거나 바꿀 때도 세 종족의 수를 맞춘다
   const SETS = {
     P: [
-      ['기적의 혁명가', '김택용', '최강 저그를 꺾고 상성을 뒤집은 토스', 'vs', 'Z'],
-      ['무결점의 총사령관', '송병구', '빈틈없이 토스를 이끄는 사람', 'even'],
-      ['괴수', '도재욱', '물량이 많고 테란전에 강한 토스', 'vs', 'T'],
-      ['붉은 셔틀의 곡예사', '김구현', '셔틀을 아슬아슬하게 다루는 토스', 'apm'],
-      ['뇌제', '윤용태', '사이오닉 스톰을 잘 쓰는 토스', 'mid'],
-      ['올마이티', '허영무', '무엇이든 해내는 토스', 'rate', 30],
-      ['택신', '김택용', '잘 풀리는 날은 막을 수 없는 토스', 'run'],
+      ['택신', '김택용', '저그를 가장 잘 잡는 토스', 'vs', 'Z'],
+      ['무결점의 총사령관', '송병구', '빈틈이 없고 안정된 토스', 'even'],
       ['영웅', '박정석', '최강자를 꺾고 우승한 토스', 'upset'],
-      ['악마', '박용욱', '초반 프로브 견제가 끈질긴 토스', 'fast'],
-      ['가을의 전설', '가을에 우승한 토스들', '가을만 되면 강해지는 토스', 'fall'],
       ['몽상가', '강민', '꿈에서 볼 전략을 보여 주는 토스', 'maps'],
-      ['광통령', '강민', '팬이 가장 많은 토스'],
       ['사신', '오영종', '다크 템플러를 잘 쓰는 토스', 'run'],
-      ['질럿공장장', '오영종', '질럿을 끝없이 뽑는 토스', 'wins'],
-      ['승부사', '오영종', '큰 경기에 강한 토스', 'even'],
-      ['스피릿', '박지호', '물량으로 정면 승부하는 토스', 'games'],
-      ['최후의 프로토스', '허영무', '마지막까지 살아남아 우승한 토스', 'rank'],
-      ['공명토스', '박영민', '꾀를 써서 이기는 토스', 'lateRate', 10],
-      ['4차원 토스', '이경민', '아무도 떠올리지 못한 전략을 쓰는 토스'],
-      ['안전제일토스', '전태규', '무리하지 않고 안전하게 이기는 토스', 'late'],
-      ['한방토스', '임성춘', '병력을 모아 한 번에 끝내는 토스', 'mid'],
-      ['예능왕', '송병구', '입담이 좋고 재미있는 토스'],
     ],
     Z: [
       ['폭군', '이제동', '상대를 압도하는 저그', 'rank'],
@@ -20921,51 +20909,35 @@ const NK = (() => {
       ['폭풍', '홍진호', '가난하게 시작해 몰아치는 저그', 'fast'],
       ['운영의 마술사', '박태민', '치밀하게 계산한 운영으로 이기는 저그', 'lateRate', 10],
       ['목동', '조용호', '저글링과 울트라를 몰고 나오는 저그', 'late'],
-      ['공공의 적', '박경락', '테란과 토스가 모두 싫어하는 저그', 'others', 'Z'],
-      ['경락마사지', '박경락', '여러 곳에 러커를 떨어뜨리는 저그', 'apm'],
-      ['불사조', '김정우', '지다가도 되살아나는 저그', 'upset'],
-      ['매의 눈', '김정우', '눈매도 플레이도 날카로운 저그', 'rate', 30],
-      ['대인배', '김준영', '지고 있어도 깨끗이 인정하는 저그', 'foes'],
-      ['철벽', '김민철', '수비가 단단한 저그', 'late'],
-      ['태풍', '이영한', '휘몰아치듯 공격만 하는 저그', 'fast'],
-      ['대마왕', '강도경', '이름만 들어도 무서운 저그', 'elo'],
-      ['오버마인드', '김윤환', '저그들의 우두머리', 'maps'],
-      ['파괴의 신', '이제동', '뮤탈 컨트롤로 모두 부수는 저그', 'run'],
-      ['퀸의 아들', '김명운', '남들이 안 쓰는 퀸을 쓰는 저그', 'vs', 'P'],
-      ['겜블러', '심소명', '도박 같은 승부수를 던지는 저그', 'fast'],
-      ['히통령', '심소명', '히드라 컨트롤이 뛰어난 저그', 'mid'],
-      ['드론의 아버지', '이주영', '드론부터 많이 늘리는 저그', 'games'],
-      ['에이스 킬러', '고석현', '강한 상대를 잘 잡는 저그', 'upset'],
-      ['오뚜기 저그', '성학승', '무너질 듯하다가 다시 일어나는 저그', 'wins'],
-      ['미남저그', '이주영', '잘생긴 저그'],
     ],
     T: [
       ['최종병기', '이영호', '약점이 없는 테란', 'rank'],
       ['황제', '임요환', '드랍십과 전략으로 시대를 연 테란', 'elo'],
       ['퍼펙트 테란', '서지훈', '타이밍과 물량과 정석을 모두 갖춘 테란', 'even'],
-      ['천재', '이윤열', '연습을 안 해도 잘하는 테란', 'rate'],
+      ['천재', '이윤열', '타고난 감각으로 이기는 테란', 'rate'],
       ['괴물', '최연성', '물량이 끝없이 나오는 테란', 'run'],
-      ['국본', '정명훈', '최강 테란의 뒤를 잇는 후계자', 'rank'],
-      ['독사', '박성균', '최강 토스를 무너뜨린 테란', 'vs', 'P'],
-      ['불꽃 테란', '변길섭', '화끈하게 공격하는 테란', 'fast'],
-      ['광전사', '변형태', '쉬지 않고 몰아치는 테란', 'run'],
-      ['귀족 테란', '김정민', '잘생기고 안정된 테란', 'mid'],
-      ['정복자', '박지수', '강자를 연달아 꺾은 테란', 'upset'],
-      ['미라클 보이', '신상문', '팀이 어려울 때 이겨 주는 테란', 'wins'],
-      ['앙팡테리블', '염보성', '나이는 어린데 무서운 테란'],
-      ['아트 테란', '한동욱', '컨트롤이 예술인 테란', 'apm'],
-      ['소닉 테란', '한동욱', '빠르게 몰아붙이는 테란', 'fast'],
-      ['방학 테란', '이윤열', '가끔 나타나는데 강한 테란', 'rate', 20],
-      ['빌드 깎던 노인', '최연성', '빌드를 연구하고 다듬는 테란', 'maps'],
-      ['처절 테란', '베르트랑', '불리해도 끝까지 버티는 테란', 'late'],
-      ['대나무 테란', '조정현', '토스를 초반부터 조이는 테란', 'vs', 'P'],
-      ['자이언트 킬러', '차재욱', '강한 상대만 골라 잡는 테란', 'upset'],
-      ['알파고', '김성현', '실수 없이 완벽하게 운영하는 테란', 'lateRate', 10],
-      ['마왕', '조기석', '마인을 무섭게 쓰는 테란', 'late'],
     ],
   };
+  // 닉네임마다 실제로 있던 명언과 밈: [말, 누가 또는 언제]. 출처는 인수인계 글 2027-01-02에 있다. 지어낸 말을 넣지 말 것
+  const SAY = {
+    '택신': ['토스가 저그한테 왜 지는지 모르겠어요', '결승 출사표'],
+    '무결점의 총사령관': ['탱크 사거리는 닿을까 말까 하면 무조건 닿는다', '개인 방송'],
+    '영웅': ['영웅의 탄생이에요, 영웅의 탄생!', '엄재경 해설'],
+    '몽상가': ['이게 프로토스입니다! 이게 강민이에요!', '이승원 해설'],
+    '사신': ['황제의 귀환을 오영종 선수가 원천봉쇄 해버렸습니다!', '김태형 해설'],
+    '폭군': ['역시 폭군! ㅇㅅㅍㄱ', '방송 채팅창'],
+    '투신': ['저그의 꿈이 이루어졌습니다!', '전용준 캐스터'],
+    '폭풍': ['폭풍저그 홍진호가 간다! 폭풍저그 홍진호가 간다!', '라이벌 리벤지 선전포고'],
+    '운영의 마술사': ['당골왕 박태민급 포스', '팬들'],
+    '목동': ['울트라는 소, 저글링은 양, 디파일러는 목동', '별명의 유래'],
+    '최종병기': ['팀이 3:0으로 지고 있는데 웃고 있어요!', '중계진'],
+    '황제': ['일부는 시즈모드 됐고 일부는 퉁퉁퉁퉁퉁퉁!', '전용준 캐스터'],
+    '퍼펙트 테란': ['엄마 사랑해요!', '우승 소감'],
+    '천재': ['앞마당 먹은 이윤열은 이길 수 없다', '스타판 격언'],
+    '괴물': ['별로… 별로 안 좋아요', '우승 소감'],
+  };
   const DEF = new Map();
-  for (const race of 'PZT') SETS[race].forEach(([k, who, d, ...by], i) => DEF.set(k, { k, who, d, by: by.length ? by : null, race, six: race === 'P' && i < 6 }));
+  for (const race of 'PZT') SETS[race].forEach(([k, who, d, ...by]) => DEF.set(k, { k, who, d, say: SAY[k] || null, by: by.length ? by : null, race }));
   const names = () => [...DEF.keys()];
   const DERBY = [['임진록', 'TZ', '가장 많이 맞붙은 테란과 저그'], ['택뱅록', 'PP', '가장 많이 맞붙은 토스끼리'], ['머머록', 'TT', '가장 많이 맞붙은 테란끼리'], ['리쌍록', 'TZ', '임진록 다음가는 테란과 저그']];
   // 사람마다 종족 대 종족 승패, 긴 경기 승수처럼 닉네임 기준에 쓸 숫자를 한 번만 센다(부전승과 승패가 안 난 판은 뺌)
@@ -20997,7 +20969,6 @@ const NK = (() => {
     vs: (o, min = 20) => ({ v: (r) => rate(r.vs[o], min), t: (v, r) => `${RN[o]} 상대 ${fmt.pct(v)}(${r.vs[o][0]}승 ${r.vs[o][1]}패)`, rule: `${RN[o]} 상대 승률(${min}판 이상)` }),
     rate: (min = 50) => ({ v: (r) => (r.n >= min ? r.w / r.n : null), t: (v, r) => `승률 ${fmt.pct(v)}(${fmt.num(r.w)}승 ${fmt.num(r.n - r.w)}패)`, rule: `승률(${min}판 이상)` }),
     even: (min = 15) => ({ v: (r) => { const xs = ['T', 'Z', 'P'].map((o) => rate(r.vs[o], min)); return xs.some((x) => x == null) ? null : Math.min(...xs); }, t: (v) => `세 종족 상대 모두 ${fmt.pct(v)} 이상`, rule: `세 종족 상대 승률 중 가장 낮은 값(종족마다 ${min}판 이상)` }),
-    wins: () => ({ v: (r) => r.w || null, t: (v) => `${fmt.num(v)}승`, rule: '이긴 판 수' }),
     late: () => ({ v: (r) => r.late[0] || null, t: (v) => `20분 넘긴 경기 ${v}승`, rule: '20분 넘긴 경기 승수' }),
     lateRate: (min = 20) => ({ v: (r) => rate(r.late, min), t: (v, r) => `20분 넘긴 경기 ${fmt.pct(v)}(${r.late[0]}승 ${r.late[1]}패)`, rule: `20분 넘긴 경기 승률(${min}판 이상)` }),
     fast: () => ({ v: (r) => r.fast || null, t: (v) => `8분 안에 ${v}승`, rule: '2분 이상 8분 미만 경기 승수' }),
@@ -21023,6 +20994,10 @@ const NK = (() => {
     return DB.ranked.filter((p) => fits(p, d)).map((p) => { const r = st.get(p.id), v = m ? m.v(r) : p.elo?.n || null; return { p, v, t: m && v != null ? m.t(v, r) : '' }; })
       .sort((a, b) => (b.v != null) - (a.v != null) || (b.v || 0) - (a.v || 0) || (a.p.powerRank || 999) - (b.p.powerRank || 999) || a.p.name.localeCompare(b.p.name));
   }
+  // 투표 화면의 후보 이름 아래에 적는 약력 2줄: 종합 서열과 내전 전적(2027-01-02 원장 말씀 "인물들의 약력 정도 간단하게")
+  const bio = (p) => [p.powerRank ? `서열 ${p.powerRank}위` : '서열 밖', p.elo && p.elo.n ? `${fmt.num(p.elo.w)}승 ${fmt.num(p.elo.l ?? p.elo.n - p.elo.w)}패` : '내전 기록 없음'];
+  // 후보가 나오는 순서의 기준 글(예: 저그 상대 승률(20판 이상))
+  const ruleOf = (k) => { const d = DEF.get(k), m = d && metric(d); return m ? m.rule : ''; };
   // 표를 닉네임으로 바꾸기. 모든 (닉네임, 사람)을 표가 많은 순서로 보며 한 사람에 하나씩 준다. 동점이면 먼저 그 표를 채운 사람이 앞.
   // 표가 없거나 받은 사람이 모두 다른 닉네임을 가져간 닉네임은 아직 닉네임이 없는 사람 가운데 기록 1위가 받는다
   function settle(list, results) {
@@ -21074,10 +21049,10 @@ const NK = (() => {
   }
   const of = (p) => (p ? holders().of.get(p.id) || null : null);
   const fig = (app, p) => { try { const el = typeof CH !== 'undefined' && CH.ok() && CH.solo(p, () => app.icon(p, 32)); if (el) return el; } catch (e) { console.error(e); } return app.icon(p, 32); };
-  const GROUPS = [['dragon', 'P', '육룡', (d) => d.six], ['P', 'P', '토스', (d) => d.race === 'P' && !d.six], ['Z', 'Z', '저그', (d) => d.race === 'Z'], ['T', 'T', '테란', (d) => d.race === 'T']];
+  const GROUPS = ['P', 'Z', 'T'];
   // 발표한 명단: 캐릭터, 닉네임, 아이디, 원래 주인과 득표
-  function lineup(app, [id, race, title, mine], by) {
-    const list = [...DEF.values()].filter(mine), on = list.filter((d) => by.has(d.k)), off = list.filter((d) => !by.has(d.k));
+  function lineup(app, race, by) {
+    const title = RN[race], list = [...DEF.values()].filter((d) => d.race === race), on = list.filter((d) => by.has(d.k)), off = list.filter((d) => !by.has(d.k));
     if (!on.length) return null;
     const n = on.length, col = [6, 5, 4].find((x) => n % x === 0) || 6;
     return h('section', { class: 'pnl nk nk-' + race, 'aria-label': title },
@@ -21096,8 +21071,8 @@ const NK = (() => {
   const tag = (p) => { const n = of(p); return n ? h('span', { class: 'nk-tag', title: `원조 ${n.who} · ${n.d}` }, n.k) : null; };
   // by를 주면 아직 굳히지 않은 집계를 보여 준다(마감 직후)
   const board = (app, by = holders().by) => GROUPS.map((g) => lineup(app, g, by)).filter(Boolean);
-  try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.THUG_NK = { stats, METRIC, SETS, DEF, candidates, settle, derbies, holders }; } catch { /* 시험용 */ }
-  return { DEF, RN, names, candidates, settle, holders, of, fig, board, rivals, tag, derbyOf };
+  try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.THUG_NK = { stats, METRIC, SETS, DEF, candidates, bio, settle, derbies, holders }; } catch { /* 시험용 */ }
+  return { DEF, RN, names, candidates, bio, ruleOf, settle, holders, of, fig, board, rivals, tag, derbyOf };
 })();
 
 /* THUG 클랜 — 스타리그 닉네임 투표(2027-01, 전역 NV). 묶는 순서는 nick.js 뒤, titles.js 앞. 주소 #titles--nick
@@ -21108,8 +21083,10 @@ const NV = (() => {
   const FN = 'thug_nick_poll', DAY = 864e5, KST = 9 * 36e5;
   const live = () => (typeof LIVE !== 'undefined' && LIVE ? LIVE : null);
   const noOf = (r) => Number(r.id.slice(5));
+  // 목록에서 뺀 닉네임은 이미 열어 둔 투표에서도 뺀다
   const rounds = () => (Array.isArray(live()?.club?.titles) ? live().club.titles : [])
-    .filter((r) => r && typeof r.id === 'string' && /^nick-\d{1,4}$/.test(r.id) && r.nk === 1 && Array.isArray(r.names) && Number.isFinite(Date.parse(r.end))).sort((a, b) => noOf(b) - noOf(a));
+    .filter((r) => r && typeof r.id === 'string' && /^nick-\d{1,4}$/.test(r.id) && r.nk === 1 && Array.isArray(r.names) && Number.isFinite(Date.parse(r.end)))
+    .map((r) => ({ ...r, names: r.names.filter((k) => NK.DEF.has(k)) })).sort((a, b) => noOf(b) - noOf(a));
   const rowOf = (no) => rounds().find((r) => noOf(r) === no) || null;
   const fin = () => rounds().find((r) => !r.off && r.fin && r.fin.got)?.fin || null;
   // 지금 차례인 투표: 열려 있거나(open) 마감했는데 아직 굳히지 않은 것(count)
@@ -21139,7 +21116,7 @@ const NV = (() => {
 
   /* ---------- 투표 화면 ---------- */
   // 저절로 새로 그려져도 보던 닉네임과 아직 못 보낸 표가 남게 화면 밖에 둔다
-  const S = { no: null, self: null, race: null, at: { P: 0, Z: 0, T: 0 }, all: false, r: null, got: 0, pend: {}, sent: null, busy: false, err: null, timer: 0, draw: null, own: false, who: '', turn: 0 };
+  const S = { no: null, self: null, race: null, at: { P: 0, Z: 0, T: 0 }, r: null, got: 0, pend: {}, sent: null, busy: false, err: null, timer: 0, draw: null, own: false, who: '', turn: 0 };
   // turn: 표를 보내거나 본인이 바뀔 때마다 오르는 번호. 그보다 먼저 보낸 읽기의 답은 버린다(새로 고른 표를 옛 답으로 덮지 않게)
   const reset = (no, who) => Object.assign(S, { no, who, self: null, r: null, got: 0, pend: {}, sent: null, err: null, turn: S.turn + 1 });
   const whoNow = () => { const L = live(); return L?.hasKey() ? `${L.who?.state}|${L.who?.name || ''}` : ''; };
@@ -21194,7 +21171,7 @@ const NV = (() => {
       if (line.key !== key) { const all = NK.candidates(k).filter((x) => x.p.id !== S.r?.self), given = (x) => !!givenTo(cur.r.names, x.p.id, k); line = { key, people: [...all.filter((x) => !given(x)), ...all.filter(given)] }; }
       return line.people;
     }
-    function go(race, i) { clearTimeout(auto); S.own = true; S.race = race; S.at[race] = Math.max(0, Math.min(list[race].length - 1, i)); S.all = false; line.key = null; draw(); if (card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: 'start' }); }
+    function go(race, i) { clearTimeout(auto); S.own = true; S.race = race; S.at[race] = Math.max(0, Math.min(list[race].length - 1, i)); line.key = null; draw(); if (card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: 'start' }); }
     // 다음에 고를 닉네임: 이 종족에서 뒤쪽, 앞쪽, 그다음 종족 순서
     function next() {
       const at = S.at[S.race], i = [...list[S.race].keys()].sort((a, b) => (a <= at) - (b <= at) || a - b).find((x) => !pickOf(list[S.race][x].k));
@@ -21235,15 +21212,14 @@ const NV = (() => {
       if (light && card.dataset.k === d.k && card.dataset.can === String(can()) && card.dataset.mine === mine) return;
       Object.assign(card.dataset, { k: d.k, can: String(can()), mine });
       card.className = 'nv-card nk-' + S.race;
-      const few = matchMedia('(min-width:720px)').matches ? 24 : 12, people = lineup(d.k), now = pickOf(d.k);
-      const shown = S.all || people.length <= few + 2 ? people : people.slice(0, few);
-      if (now && !shown.some((x) => x.p.id === now)) { const x = people.find((y) => y.p.id === now); if (x) shown.push(x); }
+      // 후보는 그 종족을 하는 클랜원 전원을 처음부터 보여 준다(2027-01-02 원장 말씀). 이름 아래에는 닉네임별 기록 대신 서열과 내전 전적만 적는다
+      const people = lineup(d.k), now = pickOf(d.k), rule = NK.ruleOf(d.k);
       const arrow = (step, text, label) => h('button', { type: 'button', class: 'nv-arrow', 'data-f': 'step' + step, disabled: i + step < 0 || i + step >= row.length, 'aria-label': label, onclick: () => go(S.race, i + step) }, text);
       fill(card,
-        h('div', { class: 'nv-top' }, arrow(-1, '‹', '이전 닉네임'), h('div', null, h('span', { class: 'nv-no' }, `${i + 1} / ${row.length}`), h('h3', null, d.k), h('p', null, d.d), h('small', null, '원조 ' + d.who)), arrow(1, '›', '다음 닉네임')),
-        h('div', { class: 'nv-grid', role: 'group', 'aria-label': d.k + ' 후보' }, shown.map(({ p, t }) => { const other = givenTo(cur.r.names, p.id, d.k); return h('button', { type: 'button', class: 'nv-who' + (other ? ' given' : ''), 'data-f': 'who' + p.id, disabled: !can(), 'aria-pressed': String(p.id === now), onclick: () => pick(d, p) },
-          h('span', { class: 'nk-fig' }, figOf(p)), h('b', null, p.short), other ? h('small', null, '이미 고른 닉네임', h('br'), other) : t ? h('small', null, t) : null); })),
-        shown.length < people.length ? h('button', { type: 'button', class: 'btn nv-all', onclick: () => { S.all = true; draw(); } }, `후보 ${people.length}명 모두 보기`) : null);
+        h('div', { class: 'nv-top' }, arrow(-1, '‹', '이전 닉네임'), h('div', null, h('span', { class: 'nv-no' }, `${i + 1} / ${row.length}`), h('h3', null, d.k), h('p', null, d.d), d.say ? h('p', { class: 'nv-say' }, h('q', null, d.say[0]), d.say[1] ? h('small', null, d.say[1]) : null) : null, h('small', null, '원조 ' + d.who)), arrow(1, '›', '다음 닉네임')),
+        h('div', { class: 'nv-grid', role: 'group', 'aria-label': d.k + ' 후보' }, people.map(({ p }) => { const other = givenTo(cur.r.names, p.id, d.k), [rank, rec] = NK.bio(p); return h('button', { type: 'button', class: 'nv-who' + (other ? ' given' : ''), 'data-f': 'who' + p.id, disabled: !can(), 'aria-pressed': String(p.id === now), onclick: () => pick(d, p) },
+          h('span', { class: 'nk-fig' }, figOf(p)), h('b', null, p.short), other ? h('small', null, '이미 고른 닉네임', h('br'), other) : h('small', null, rank, h('br'), rec)); })),
+        h('p', { class: 'nv-key' }, `${NK.RN[S.race]} ${people.length}명 · 이름 아래는 종합 서열과 내전 전적`, rule ? [h('br'), '나오는 순서: ' + rule] : null));
       picks.replaceChildren(h('h3', null, `${NK.RN[S.race]} 닉네임 ${row.length}개`), h('ul', null, row.map((x, j) => { const id = pickOf(x.k), p = id && DB.byId.get(id);
         return h('li', null, h('button', { type: 'button', class: p ? 'on' : '', 'data-f': 'pick' + x.k, 'aria-current': j === i ? 'true' : null, onclick: () => go(S.race, j) }, h('b', null, x.k), h('span', null, p ? p.short : '안 고름'))); })));
     }
@@ -21378,7 +21354,9 @@ const NV = (() => {
   const voteLink = () => { const c = current(); return c?.open ? h('a', { class: 'aw-vote', href: '#titles--nick' }, '스타리그 닉네임 수여 투표 · ' + untilText(c.r)) : null; };
   const bandItem = () => { const f = fin(); return f && !current() && Date.now() - Date.parse(f.at) < 7 * DAY ? { k: 'award', title: '스타리그 닉네임 수여 결과', href: '#titles--nick' } : null; };
   const link = () => (current() || fin() ? h('a', { class: 'btn nv-link', href: '#titles--nick' }, current()?.open ? '스타리그 닉네임 수여 투표' : '스타리그 닉네임 수여') : null);
-  return { fin, current, view, due, voteLink, bandItem, link, flush };
+  // 운영진 화면 맨 위의 단추: 투표를 열기 전에는 채널과 칭호 목록에 들어가는 길이 없어서 늘 보이게 둔다
+  const adminLink = () => h('a', { class: 'btn', href: '#titles--nick' }, current() ? '닉네임 투표 운영' : '닉네임 투표 열기');
+  return { fin, current, view, due, voteLink, bandItem, link, adminLink, flush };
 })();
 
 /* THUG 클랜 — 칭호: 칭호 칩(누르면 뜻이 펼쳐짐), 서열 줄용 짧은 표시, 칭호 목록 화면(#titles).
@@ -25269,7 +25247,7 @@ const THUG_CINEMA = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "2a83afa727"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "9ee6854e42"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
