@@ -2035,10 +2035,13 @@ span.md-wrap > canvas.md {
 .nk-derby li:last-child{border:0;padding-bottom:0}
 .nk-derby a{display:flex;flex-direction:column;align-items:center;text-align:center;color:var(--tx);text-decoration:none;min-width:0}
 .nk-derby a:last-child .ch-solo{transform:scaleX(-1)}
+/* 등번호가 있는 캐릭터는 뒤집으면 숫자가 거꾸로 보이므로 그대로 둔다 */
+.nk-derby a:last-child .ch-solo:is([data-chr="bb10"],[data-chr="bb11"],[data-chr="bb14"]){transform:none}
 .nk-vs b{font:750 17px/1.35 Pre,sans-serif;color:var(--gold,#ffd15c)}
 .nk-vs strong{font:750 20px/1.4 Pre,sans-serif}
 .nk-vs small{font:550 12px/1.4 Pre,sans-serif;color:var(--sub);word-break:keep-all}
-@media(min-width:720px){.nk-derby{grid-template-columns:1fr 1fr;gap:12px 30px}.nk-derby li:nth-last-child(2){border:0;padding-bottom:0}}
+@media(min-width:720px){.nk-derby{grid-template-columns:1fr 1fr;gap:12px 30px}.nk-derby li:nth-last-child(2):nth-child(odd){border:0;padding-bottom:0}}
+.nk-vs .nk-org{color:var(--sub);opacity:.85}.nk-derby-note{margin:0;padding:0 12px 12px;text-align:center;font:550 12px/1.55 Pre,sans-serif;color:var(--sub);word-break:keep-all}
 .nk-derby-tag{margin:0;text-align:center;font:750 18px/1.4 Pre,sans-serif;color:var(--gold,#ffd15c)}
 .nk small{text-wrap:balance}
 .nk-row .nk-who{color:var(--sub);opacity:.85}
@@ -20889,7 +20892,7 @@ const CD = (() => {
 })();
 
 /* THUG 클랜 — 스타리그 닉네임(2027-01): 방송 리그 시절 닉네임을 클랜원 투표로 물려받는다(투표는 nickvote.js).
-   후보는 여러 닉네임에 겹쳐도 되지만 발표 때는 한 사람이 하나만 받는다. 라이벌전에도 한 사람이 1번만 나온다.
+   후보는 여러 닉네임에 겹쳐도 되지만 발표 때는 한 사람이 하나만 받는다. 라이벌전은 팽팽한 조합만 실제로 쓴 종족별로 뽑는다.
    묶는 순서는 model.js 뒤, nickvote.js와 titles.js 앞 */
 const NK = (() => {
   // [닉네임, 원래 주인, 어떤 사람에게 어울리는지, 기록 기준...]. 기준이 없으면 기록으로 셀 수 없는 닉네임이라 투표로만 준다.
@@ -20939,7 +20942,10 @@ const NK = (() => {
   const DEF = new Map();
   for (const race of 'PZT') SETS[race].forEach(([k, who, d, ...by]) => DEF.set(k, { k, who, d, say: SAY[k] || null, by: by.length ? by : null, race }));
   const names = () => [...DEF.keys()];
-  const DERBY = [['임진록', 'TZ', '가장 많이 맞붙은 테란과 저그'], ['택뱅록', 'PP', '가장 많이 맞붙은 토스끼리'], ['머머록', 'TT', '가장 많이 맞붙은 테란끼리'], ['리쌍록', 'TZ', '임진록 다음가는 테란과 저그']];
+  // 라이벌전 이름: [이름, 그 판에서 실제로 쓴 종족(글자 순서), 종족 구도, 원조]. 이름과 선수는 2027-01-02에 조사해 확인한 것만 쓴다
+  const DERBY = [['임진록', 'TZ', '테란 대 저그', '임요환 대 홍진호'], ['택동록', 'PZ', '토스 대 저그', '김택용 대 이제동'], ['광달록', 'PT', '토스 대 테란', '강민 대 이윤열'],
+    ['리쌍록', 'TZ', '테란 대 저그', '이영호 대 이제동'], ['택뱅록', 'PP', '토스끼리', '김택용 대 송병구'], ['머머록', 'TT', '테란끼리', '이윤열 대 최연성']];
+  const DERBY_MIN = 20, DERBY_CLOSE = 0.4; // 20판 이상 맞붙고 진 쪽도 10판에 4판은 이겨야 라이벌전
   // 사람마다 종족 대 종족 승패, 긴 경기 승수처럼 닉네임 기준에 쓸 숫자를 한 번만 센다(부전승과 승패가 안 난 판은 뺌)
   function stats() {
     const of = new Map(DB.ranked.map((p) => [p.id, { p, n: 0, w: 0, fast: 0, mid: 0, maps: new Set(), late: [0, 0], best: 0, run: 0, opps: new Set(), fall: 0, vs: { T: [0, 0], Z: [0, 0], P: [0, 0] } }]));
@@ -21016,22 +21022,35 @@ const NK = (() => {
     }
     return got;
   }
-  // 라이벌전: 가장 많이 맞붙은 조합. 한 사람이 1번만 나온다(앞에서 나온 사람이 낀 조합은 건너뜀)
+  // 라이벌전: 서로 DERBY_MIN판 이상 맞붙고 진 쪽 승률도 DERBY_CLOSE 이상인 조합 가운데 가장 많이 붙은 조합.
+  // 주종족이 아니라 그 판에서 실제로 쓴 종족으로 나눠 세고, 한 조합은 가장 많이 붙은 종족 구도 하나로만 나온다.
+  // 같은 종족 구도의 이름 두 개(임진록과 리쌍록)에는 같은 사람이 겹치지 않는다(2027-01-02 원장 말씀 "대만 오피가 맞아? 리뉴얼 해야할듯")
   function derbies() {
     const f = facts(); if (f.derby) return f.derby;
     const pairs = new Map(), ok = new Set(DB.ranked.map((p) => p.id));
     for (const g of DB.games) {
-      if (!YS.counted(g) || !g.p.every((x) => ok.has(x.id))) continue;
-      const [a, b] = g.p[0].id < g.p[1].id ? g.p : [g.p[1], g.p[0]], k = a.id + '|' + b.id, e = pairs.get(k) || pairs.set(k, { a: DB.byId.get(a.id), b: DB.byId.get(b.id), w: 0, l: 0 }).get(k);
-      if (a.w === 1) e.w++; else e.l++;
+      if (!YS.counted(g) || g.p.length !== 2 || !g.p.every((x) => ok.has(x.id) && /^[TPZ]$/.test(x.r)) || g.p[0].id === g.p[1].id) continue;
+      const [a, b] = g.p[0].id < g.p[1].id ? g.p : [g.p[1], g.p[0]], k = a.id + '|' + b.id, q = [a.r, b.r].sort().join('');
+      const e = pairs.get(k) || pairs.set(k, { a: DB.byId.get(a.id), b: DB.byId.get(b.id), by: {} }).get(k), m = e.by[q] || (e.by[q] = { w: 0, l: 0, f: 0 });
+      if (a.w === 1) m.w++; else m.l++;
+      if (a.r === q[0]) m.f++; // 이름표의 앞 종족(테란 대 저그면 테란)을 쓴 판 수
     }
-    const all = [...pairs.values()].sort((x, y) => (y.w + y.l) - (x.w + x.l)), used = new Set(), out = [];
-    for (const [k, q, sub] of DERBY) {
-      const e = all.find((x) => [x.a.main, x.b.main].sort().join('') === q && !used.has(x.a.id) && !used.has(x.b.id));
-      if (e) { used.add(e.a.id).add(e.b.id); out.push({ k, sub, ...e }); }
+    const rows = [];
+    for (const e of pairs.values()) {
+      const [q, m] = Object.entries(e.by).sort((x, y) => (y[1].w + y[1].l) - (x[1].w + x[1].l) || x[0].localeCompare(y[0]))[0], n = m.w + m.l;
+      if (n < DERBY_MIN || Math.min(m.w, m.l) / n < DERBY_CLOSE) continue;
+      // 왼쪽에는 이름표의 앞 종족을 주로 쓴 사람이 선다(테란 대 저그면 테란이 왼쪽)
+      rows.push(m.f * 2 >= n ? { a: e.a, b: e.b, q, w: m.w, l: m.l, n } : { a: e.b, b: e.a, q, w: m.l, l: m.w, n });
+    }
+    rows.sort((x, y) => y.n - x.n || x.a.name.localeCompare(y.a.name) || x.b.name.localeCompare(y.b.name));
+    const used = {}, out = [];
+    for (const [k, q, sub, org] of DERBY) {
+      const u = used[q] || (used[q] = new Set()), e = rows.find((x) => x.q === q && !u.has(x.a.id) && !u.has(x.b.id));
+      if (e) { u.add(e.a.id).add(e.b.id); out.push({ k, sub, org, ...e }); }
     }
     return (f.derby = out);
   }
+  const derbyEmpty = () => { const got = new Set(derbies().map((x) => x.k)); return DERBY.filter(([k]) => !got.has(k)).map(([k, , sub]) => `${k}(${sub})`); };
   // 발표한 닉네임(nickvote.js의 가장 최근 발표). 클랜을 나간 사람의 닉네임은 비어 있다
   let held = null, heldOf = null;
   function holders() {
@@ -21062,17 +21081,18 @@ const NK = (() => {
       off.length ? h('p', { class: 'nk-off' }, '아직 주인이 없는 닉네임 · ' + off.map((d) => d.k).join(', ')) : null);
   }
   function rivals(app) {
-    const list = derbies(); if (!list.length) return null;
+    const list = derbies(), empty = derbyEmpty(); if (!list.length) return null;
     const side = (p) => h('a', { href: '#p--' + p.id }, h('span', { class: 'nk-fig' }, fig(app, p)), h('span', { class: 'nk-nm' }, p.short));
     return h('section', { class: 'pnl nk nk-mix', 'aria-label': '라이벌전' }, h('div', { class: 'pnl-h' }, h('h2', null, '라이벌전'), h('div', { class: 'pnl-r' }, h('span', { class: 'pnl-sub' }, '내전 기준'))),
-      h('ul', { class: 'nk-derby' }, list.map((x) => h('li', null, side(x.a), h('a', { class: 'nk-vs', href: `#duel--${x.a.id}--${x.b.id}` }, h('b', null, x.k), h('strong', null, `${x.w} : ${x.l}`), h('small', null, x.sub)), side(x.b)))));
+      h('ul', { class: 'nk-derby' }, list.map((x) => h('li', null, side(x.a), h('a', { class: 'nk-vs', href: `#duel--${x.a.id}--${x.b.id}` }, h('b', null, x.k), h('strong', null, `${x.w} : ${x.l}`), h('small', null, `${x.sub} ${fmt.num(x.n)}판`), h('small', { class: 'nk-org' }, '원조 ' + x.org)), side(x.b)))),
+      h('p', { class: 'nk-derby-note' }, `${DERBY_MIN}판 이상 맞붙고 진 쪽 승률도 ${Math.round(DERBY_CLOSE * 100)}% 이상인 조합`, h('br'), '그 판에서 실제로 쓴 종족으로 셉니다.', empty.length ? [h('br'), '아직 주인 없음: ' + empty.join(' · ')] : null));
   }
   const derbyOf = (a, b) => derbies().find((x) => (x.a === a && x.b === b) || (x.a === b && x.b === a)) || null;
   const tag = (p) => { const n = of(p); return n ? h('span', { class: 'nk-tag', title: `원조 ${n.who} · ${n.d}` }, n.k) : null; };
   // by를 주면 아직 굳히지 않은 집계를 보여 준다(마감 직후)
   const board = (app, by = holders().by) => GROUPS.map((g) => lineup(app, g, by)).filter(Boolean);
   try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.THUG_NK = { stats, METRIC, SETS, DEF, candidates, bio, settle, derbies, holders }; } catch { /* 시험용 */ }
-  return { DEF, RN, names, candidates, bio, ruleOf, settle, holders, of, fig, board, rivals, tag, derbyOf };
+  return { DEF, RN, names, candidates, bio, ruleOf, settle, holders, of, fig, board, rivals, tag, derbies, derbyOf };
 })();
 
 /* THUG 클랜 — 스타리그 닉네임 투표(2027-01, 전역 NV). 묶는 순서는 nick.js 뒤, titles.js 앞. 주소 #titles--nick
@@ -23915,7 +23935,7 @@ const ST = (() => {
 /* Live internal rewards. Only the authenticated RPC issues, spends or equips items.
    The transient view never calculates balances, identity or entitlement. */
 const RW = (() => {
-  const scriptPath = 'assets/rewards-77a50bbfe593.js';
+  const scriptPath = 'assets/rewards-d68f3c2ea0c6.js';
   const css = ":host{display:block;margin:0 0 14px;container-type:inline-size;color:#f1f6ff;font-family:\"Galmuri14\",\"Malgun Gothic\",sans-serif}\n*{box-sizing:border-box}.rewards{display:grid;grid-template-columns:minmax(245px,1fr) 1fr 1fr;gap:10px;padding:11px;background:#132749;border-radius:12px;line-height:1.5}\n.person,.idcard{display:flex;flex-wrap:wrap;align-content:center;align-items:center;gap:3px 12px;min-width:0}.person{padding:0 7px;flex-wrap:nowrap}.idcard{flex:1}\n.person .look{width:108px;aspect-ratio:16/9;flex:none;position:relative;display:block;overflow:hidden;border-radius:6px;padding:0;line-height:0}\n.look img{display:block;height:100%;width:600%;max-width:none;image-rendering:pixelated;animation:motion 4.5s steps(6,end) infinite}\n@keyframes motion{to{transform:translateX(-100%)}}\n@media(prefers-reduced-motion:reduce){.look img{animation:none}}\n@container(max-width:560px){.idcard{gap:2px 7px}.person.equipped{flex-wrap:nowrap!important}.person.equipped .details{margin-left:0}.person .look{width:89px}}\nbutton{font:inherit;cursor:pointer;color:inherit;background:#20395e;border:0;letter-spacing:-.03em;min-width:0;min-height:40px}\nbutton:focus-visible{outline:3px solid #ffdc75;outline-offset:2px}\nsmall,.description span{color:#c0d5ef;font-family:\"Galmuri11\",\"Malgun Gothic\",sans-serif;font-size:13px}\nsmall{width:100%;color:#92efdb}.person strong{font-size:16px}.details{background:transparent;font-size:14px;padding:0 2px;color:#a6d8ff}\n.draw,.board{border-radius:9px;display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:18px;padding:5px 16px;min-height:72px}\n.draw:hover,.board:hover{background:#31507c}.details:hover{color:white}\n.draw b,.board b{font-size:17px;color:#ffdb89}.board b{color:#7ff2ce}\n.description{display:flex;flex-direction:column;gap:2px}\n.monitor,.blocks{display:grid;place-content:center;width:55px;flex:none}\n.blocks{grid-template-columns:repeat(3,11px);gap:3px}.blocks i{width:11px;height:11px;background:#4c6187;border-radius:2px}.blocks .lit{background:#68edc6}\n@container(max-width:960px){.rewards{grid-template-columns:1fr 1fr}.person{grid-column:1/-1;display:flex;flex-wrap:wrap}.details{margin-left:auto;min-height:32px}.person small{width:auto}.draw,.board{gap:10px}}\n@container(max-width:560px){.rewards{padding:9px;gap:7px}.person{padding:0 3px;gap:4px 6px}.person small{width:100%;font-size:12px}.draw,.board{padding:8px;min-height:75px;align-items:center;flex-direction:column;text-align:center;gap:2px}.monitor,.blocks{height:40px}.monitor svg{height:43px}.blocks{gap:2px;grid-template-columns:repeat(3,9px)}.blocks i{width:9px;height:9px}.person strong,.draw b,.board b{font-size:14px}.description span,.details{font-size:12px}}\n\n\n.entry{width:100%;min-height:48px;padding:8px 10px;border-radius:10px;font-size:15px;color:#8ef4e4}\n.look canvas{width:100%;display:block;image-rendering:pixelated}\n:host{margin:0 0 12px} :host:has(.waiting){margin:0}\n@container(max-width:560px){.description b{white-space:normal}.idcard{flex-wrap:wrap}.person .details{margin-left:0}.person small{font-size:12px}}\n";
   const mk = (tag,cl,txt) => {
     const n=document.createElement(tag);
@@ -25247,7 +25267,7 @@ const THUG_CINEMA = (() => {
 
 };
 </script>
-<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "9ee6854e42"};
+<script>window.THUG_CFG={"url": "https://clbeddfcdixixkecdmdw.supabase.co", "key": "sb_publishable_xr2c45DVvgLalNpXzH4e3w_BhwiJ5uA", "build": "22da951a79"};
 /* THUG 클랜 — 정식판(제 주소) 입장: 암호 → 통행증 → 창고에서 기록 받기 → 화면 시작.
    임시 사이트(Artifact)에는 묶지 않는다. build_site.py --live가 window.THUG_CFG(창고 주소·공개 열쇠)와 함께 넣는다. */
 (() => {
